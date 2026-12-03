@@ -10926,6 +10926,23 @@
         }
       }
     },
+    "還沒有紀錄": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No log entries yet"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒有紀錄"
+          }
+        }
+      }
+    },
     "還沒有網路。連上醫院 Wi‑Fi 後，按下面的「加入目前的網路」。": {
       "extractionState": "manual",
       "localizations": {

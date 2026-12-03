@@ -4,6 +4,16 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [4.3.2] - 2026-12-03
+
+### Fixes
+
+- More accurate display resolution and refresh rate on the Ports page: some displays (such as the LG UltraFine 5K2K) report a first mode that isn't their native resolution, so a 5120×2160 · 120 Hz display used to appear as 3440×1440 · 60 Hz. MyNetBatt now uses the native resolution macOS identifies.
+
+### Improvements
+
+- The Wi‑Fi Auto Login network list and log on the Network page of the Monitor Center now use the same card style as the rest of the window: one row per network with the on/off switch, teaching, and more options on the right; the log can be collapsed, and successes and items needing attention have their own icons.
+
 ## [4.3.1] - 2026-11-26
 
 ### Fixes

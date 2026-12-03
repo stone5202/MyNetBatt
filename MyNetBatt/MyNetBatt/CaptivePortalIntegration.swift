@@ -395,12 +395,260 @@ struct CaptivePortalPanel: View {
                 Button { CaptivePortalWindow.show(learn: false) } label: { Image(systemName: "safari") }
                     .buttonStyle(.plain).help("打開登入頁")
             }
-            CaptiveNetworksView()
-                .frame(height: 230)
-            DisclosureGroup("紀錄") {
-                CaptiveLogView().frame(height: 220)
+            CaptiveRulesCard()
+            CaptiveLogCard()
+        }
+    }
+}
+
+// 監控中心用的網路清單與紀錄：不用系統 List（白底、斑馬列和監控中心的半透明卡片不搭），
+// 改成和「連接埠」「App 用量」一樣的內嵌卡片＋分隔線。獨立 App 的設定視窗仍用 WiFiAutoLogin/CaptiveViews.swift。
+
+/// 內嵌卡片：面板裡再一層稍深的底色，和 StatTile／InfoBox 同一種質感。
+private extension View {
+    func captiveInsetCard() -> some View { cardSurface(cornerRadius: 12, fill: 0.1) }
+}
+
+/// 網路清單：每個網路一列，底部是加入列。
+struct CaptiveRulesCard: View {
+    @ObservedObject private var store = CaptiveStore.shared
+    @ObservedObject private var engine = CaptiveEngine.shared
+    @State private var newSSID = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(spacing: 0) {
+                if store.rules.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "wifi.router")
+                            .font(.system(size: 26, weight: .light)).foregroundStyle(.tertiary)
+                        Text("還沒有網路。連上醫院 Wi‑Fi 後，按下面的「加入目前的網路」。")
+                            .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 22).padding(.horizontal, 14)
+                } else {
+                    ForEach($store.rules) { $rule in
+                        CaptiveRuleCardRow(rule: $rule, isCurrent: engine.currentRule?.id == rule.id)
+                        Divider().padding(.leading, 54)
+                    }
+                }
+                if store.rules.isEmpty { Divider() }
+                addRow
             }
-            .font(.subheadline)
+            .captiveInsetCard()
+
+            Text("只有清單裡的網路會自動按同意與重新連線。醫院的 Wi‑Fi 加進來就好；若自動找不到按鈕，再用「教學」按一次。")
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+        }
+    }
+
+    private var addRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                store.addRule(ssid: engine.ssid, portalHost: engine.portalURL?.host)
+                engine.checkNow()
+            } label: { Label("加入目前的網路", systemImage: "plus.circle.fill") }
+            .buttonStyle(.borderless)
+            .disabled(engine.ssid == nil && engine.portalURL == nil)
+            Spacer(minLength: 8)
+            TextField("或輸入 Wi‑Fi 名稱", text: $newSSID)
+                .textFieldStyle(.roundedBorder).frame(width: 180)
+                .onSubmit(addTyped)
+            Button("加入", action: addTyped)
+                .disabled(newSSID.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        .controlSize(.small)
+        .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+
+    private func addTyped() {
+        let s = newSSID.trimmingCharacters(in: .whitespaces)
+        guard !s.isEmpty else { return }
+        store.addRule(ssid: s, portalHost: nil)
+        newSSID = ""
+    }
+}
+
+/// 一個網路：圖示、名稱與狀態標籤、登入頁與登入方式，右邊是教學、更多選單與開關。
+struct CaptiveRuleCardRow: View {
+    @Binding var rule: NetworkRule
+    var isCurrent: Bool
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            IconChip(symbol: "wifi", color: rule.enabled ? .teal : .gray, size: 28)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(rule.displayName).font(.subheadline.weight(.semibold)).lineLimit(1)
+                    if isCurrent {
+                        Text("目前")
+                            .font(.caption2.weight(.semibold)).foregroundStyle(.teal)
+                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .background(Color.teal.opacity(0.16), in: Capsule())
+                    }
+                }
+                Text(rule.steps.isEmpty ? String(localized: "自動找「同意／確認」按鈕") : String(localized: "照教學的 \(rule.steps.count) 個動作：") +
+                     rule.steps.map { $0.text.isEmpty ? String(localized: "（按鈕）") : $0.text }.joined(separator: " → "))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                let hosts = rule.hosts
+                if !hosts.isEmpty, rule.ssid != nil || hosts.count > 1 {
+                    Text("登入頁：\(hosts.joined(separator: "、"))")
+                        .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                        .lineLimit(2).textSelection(.enabled)
+                }
+                Toggle("斷線或一直沒網路時，自動重開 Wi‑Fi", isOn: $rule.autoReconnect)
+                    .toggleStyle(.checkbox).font(.caption)
+                    .padding(.top, 2)
+            }
+            .opacity(rule.enabled ? 1 : 0.55)
+            Spacer(minLength: 8)
+            HStack(spacing: 8) {
+                Button("教學…") { CaptiveConfig.openPortal(true, rule.id) }
+                    .help("打開登入頁，按一次要按的按鈕")
+                moreMenu
+                Toggle("", isOn: $rule.enabled)
+                    .labelsHidden().toggleStyle(.switch)
+                    .accessibilityLabel(Text(rule.displayName))
+            }
+            .controlSize(.small)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 12)
+    }
+
+    /// 清除教學、忘記登入頁、移除都收在「⋯」裡，列上只留常用的教學與開關。
+    private var moreMenu: some View {
+        Menu {
+            if !rule.steps.isEmpty {
+                Button("清除教學") { rule.steps = [] }
+            }
+            let hosts = rule.hosts
+            if !hosts.isEmpty {
+                Menu("管理登入頁") {
+                    ForEach(hosts, id: \.self) { h in
+                        Button("忘記 \(h)") { rule.removeHost(h) }
+                    }
+                }
+            }
+            Divider()
+            Button("移除", role: .destructive) {
+                CaptiveStore.shared.rules.removeAll { $0.id == rule.id }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 26, height: 22)
+                .background(Color.secondary.opacity(0.12), in: Capsule())
+                .contentShape(Capsule())
+        }
+        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+        .help("同一個網路可能有好幾個登入頁（例如醫院不同區域）。登入成功時會自動記下，最多 \(NetworkRule.maxHosts) 個")
+        .accessibilityLabel(Text("管理登入頁"))
+    }
+}
+
+/// 紀錄：標題列可收合，右邊是複製與在 Finder 中顯示；每筆前面用圖示分成功／注意／一般。
+struct CaptiveLogCard: View {
+    @ObservedObject private var log = CaptiveLog.shared
+    @AppStorage("captive.logExpanded") private var expanded = false   // 記住上次有沒有展開
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(expanded ? 90 : 0))
+                        Image(systemName: "list.bullet.rectangle").foregroundStyle(.secondary)
+                        Text("紀錄").font(.subheadline.weight(.semibold))
+                        if !log.entries.isEmpty {
+                            Text(verbatim: "\(log.entries.count)")
+                                .font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
+                                .padding(.horizontal, 6).padding(.vertical, 1)
+                                .background(Color.secondary.opacity(0.14), in: Capsule())
+                        }
+                        Spacer(minLength: 8)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Button {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(log.allText(), forType: .string)
+                } label: { Image(systemName: "doc.on.doc") }
+                .buttonStyle(.borderless).help("複製全部").accessibilityLabel(Text("複製全部"))
+                .disabled(log.entries.isEmpty)
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([log.logFileURL])
+                } label: { Image(systemName: "folder") }
+                .buttonStyle(.borderless).help("在 Finder 中顯示紀錄檔").accessibilityLabel(Text("在 Finder 中顯示紀錄檔"))
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+
+            if expanded {
+                Divider()
+                if log.entries.isEmpty {
+                    Text("還沒有紀錄")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity).padding(.vertical, 22)
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 0) {
+                            ForEach(log.entries) { e in
+                                CaptiveLogRow(entry: e)
+                                if e.id != log.entries.last?.id { Divider().padding(.leading, 38) }
+                            }
+                        }
+                    }
+                    .scrollEdgeEffectHidden(true, for: .all)
+                    .frame(height: 240)
+                }
+            }
+        }
+        .captiveInsetCard()
+    }
+}
+
+private struct CaptiveLogRow: View {
+    let entry: CaptiveLogEntry
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .font(entry.level == .info ? .system(size: 5) : .caption.weight(.semibold))
+                .foregroundStyle(color)
+                .frame(width: 14)
+            Text(entry.date, format: .dateTime.month(.defaultDigits).day().hour().minute().second())
+                .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                .frame(minWidth: 118, alignment: .leading)
+            Text(entry.text)
+                .font(.callout)
+                .foregroundStyle(entry.level == .warning ? Color.orange : Color.primary)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 7)
+    }
+
+    private var symbol: String {
+        switch entry.level {
+        case .success: return "checkmark.circle.fill"
+        case .warning: return "exclamationmark.triangle.fill"
+        case .info: return "circle.fill"
+        }
+    }
+
+    private var color: Color {
+        switch entry.level {
+        case .success: return .green
+        case .warning: return .orange
+        case .info: return Color.secondary.opacity(0.5)
         }
     }
 }

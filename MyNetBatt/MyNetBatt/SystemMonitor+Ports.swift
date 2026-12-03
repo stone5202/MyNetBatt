@@ -184,8 +184,14 @@ nonisolated extension SystemReaders {
         return result
     }
 
-    /// macOS 目前接著的外接螢幕：用 EDID 的廠商／產品／序號對應，取目前更新率與原生解析度下可選的更新率。
-    private struct ScreenMode { let vendor: Int; let model: Int; let serial: Int; let current: Double; let width: Int?; let height: Int?; let modes: [(w: Int, h: Int, refresh: Int)] }
+    /// macOS 目前接著的外接螢幕：用 EDID 的廠商／產品／序號對應，取目前更新率、macOS 認定的原生尺寸與各模式的更新率。
+    private struct ScreenMode {
+        let vendor: Int; let model: Int; let serial: Int; let current: Double; let width: Int?; let height: Int?
+        let native: (width: Int, height: Int)?
+        let modes: [(w: Int, h: Int, refresh: Int)]
+    }
+    /// IOGraphicsTypes.h 的 kDisplayModeNativeFlag：螢幕面板的原生模式。
+    private static let displayModeNativeFlag: UInt32 = 0x0200_0000
     private static func screenModes() -> [ScreenMode] {
         var count: UInt32 = 0
         var ids = [CGDirectDisplayID](repeating: 0, count: 16)
@@ -197,11 +203,15 @@ nonisolated extension SystemReaders {
             // 直立螢幕的模式寬高是對調的，換回 EDID 的方向；非直角旋轉時不比解析度。
             let rotation = CGDisplayRotation(id)
             let current = DisplayDiagnosis.unrotated(width: mode.pixelWidth, height: mode.pixelHeight, rotation: rotation)
+            // 原生旗標可能標在多個像素尺寸（少見）；取面積最大的。
+            let nativeMode = all.filter { $0.ioFlags & displayModeNativeFlag != 0 }
+                .max { $0.pixelWidth * $0.pixelHeight < $1.pixelWidth * $1.pixelHeight }
+            let native = nativeMode.flatMap { DisplayDiagnosis.unrotated(width: $0.pixelWidth, height: $0.pixelHeight, rotation: rotation) }
             let sizes = all.map { DisplayDiagnosis.ScreenModeSize(pixelWidth: $0.pixelWidth, pixelHeight: $0.pixelHeight,
                                                                   width: $0.width, height: $0.height, refresh: $0.refreshRate) }
             return ScreenMode(vendor: Int(CGDisplayVendorNumber(id)), model: Int(CGDisplayModelNumber(id)),
                               serial: Int(CGDisplaySerialNumber(id)), current: mode.refreshRate, width: current?.width, height: current?.height,
-                              modes: DisplayDiagnosis.orientedModes(sizes, rotation: rotation))
+                              native: native, modes: DisplayDiagnosis.orientedModes(sizes, rotation: rotation))
         }
     }
 
@@ -219,18 +229,20 @@ nonisolated extension SystemReaders {
             let lanes = (dict["LaneCount"] as? NSNumber)?.intValue ?? 0
             let tunneled = dict["Tunneled"] as? Bool ?? false
             var diagnosis: DisplayDiagnosis?
-            if let data = (dict["EDID"] as? Data) ?? (metadata["EDID"] as? Data), let edid = EDIDInfo([UInt8](data)), let best = edid.best {
+            if let data = (dict["EDID"] as? Data) ?? (metadata["EDID"] as? Data), let edid = EDIDInfo([UInt8](data)),
+               edid.best != nil {
                 // 同型號接兩台時要靠序號區分；仍然分不出來就不拿目前模式。
                 var matches = screens.filter { $0.vendor == edid.vendorID && $0.model == edid.productID }
                 if matches.count > 1 { matches = matches.filter { $0.serial == edid.serial } }
                 let screen = matches.count == 1 ? matches[0] : nil
+                let best = DisplayDiagnosis.nativeBest(edid: edid, native: screen?.native, modes: screen?.modes ?? []) ?? edid.best!
                 let offered = DisplayDiagnosis.offeredRefreshes(screen?.modes ?? [], native: best)
                 diagnosis = DisplayDiagnosis.evaluate(
                     edid: edid, currentRefresh: screen?.current, offeredRefreshes: offered,
                     linkRate: DisplayDiagnosis.rate(from: rate), lanes: lanes,
                     maxLanes: (dict["MaxLaneCount"] as? NSNumber)?.intValue ?? lanes,
                     usbShared: (transports["\(type)@\(number)"] ?? []).contains("USB3"), tunneled: tunneled,
-                    currentWidth: screen?.width, currentHeight: screen?.height)
+                    currentWidth: screen?.width, currentHeight: screen?.height, native: best)
             }
             let link = DisplayLink(
                 id: dict["TransportDescription"] as? String ?? UUID().uuidString,

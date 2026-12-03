@@ -224,6 +224,23 @@ nonisolated struct DisplayDiagnosis: Equatable {
         Set(modes.filter { $0.w == native.width && $0.h == native.height }.map(\.refresh))
     }
 
+    /// 螢幕原生解析度下更新率最高的模式。
+    /// EDID 第一組詳細時序不一定是原生（例如 LG UltraFine 5K2K 第一組是相容用的 3440×1440@60，真正的 5120×2160 在 DisplayID 裡），
+    /// 所以有 macOS 標記的原生尺寸（kDisplayModeNativeFlag）時以它為準；EDID 找不到該尺寸就用 macOS 提供的最高更新率估算。
+    /// - Parameter native: macOS 的原生像素尺寸（已換回 EDID 方向）；沒有時用 EDID 的判斷。
+    static func nativeBest(edid: EDIDInfo, native: (width: Int, height: Int)?,
+                           modes: [(w: Int, h: Int, refresh: Int)]) -> DisplayTiming? {
+        guard let native, native.width > 0, native.height > 0 else { return edid.best }
+        if let preferred = edid.preferred, preferred.width == native.width, preferred.height == native.height { return edid.best }
+        if let fromEDID = edid.timings.filter({ $0.width == native.width && $0.height == native.height })
+            .max(by: { $0.refresh < $1.refresh }) { return fromEDID }
+        guard let rate = modes.filter({ $0.w == native.width && $0.h == native.height }).map(\.refresh).max(), rate > 0 else {
+            return edid.best
+        }
+        return DisplayTiming(width: native.width, height: native.height, refresh: Double(rate),
+                             pixelClockMHz: EDIDInfo.estimatedPixelClock(width: native.width, height: native.height, refresh: Double(rate)))
+    }
+
     /// 從「8.1 Gbps (HBR3)」取出 8.1。
     static func rate(from description: String) -> Double? {
         description.split(separator: " ").first.flatMap { Double($0) }
@@ -233,11 +250,13 @@ nonisolated struct DisplayDiagnosis: Equatable {
     ///   - currentRefresh: macOS 目前的更新率；對應不到螢幕時為 nil，回報 0（部分可變更新率螢幕）也視為不知道。
     ///   - currentWidth／currentHeight: 目前模式的像素尺寸（HiDPI 時是繪製尺寸，不會小於實際輸出）。
     ///   - offeredRefreshes: macOS 在原生解析度提供的更新率（四捨五入）；對應不到時為空。
+    ///   - native: 原生解析度下的最佳模式（見 nativeBest）；nil 時用 EDID 第一組詳細時序判斷。
     ///   - usbShared: 這個 USB‑C 埠同時在跑 USB 3 資料（DisplayPort Alt Mode 只剩 2 條通道）。
     static func evaluate(edid: EDIDInfo, currentRefresh: Double?, offeredRefreshes: Set<Int>,
                          linkRate: Double?, lanes: Int, maxLanes: Int, usbShared: Bool, tunneled: Bool,
-                         currentWidth: Int? = nil, currentHeight: Int? = nil) -> DisplayDiagnosis? {
-        guard var best = edid.best else { return nil }
+                         currentWidth: Int? = nil, currentHeight: Int? = nil,
+                         native: DisplayTiming? = nil) -> DisplayDiagnosis? {
+        guard var best = native ?? edid.best else { return nil }
         // EDID 不一定解得出全部模式：macOS 在原生解析度提供更高更新率時，以 macOS 的為準。
         if let offeredMax = offeredRefreshes.max(), Double(offeredMax) > best.refresh + 1 {
             best = DisplayTiming(width: best.width, height: best.height, refresh: Double(offeredMax),

@@ -55,6 +55,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Wi‑Fi 自動登入（核心與獨立 App 共用，見 CaptivePortalIntegration.swift）
         CaptivePortalIntegration.start()
+        #if DEBUG
+        // 截圖用：-debugTab network 讓監控中心直接開在指定分頁（不必用 CGEvent 點側邊欄）
+        if let tab = UserDefaults.standard.string(forKey: "debugTab") { monitor.mainWindowTab = tab }
+        #endif
 
         // 主題與懸浮視窗的設定改變時重新套用。
         monitor.appearanceChanged
