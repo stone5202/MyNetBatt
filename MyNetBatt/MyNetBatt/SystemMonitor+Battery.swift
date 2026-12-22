@@ -80,15 +80,18 @@ extension SystemMonitor {
             }
 
             var timeRemain = String(localized: "計算中...")
+            var minutesToFull: Int?
             if tempPlugged {
                 if tempPct >= 100 {
                     timeRemain = String(localized: "已充滿")
                 } else if tempCharging {
                     if let mins = validMinutes(number(["AvgTimeToFull"])) {
                         timeRemain = formatMinutes(mins)
+                        minutesToFull = mins
                     } else if rawMaxCapacity > rawCurrentCapacity, currentMa > 0 {
                         let minutes = Int(((rawMaxCapacity - rawCurrentCapacity) / Double(currentMa)) * 60.0)
                         timeRemain = minutes > 0 && minutes < 24 * 60 ? formatMinutes(minutes) : String(localized: "計算中...")
+                        minutesToFull = minutes
                     } else if let t = self.extract(pattern: "(\\d+:\\d+) until full", from: pmOutput()) {
                         timeRemain = t
                     }
@@ -119,7 +122,6 @@ extension SystemMonitor {
                 ? String(format: "%.2f W", displayedWatts)
                 : "--"
 
-            var tempStr = "--"
             var foundTempDouble = 0.0
             let rawTemperature = number(["Temperature", "BatteryTemperature", "VirtualTemperature", "BatteryTemp", "AverageTemperature"])
 
@@ -128,7 +130,6 @@ extension SystemMonitor {
                 let candidates: [Double] = [v / 100.0, v / 10.0, v, v / 1000.0]
                 if let celsius = candidates.first(where: { $0 >= 5 && $0 <= 80 }) {
                     foundTempDouble = celsius
-                    tempStr = String(format: "%.1f°C", celsius)
                 }
             }
 
@@ -154,14 +155,13 @@ extension SystemMonitor {
             }
 
             let fSource = tempCharging ? String(localized: "充電中") : (tempPlugged ? String(localized: "已接上電源") : String(localized: "放電中"))
-            let fStatus = "\(tempPct)"
             let fIcon = tIcon
-            let fTemp = tempStr
             let fWatts = wattsStr
             let fPct = tempPct
             let fCycle = cycle
             let fType = batType
             let fTime = timeRemain
+            let fFullTime = minutesToFull.flatMap { PowerHistory.fullTime(now: Date(), minutes: $0) }
             let fTempD = foundTempDouble
             let isChg = tempCharging
             let isPlugged = tempPlugged
@@ -188,7 +188,8 @@ extension SystemMonitor {
                 fAdapterDetail = parts.joined(separator: String(localized: "，"))
             }
             let supply = (rating: fAdapterRating, powerIn: fPowerIn, load: fSystemLoad, detail: fAdapterDetail)
-            let fPowerInWatts = tempPlugged ? (milli(telemetry, "SystemPowerIn") ?? 0) : 0
+            let fPowerInWatts = tempPlugged ? milli(telemetry, "SystemPowerIn") : nil
+            let fLiquid = SystemReaders.liquidSensors()
             let fProfiles = tempPlugged ? SystemReaders.chargerProfiles(from: adapter) : []
             let fTelemetryIn: (volts: Double, amps: Double, time: Int, adapterMV: Int)? = tempPlugged ? {
                 guard let mv = (telemetry["SystemVoltageIn"] as? NSNumber)?.doubleValue,
@@ -203,12 +204,11 @@ extension SystemMonitor {
                 batteryWatts: signedBatteryWatts)
 
             await MainActor.run {
-                self.assignIfChanged(\.batteryStatus, fStatus)
                 self.assignIfChanged(\.batPct, fPct)
                 self.assignIfChanged(\.batteryPowerSource, fSource)
                 self.assignIfChanged(\.batSourceType, fType)
                 self.assignIfChanged(\.batTimeRemain, fTime)
-                self.assignIfChanged(\.batTemp, fTemp)
+                self.assignIfChanged(\.chargeFullTime, fFullTime)
                 self.assignIfChanged(\.batTempDouble, fTempD)
                 self.assignIfChanged(\.batWatts, fWatts)
                 if let fCycle, !fCycle.isEmpty { self.batCycle = fCycle }
@@ -222,6 +222,11 @@ extension SystemMonitor {
                 // 沒有插拔但重新協商了（例如多孔充電器另一孔插上手機），也要更新「目前協商」。
                 if let previous = self.lastContractFingerprint, previous != fContracts, !plugChanged { self.fetchPortInfo() }
                 self.lastContractFingerprint = fContracts
+                // 連接埠進水時不會有插拔事件，靠電池取樣發現後立刻更新連接埠。
+                if self.lastLiquidSensors != fLiquid {
+                    if self.lastLiquidSensors != nil { self.refreshPortInfoAfterPlugChange() }
+                    self.lastLiquidSensors = fLiquid
+                }
                 // 充電路徑電阻：換充電器或重新協商（context 改變）會清掉舊樣本。
                 if let input = fTelemetryIn {
                     self.resistanceSampler.add(volts: input.volts, amps: input.amps, updateTime: input.time,
@@ -231,7 +236,7 @@ extension SystemMonitor {
                     self.resistanceSampler.reset()
                     self.assignIfChanged(\.chargePathResistance, nil)
                 }
-                self.assignIfChanged(\.powerInWatts, (fPowerInWatts * 10).rounded() / 10)
+                self.assignIfChanged(\.powerInWatts, ((fPowerInWatts ?? 0) * 10).rounded() / 10)
                 self.batterySignedWatts = fSignedWatts
                 self.assignIfChanged(\.adapterRating, supply.rating)
                 self.assignIfChanged(\.powerInText, supply.powerIn)
@@ -251,6 +256,9 @@ extension SystemMonitor {
                     self.batteryHistory.append(BatteryData(time: now, level: fPct, plugged: isPlugged))
                 }
                 if self.batteryHistory.count > 2880 { self.batteryHistory.removeFirst() }
+                if isPlugged, let history = PowerHistory.appending(
+                    PowerSample(time: now, input: fPowerInWatts, battery: fSignedWatts), to: self.powerHistory
+                ) { self.powerHistory = history }
                 self.saveBatteryHistory()
                 self.publishWidgetSnapshot()
             }
@@ -261,10 +269,7 @@ extension SystemMonitor {
     /// 記錄一次充電從開始到結束（充滿、暫停或拔掉電源）的起訖電量與耗時。
     /// App 在充電途中才啟動時，以啟動當下作為起點。
     func updateChargeSession() {
-        func format(_ interval: TimeInterval) -> String {
-            let minutes = max(0, Int(interval / 60))
-            return minutes >= 60 ? String(localized: "\(minutes / 60) 小時 \(minutes % 60) 分") : String(localized: "\(minutes) 分")
-        }
+        func format(_ interval: TimeInterval) -> String { Self.durationText(minutes: max(0, Int(interval / 60))) }
         let now = Date()
         if isCharging, isPluggedIn {
             guard let start = chargeSessionStart else {
@@ -288,16 +293,22 @@ extension SystemMonitor {
 
     func resetBatteryHistory() {
         batteryHistory.removeAll()
+        powerHistory.removeAll()
+        sleepLog.removeAll()
         saveBatteryHistory(force: true)
+        saveSleepLog()
     }
 
-    /// 48 小時電量紀錄最多 2880 筆，最多每 10 分鐘寫入一次；App 結束時由 AppDelegate 強制寫入。
+    /// 48 小時電量紀錄最多 2880 筆（連同 24 小時的充電功率），最多每 10 分鐘寫入一次；App 結束時由 AppDelegate 強制寫入。
     func saveBatteryHistory(force: Bool = false) {
         let now = Date()
         if !force, let last = lastBatteryHistorySave, now.timeIntervalSince(last) < 600 { return }
         lastBatteryHistorySave = now
         if let encoded = try? JSONEncoder().encode(batteryHistory) {
             UserDefaults.standard.set(encoded, forKey: "batteryHistory")
+        }
+        if let encoded = try? JSONEncoder().encode(powerHistory) {
+            UserDefaults.standard.set(encoded, forKey: "powerHistoryV1")
         }
     }
 
@@ -337,7 +348,7 @@ extension SystemMonitor {
     func recordBatteryHealth() {
         guard let health = Int(batHealth.trimmingCharacters(in: CharacterSet(charactersIn: "% "))),
               (1...150).contains(health), let cycles = Int(batCycle) else { return }
-        notifyHealthDropIfNeeded(health)
+        notifyHealthDropIfNeeded(health, cycles: cycles)
         let entry = BatteryHealthEntry(day: Self.dayKeyFormatter.string(from: Date()), health: health, cycles: cycles)
         if batteryHealthLog.last?.day == entry.day {
             guard batteryHealthLog.last != entry else { return }
@@ -357,6 +368,8 @@ extension SystemMonitor {
 
     func resetBatteryHealthLog() {
         batteryHealthLog.removeAll()
+        // 健康度下降通知的比較基準也從現在重新算起。
+        UserDefaults.standard.removeObject(forKey: "lowestSeenBatteryHealth")
         saveBatteryHealthLog()
         recordBatteryHealth()
     }

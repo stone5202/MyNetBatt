@@ -4,6 +4,43 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.0] - 2026-12-23
+
+Know your displays and cables. This release adds display details, cable checks and names, and charging power and sleep history, redesigns the three menu bar popovers, and introduces a new icon.
+
+### New features
+
+- Displays: a new Displays section on the Ports page shows one card per display with its current mode, required and available bandwidth, lanes and link rate, DSC compression, selectable refresh rates, HDR, variable refresh range, manufacturer, and year. It also tells you when a higher refresh rate is available.
+- Cables: compare the speeds of the Mac port, the cable, the device, and the actual connection to see which one is the limit. The new My Cables section lets you name cables and keeps first and last use, connection count, specs, vendor, and estimated length. Cables without an identification chip can't be recorded, and cables of the same model count as one.
+- External devices now show their connection speed and power.
+- Liquid warning: MyNetBatt shows a warning and sends a notification when liquid is detected in a USB‑C port.
+- While charging, see roughly when the battery will be full. The Battery page adds a charging power chart for the last 3 or 24 hours.
+- Sleep battery use now keeps the last 60 records instead of only the most recent one.
+- The System page shows fan speed on Macs with fans.
+- The Shortcuts app can get battery status and today's data usage, open a specific page of the monitor window, and show or hide the floating window.
+- Settings › Advanced can export CSV files and a diagnostic report. The report leaves out IP and MAC addresses, serial numbers, your user name, and your computer name.
+- A new app icon with light and dark versions that follow your system icon style.
+
+### Improvements
+
+- The battery, network, and ports popovers have been redesigned with one shared layout. They size themselves to their content, keep the main buttons at the bottom, and open the matching page of the monitor window.
+- The battery popover adds charging status, charger wattage, power in, and system power. Menu bar icon settings moved to the button next to the title.
+- The network popover labels upload and download speeds, and storage now takes a single line.
+- The Ports page is split into Ports, Displays, and My Cables. Ports that aren't in use are collapsed into one line.
+
+### Fixes
+
+- The list of external USB devices was empty on macOS 27.3.
+- Displays connected through Thunderbolt could be described as having enough bandwidth when they didn't.
+- The cable was blamed for limiting the speed when the cable and the device had the same maximum.
+- The Battery page warned that charging may be slower even when the battery was full or charging was on hold.
+- After moving the charger to another port, its power levels and the negotiated voltage and current could disappear.
+- After moving to a new Mac, battery health notifications still used the old computer's lowest value as the baseline.
+- High temperature and unusual power use that began while those notifications were turned off were not reported after turning them back on.
+- The ports popover and the Wi‑Fi login window ignored the appearance setting.
+- Some messages from the Low Power Mode helper were still in Chinese in the English interface.
+- Icon colors in the battery popover can now be selected with the keyboard, and icon buttons have accessibility names.
+
 ## [4.3.2] - 2026-12-03
 
 ### Fixes

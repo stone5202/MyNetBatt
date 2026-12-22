@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 import Network
 import Foundation
@@ -27,6 +28,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// 這個程序是否為重複啟動、即將自行結束的實例。
     private var isDuplicateInstance = false
+
+    /// 「捷徑」動作可能在 App 啟動途中就執行，要先準備好它們用的資料來源。
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        let monitor = monitor
+        AppDependencyManager.shared.add(dependency: monitor)
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // 已有另一個 MyNetBatt 在執行時直接結束，避免選單列出現兩組圖示、兩邊同時取樣與寫入資料。
@@ -187,6 +194,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let appearance = selectedAppearance
         netPopover.appearance = appearance
         batPopover.appearance = appearance
+        portsPopover.appearance = appearance
+        CaptivePortalWindow.appearance = appearance
         settingsWindow?.appearance = appearance
         if let settingsWindow { applyGlass(to: settingsWindow) }
         floatWindow.update(appearance: appearance)
@@ -201,7 +210,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func setupPopovers() {
         netPopover = NSPopover()
         netPopover.behavior = .transient
-        netPopover.contentSize = NSSize(width: 380, height: 540)
+        netPopover.contentSize = NSSize(width: Self.popoverWidth, height: 690)
         // 網路小視窗打開期間加快各 App 用量取樣。
         NotificationCenter.default.publisher(for: NSPopover.willShowNotification, object: netPopover)
             .sink { [weak self] _ in self?.monitor.setPerAppUsageVisible(true, source: "popover") }
@@ -215,7 +224,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         batPopover = NSPopover()
         batPopover.behavior = .transient
-        batPopover.contentSize = NSSize(width: 360, height: 590)
+        batPopover.contentSize = NSSize(width: Self.popoverWidth, height: 690)
         // 電池小視窗打開期間加快電池取樣。
         NotificationCenter.default.publisher(for: NSPopover.willShowNotification, object: batPopover)
             .sink { [weak self] _ in self?.monitor.setBatteryDetailVisible(true, source: "popover") }
@@ -229,6 +238,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         portsPopover = NSPopover()
         portsPopover.behavior = .transient
+        portsPopover.contentSize = NSSize(width: Self.popoverWidth, height: 420)
         NotificationCenter.default.publisher(for: NSPopover.didCloseNotification, object: portsPopover)
             .sink { [weak self] _ in self?.portsPopover.contentViewController = nil }
             .store(in: &cancellables)
@@ -319,24 +329,33 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if portsPopover.isShown { portsPopover.performClose(sender) }
         else {
             monitor.fetchPortInfo()
-            portsPopover.contentSize = NSSize(width: 380, height: portsPopover.contentSize.height > 0 ? portsPopover.contentSize.height : 420)
             show(portsPopover, from: item) {
-                NSHostingController(rootView: PortsPopoverView(monitor: monitor, openDashboard: { [weak self] in
-                    self?.portsPopover.performClose(nil)
-                    self?.monitor.mainWindowTab = MainTab.ports.rawValue
-                    self?.openSettingsWindow()
-                }, onContentHeight: { [weak self] height in
-                    self?.fitPortsPopover(contentHeight: height)
-                }))
+                NSHostingController(rootView: PortsPopoverView(monitor: monitor, openDashboard: { [weak self] section in
+                    self?.monitor.portsSection = section
+                    self?.openDashboard(.ports, closing: self?.portsPopover)
+                }, onContentHeight: { [weak self] in self?.fit(self?.portsPopover, contentHeight: $0) }))
             }
         }
     }
 
-    /// 連接埠小視窗的高度跟著卡片區伸縮：標題、底列與邊距約 92 pt（卡片區上下各有 14 pt 疊在標題與分隔線下），最高 680 pt，超過就捲動。
-    private func fitPortsPopover(contentHeight: CGFloat) {
-        let height = min(max(contentHeight + 92, 240), 680).rounded()
-        guard abs(portsPopover.contentSize.height - height) > 1 else { return }
-        portsPopover.contentSize = NSSize(width: 380, height: height)
+    private static let popoverWidth: CGFloat = 380
+
+    /// 小視窗的高度跟著卡片區伸縮：標題、底列與邊距約 92 pt（卡片區上下各有 14 pt 疊在標題與分隔線下），
+    /// 最高 940 pt，螢幕較矮時再縮小；超過就捲動。
+    private func fit(_ popover: NSPopover?, contentHeight: CGFloat) {
+        guard let popover else { return }
+        let screen = popover.contentViewController?.view.window?.screen ?? NSScreen.main
+        let limit = min(940, (screen?.visibleFrame.height ?? 844) - 24)
+        let height = min(max(contentHeight + 92, 240), limit).rounded()
+        guard abs(popover.contentSize.height - height) > 1 else { return }
+        popover.contentSize = NSSize(width: Self.popoverWidth, height: height)
+    }
+
+    /// 從小視窗打開監控中心的指定分頁。
+    private func openDashboard(_ tab: MainTab, closing popover: NSPopover?) {
+        popover?.performClose(nil)
+        monitor.mainWindowTab = tab.rawValue
+        openSettingsWindow()
     }
 
     @objc private func openSystemTab() {
@@ -399,34 +418,33 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 self.settingsWindowCloseObserver = nil
                 self.settingsWindow = nil
-                // 視窗直接關閉時，電池頁的 onDisappear 不一定會被呼叫。
+                // 視窗直接關閉時，電池頁與連接埠頁的 onDisappear 不一定會被呼叫。
                 self.monitor.setBatteryDetailVisible(false, source: "mainWindow")
+                self.monitor.portsSection = .ports
             }
         }
         settingsWindow = window
     }
 
-    /// 電池小視窗的高度：有周邊裝置那一列時加高，其他內容才不會被擠壓。網路小視窗也用同一個高度。
-    private var batteryPopoverHeight: CGFloat {
-        guard monitor.popBatShowDevices, !monitor.peripherals.isEmpty else { return 590 }
-        return monitor.peripherals.count > 2 ? 734 : 690
-    }
-
     @objc func toggleNetPopover(_ sender: AnyObject?) {
         if netPopover.isShown { netPopover.performClose(sender) }
         else {
-            // 和電池小視窗一樣高，兩個小視窗看起來一致；內容超出時可以捲動。
-            netPopover.contentSize = NSSize(width: 380, height: batteryPopoverHeight)
-            show(netPopover, from: netItem) { NSHostingController(rootView: NetworkPopoverView(monitor: monitor)) }
+            show(netPopover, from: netItem) {
+                NSHostingController(rootView: NetworkPopoverView(
+                    monitor: monitor, openDashboard: { [weak self] in self?.openDashboard($0, closing: self?.netPopover) },
+                    onContentHeight: { [weak self] in self?.fit(self?.netPopover, contentHeight: $0) }))
+            }
         }
     }
 
     @objc func toggleBatPopover(_ sender: AnyObject?) {
         if batPopover.isShown { batPopover.performClose(sender) }
         else {
-            // 有周邊裝置那一列時加高，其他內容才不會被擠壓。
-            batPopover.contentSize = NSSize(width: 360, height: batteryPopoverHeight)
-            show(batPopover, from: batItem) { NSHostingController(rootView: BatteryPopoverView(monitor: monitor)) }
+            show(batPopover, from: batItem) {
+                NSHostingController(rootView: BatteryPopoverView(
+                    monitor: monitor, openDashboard: { [weak self] in self?.openDashboard($0, closing: self?.batPopover) },
+                    onContentHeight: { [weak self] in self?.fit(self?.batPopover, contentHeight: $0) }))
+            }
         }
     }
 }

@@ -61,13 +61,17 @@ struct UsageBarPoint: Identifiable {
     let bytes: Double
 }
 
-struct ThunderboltDeviceInfo: Identifiable, Equatable {
+nonisolated struct ThunderboltDeviceInfo: Identifiable, Equatable {
     let id: String
     let name: String
     let vendor: String
     let uid: String
     let firmware: String
     let connection: String
+    /// 連線速度，例如「10 Gbps」；沒有回報時為空字串。
+    var speed = ""
+    /// USB 配給的最大用電，例如「1 W」；沒有回報時為空字串。
+    var power = ""
 }
 
 struct StorageVolumeInfo: Identifiable, Equatable {

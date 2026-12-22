@@ -179,7 +179,7 @@ struct MetricBarView: View {
     }
 }
 
-/// 選單列的連接埠圖示：有連接埠被線材限速時加一個橘色圓點。
+/// 選單列的連接埠圖示：有連接埠被線材限速時加一個橘色圓點，偵測到液體時為紅色。
 struct PortsBarView: View {
     @Bindable var monitor: SystemMonitor
     static let width: CGFloat = 28
@@ -194,13 +194,14 @@ struct PortsBarView: View {
     }
 
     var body: some View {
-        let warning = monitor.portInfos.contains { $0.verdict?.level == .warning }
+        let wet = monitor.portInfos.contains { $0.liquidDetected == true }
+        let warning = wet || monitor.portInfos.contains { $0.verdict?.level == .warning }
         let symbol = Self.symbols.indices.contains(monitor.portsIconStyle) ? Self.symbols[monitor.portsIconStyle] : Self.symbols[1]
         HStack(spacing: 3) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .medium))
                 .overlay(alignment: .topTrailing) {
-                    if warning { Circle().fill(Color.orange).frame(width: 6, height: 6).offset(x: 3, y: -2) }
+                    if warning { Circle().fill(wet ? Color.red : Color.orange).frame(width: 6, height: 6).offset(x: 3, y: -2) }
                 }
             if Self.showsWatts(monitor) {
                 Text(verbatim: monitor.powerInWatts > 0 ? "\(Int(monitor.powerInWatts.rounded())) W" : "-- W")

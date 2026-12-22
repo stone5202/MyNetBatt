@@ -150,8 +150,6 @@ nonisolated struct PDHealth: Equatable {
     var shortDetects = 0
     var commErrors = 0
     var roleSwapFailures = 0
-
-    var hasIssues: Bool { hardResets > 0 || shortDetects > 0 }
 }
 
 /// 一個 PD 控制器（通常一個連接埠一個）回報的供電資料。
@@ -181,7 +179,9 @@ nonisolated struct PortPower: Equatable {
             if let pdo = PDObject(raw: raw[7 + i], position: 8 + i, isEPR: true) { list.append(pdo) }
         }
         pdos = list
-        contract = PDContract(raw: UInt32(truncatingIfNeeded: int("PortControllerActiveContractRdo")), pdos: list)
+        // 拔掉充電器後，控制器會留著上一次的協商值，但最大功率歸零；這種舊資料不算正在供電。沒有這個欄位的機型照舊判斷。
+        let isStale = dict["PortControllerMaxPower"] != nil && int("PortControllerMaxPower") == 0
+        contract = isStale ? nil : PDContract(raw: UInt32(truncatingIfNeeded: int("PortControllerActiveContractRdo")), pdos: list)
         health = PDHealth(
             hardResets: int("PortControllerHardResetCount"),
             shortDetects: int("PortControllerShortDetectCount"),
@@ -199,12 +199,16 @@ nonisolated struct PortPower: Equatable {
 
     /// 控制器資料沒有標示是哪個連接埠：用「控制器的連線次數＝連接埠的連線次數」對應，
     /// 而且兩邊都必須只有唯一一筆相符，否則寧可不對應，也不要掛錯連接埠。
-    static func match(controllers: [PortPower], portConnections: [String: Int]) -> [String: PortPower] {
+    /// 有些機型不回報控制器的連線次數：只有一個控制器在供電、系統也只從一個連接埠（poweredPorts）取電時，兩者就是同一個。
+    static func match(controllers: [PortPower], portConnections: [String: Int], poweredPorts: Set<String> = []) -> [String: PortPower] {
         var result: [String: PortPower] = [:]
         for controller in controllers {
             let ports = portConnections.filter { $0.value == controller.attachCount }.map(\.key)
             let sameCount = controllers.filter { $0.attachCount == controller.attachCount }.count
             if ports.count == 1, sameCount == 1 { result[ports[0]] = controller }
+        }
+        if let supply = activeSupply(controllers), !result.values.contains(supply), poweredPorts.count == 1, let port = poweredPorts.first {
+            result[port] = supply
         }
         return result
     }
@@ -228,7 +232,7 @@ nonisolated struct PortPower: Equatable {
         controllers.flatMap { dict -> [Int] in
             func int(_ key: String) -> Int { (dict[key] as? NSNumber)?.intValue ?? 0 }
             let pdos = (dict["PortControllerPortPDO"] as? [NSNumber] ?? []).map(\.intValue)
-            return [int("PortControllerActiveContractRdo"), int("PortControllerNPDOs"), int("PortControllerNEprPDOs")] + pdos
+            return [int("PortControllerActiveContractRdo"), int("PortControllerNPDOs"), int("PortControllerNEprPDOs"), int("PortControllerMaxPower")] + pdos
         }
     }
 }

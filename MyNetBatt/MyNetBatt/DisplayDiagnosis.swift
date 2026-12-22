@@ -24,6 +24,10 @@ nonisolated struct EDIDInfo: Equatable {
     let productID: Int
     let serial: Int
     let name: String?
+    /// 製造商：常見品牌的名稱，不在表內的顯示 3 個字母的代碼（例如「BNQ」）。
+    let manufacturer: String?
+    /// 製造年份（或型號年份）；沒有寫時為 nil。
+    let year: Int?
     /// 第一個詳細時序＝螢幕建議（原生）的模式。
     let preferred: DisplayTiming?
     /// EDID 裡找得到的所有模式（基本區塊、CTA‑861、DisplayID）。
@@ -43,6 +47,8 @@ nonisolated struct EDIDInfo: Equatable {
         vendorID = Int(bytes[8]) << 8 | Int(bytes[9])
         productID = Int(bytes[10]) | Int(bytes[11]) << 8
         serial = Int(bytes[12]) | Int(bytes[13]) << 8 | Int(bytes[14]) << 16 | Int(bytes[15]) << 24
+        manufacturer = Self.manufacturer(code: vendorID)
+        year = bytes[17] > 0 ? 1990 + Int(bytes[17]) : nil
         var timings: [DisplayTiming] = []
         var name: String?
         var maxRefresh: Int?
@@ -71,6 +77,17 @@ nonisolated struct EDIDInfo: Equatable {
         self.name = name
         self.maxRefreshLimit = maxRefresh
         self.timings = timings
+    }
+
+    /// 廠商代碼是 3 個 5 位元的字母（1＝A）。
+    static func manufacturer(code: Int) -> String? {
+        let letters = [code >> 10 & 0x1F, code >> 5 & 0x1F, code & 0x1F]
+        guard letters.allSatisfy({ (1...26).contains($0) }) else { return nil }
+        let id = String(letters.map { Character(UnicodeScalar(UInt8(64 + $0))) })
+        let known = ["BNQ": "BenQ", "DEL": "Dell", "GSM": "LG", "SAM": "Samsung", "APP": "Apple", "ACR": "Acer", "AUS": "ASUS",
+                     "HWP": "HP", "HPN": "HP", "LEN": "Lenovo", "VSC": "ViewSonic", "PHL": "Philips", "SNY": "Sony", "ENC": "EIZO",
+                     "GBT": "Gigabyte", "XMI": "Xiaomi", "IVM": "iiyama"]
+        return known[id] ?? id
     }
 
     /// 18 位元組的詳細時序描述（DTD）；像素時脈為 0 的是其他描述，回傳 nil。
@@ -177,6 +194,65 @@ nonisolated struct EDIDInfo: Equatable {
     ]
 }
 
+/// macOS 的螢幕輸出節點（IOMobileFramebufferShim）回報的狀態：目前模式要不要壓縮、HDR 與可變更新率。
+/// 這是未公開的介面；缺少辨識螢幕的欄位時回傳 nil，畫面只用 EDID 與連線速率判斷。
+nonisolated struct DisplayPipe: Equatable {
+    /// 這條連線傳送目前的模式時，要不要影像壓縮（DSC）。
+    enum Compression: Equatable {
+        /// 目前模式的每一種色彩格式都不用壓縮。
+        case notNeeded
+        /// 每一種色彩格式都要壓縮，所以一定正在使用。
+        case required
+        /// 有的要、有的不用；macOS 沒有說目前用哪一種。
+        case mixed
+    }
+
+    /// 和 EDIDInfo 相同編碼的廠商、產品代碼與序號，用來對應螢幕。
+    let vendorID: Int
+    let productID: Int
+    let serial: Int
+    /// 找不到目前模式時為 nil。
+    let compression: Compression?
+    /// macOS 有任何一個模式會用壓縮傳送，代表螢幕與連線都支援 DSC。
+    let canCompress: Bool
+    let supportsHDR: Bool
+    /// 可變更新率（VRR）的範圍；不支援時為 nil。
+    let variableRefresh: ClosedRange<Int>?
+
+    init?(properties: [String: Any]) {
+        func int(_ value: Any?) -> Int? { (value as? NSNumber)?.intValue }
+        guard let attributes = properties["DisplayAttributes"] as? [String: Any],
+              let product = attributes["ProductAttributes"] as? [String: Any],
+              let vendorID = int(product["LegacyManufacturerID"]), let productID = int(product["ProductID"]) else { return nil }
+        self.vendorID = vendorID
+        self.productID = productID
+        serial = int(product["SerialNumber"]) ?? 0
+        let timings = properties["TimingElements"] as? [[String: Any]] ?? []
+        func compressedIDs(_ timing: [String: Any]) -> Set<Int> {
+            Set((timing["DSCRequiredColorElementIDs"] as? [Any] ?? []).compactMap { int($0) })
+        }
+        canCompress = timings.contains { !compressedIDs($0).isEmpty }
+        if let current = int(properties["DPTimingModeId"]), let timing = timings.first(where: { int($0["ID"]) == current }) {
+            let colors = Set((timing["ColorModes"] as? [[String: Any]] ?? []).compactMap { int($0["ID"]) })
+            let compressed = compressedIDs(timing).intersection(colors)
+            compression = colors.isEmpty ? nil : (compressed.isEmpty ? .notNeeded : (compressed == colors ? .required : .mixed))
+        } else {
+            compression = nil
+        }
+        supportsHDR = ["SupportsPQEOTF", "SupportsHLGEOTF", "SupportsHDRGammaEOTF"].contains { (attributes[$0] as? Bool) == true }
+        // 16.16 定點數。
+        let low = (int(attributes["MinimumVariableRefreshRate"]) ?? 0) >> 16, high = (int(attributes["MaximumVariableRefreshRate"]) ?? 0) >> 16
+        variableRefresh = (attributes["SupportsVariableRefreshRate"] as? Bool) == true && low > 0 && high > low ? low...high : nil
+    }
+
+    /// 對應 EDID 的那一個節點；同型號接兩台時要靠序號區分，仍然分不出來就回傳 nil。
+    static func match(_ pipes: [DisplayPipe], edid: EDIDInfo) -> DisplayPipe? {
+        var matches = pipes.filter { $0.vendorID == edid.vendorID && $0.productID == edid.productID }
+        if matches.count > 1 { matches = matches.filter { $0.serial == edid.serial } }
+        return matches.count == 1 ? matches[0] : nil
+    }
+}
+
 /// 螢幕目前的模式和它能跑的最佳模式比較後的結論。
 nonisolated struct DisplayDiagnosis: Equatable {
     enum Level: Equatable { case good, info, warning }
@@ -187,7 +263,7 @@ nonisolated struct DisplayDiagnosis: Equatable {
     let best: DisplayTiming?
     /// 目前的更新率（讀不到螢幕目前模式時為 nil）。
     let currentRefresh: Double?
-    /// 最佳模式需要的頻寬與這條 DisplayPort 連線可用的頻寬（Gbps）。
+    /// 最佳模式需要的頻寬（8 bit 色彩、未壓縮）與這條 DisplayPort 連線可用的頻寬（Gbps）。
     let requiredGbps: Double?
     let availableGbps: Double?
 
@@ -252,10 +328,12 @@ nonisolated struct DisplayDiagnosis: Equatable {
     ///   - offeredRefreshes: macOS 在原生解析度提供的更新率（四捨五入）；對應不到時為空。
     ///   - native: 原生解析度下的最佳模式（見 nativeBest）；nil 時用 EDID 第一組詳細時序判斷。
     ///   - usbShared: 這個 USB‑C 埠同時在跑 USB 3 資料（DisplayPort Alt Mode 只剩 2 條通道）。
+    ///   - tunneled: 影像走 Thunderbolt／USB4 隧道。隧道裡的 DisplayPort 連線一樣受速率 × 通道數限制，但 USB 資料不會佔用影像通道。
+    ///   - canCompress: 螢幕與連線支援影像壓縮（DSC）；不知道時為 false。
     static func evaluate(edid: EDIDInfo, currentRefresh: Double?, offeredRefreshes: Set<Int>,
                          linkRate: Double?, lanes: Int, maxLanes: Int, usbShared: Bool, tunneled: Bool,
                          currentWidth: Int? = nil, currentHeight: Int? = nil,
-                         native: DisplayTiming? = nil) -> DisplayDiagnosis? {
+                         native: DisplayTiming? = nil, canCompress: Bool = false) -> DisplayDiagnosis? {
         guard var best = native ?? edid.best else { return nil }
         // EDID 不一定解得出全部模式：macOS 在原生解析度提供更高更新率時，以 macOS 的為準。
         if let offeredMax = offeredRefreshes.max(), Double(offeredMax) > best.refresh + 1 {
@@ -268,7 +346,7 @@ nonisolated struct DisplayDiagnosis: Equatable {
         let bestText = "\(best.resolutionText) · \(best.refreshText)"
         func make(_ level: Level, _ title: String, _ detail: String) -> DisplayDiagnosis {
             DisplayDiagnosis(level: level, title: title, detail: detail, best: best, currentRefresh: currentRefresh,
-                             requiredGbps: tunneled ? nil : required, availableGbps: tunneled ? nil : available)
+                             requiredGbps: required, availableGbps: available)
         }
         let bestRate = Int(best.refresh.rounded())
         guard let currentRefresh else {
@@ -288,18 +366,39 @@ nonisolated struct DisplayDiagnosis: Equatable {
             return make(.info, String(localized: "可以切換到 \(best.refreshText)"),
                         String(localized: "目前 \(currentText)，螢幕最高支援 \(bestText)，可到「系統設定 › 顯示器」更改更新率。"))
         }
-        // macOS 沒提供最佳模式：用頻寬推測原因。macOS 可能用 DSC 壓縮跑超過頻寬的模式，所以這只是推測。
         let need = String(format: "%.1f", required)
-        if !tunneled, let available, required > available {
+        // 不是最高，但還有比目前更高的可以選。
+        if let next = offeredRefreshes.max(), next > current + 1 {
+            let nextText = "\(next) Hz"
+            var detail = String(localized: "目前 \(currentText)，macOS 在這條連線上最高提供 \(nextText)，可到「系統設定 › 顯示器」更改更新率。")
+            if let available, required > available {
+                let have = String(format: "%.1f", available)
+                detail += String(localized: "螢幕最高的 \(best.refreshText) 未壓縮約需 \(need) Gbps，這條連線約 \(have) Gbps，可能因此沒有提供。")
+            }
+            return make(.info, String(localized: "可以切換到 \(nextText)"), detail)
+        }
+        // macOS 沒提供最佳模式：用頻寬推測原因。macOS 可能用 DSC 壓縮跑超過頻寬的模式，所以這只是推測。
+        if let available, required > available {
             let have = String(format: "%.1f", available)
-            if usbShared && maxLanes < 4 && lanes < 4 {
+            if !tunneled && usbShared && maxLanes < 4 && lanes < 4 {
                 return make(.warning, String(localized: "USB 資料佔用了影像通道"),
                             String(localized: "這個 USB‑C 埠同時傳 USB 3 資料，影像只剩 \(lanes) 條通道（約 \(have) Gbps），\(bestText) 約需 \(need) Gbps，所以目前只能 \(currentText)。可在螢幕選單把 USB‑C 改成影像優先（USB 會降為 2.0），或改用 Thunderbolt／DisplayPort 線。"))
+            }
+            // 壓縮後每個像素約 8 bit，是未壓縮的三分之一；放得下就不能說是頻寬不足。
+            if canCompress, required / 3 <= available {
+                return make(.info, String(localized: "macOS 沒有提供 \(best.refreshText)"),
+                            String(localized: "\(bestText) 未壓縮約需 \(need) Gbps，這條連線約 \(have) Gbps，要靠影像壓縮（DSC）才放得下。目前 \(currentText)，可能是轉接器、Hub 或系統限制。"))
+            }
+            if tunneled {
+                return make(.warning, String(localized: "連線頻寬不足"),
+                            String(localized: "\(bestText) 約需 \(need) Gbps，這條連線只有約 \(have) Gbps，所以目前只能 \(currentText)。多台螢幕共用一個 Thunderbolt 連接埠時會分配頻寬，可以試著直接接到 Mac 的另一個連接埠。"))
             }
             return make(.warning, String(localized: "連線頻寬不足"),
                         String(localized: "\(bestText) 約需 \(need) Gbps，這條連線只有約 \(have) Gbps，所以目前只能 \(currentText)。線材、轉接器或 Hub 可能限制了速度。"))
         }
         return make(.info, String(localized: "macOS 沒有提供 \(best.refreshText)"),
-                    String(localized: "螢幕宣稱支援 \(bestText)，目前 \(currentText)。頻寬看起來足夠，可能是轉接器、Hub 或系統限制。"))
+                    available == nil
+                        ? String(localized: "螢幕宣稱支援 \(bestText)，目前 \(currentText)。讀不到連線速率，可能是頻寬、轉接器、Hub 或系統限制。")
+                        : String(localized: "螢幕宣稱支援 \(bestText)，目前 \(currentText)。頻寬看起來足夠，可能是轉接器、Hub 或系統限制。"))
     }
 }

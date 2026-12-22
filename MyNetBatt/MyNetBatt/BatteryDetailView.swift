@@ -50,7 +50,7 @@ struct BatteryDetailView: View {
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                 InfoBox(title: String(localized: "供電來源"), value: monitor.batSourceType, icon: "powerplug.fill", color: .green)
-                InfoBox(title: monitor.batteryTimeTitle, value: monitor.batTimeRemain, icon: "hourglass", color: .blue)
+                InfoBox(title: monitor.batteryTimeCaption, value: monitor.batTimeRemain, icon: "hourglass", color: .blue)
                 InfoBox(title: String(localized: "健康度"), value: monitor.batHealth, icon: "heart.fill", color: .red)
                 InfoBox(title: String(localized: "循環次數"), value: monitor.batCycle, icon: "arrow.3.trianglepath", color: .purple)
                 InfoBox(title: String(localized: "電池溫度"), value: monitor.batTempDisplay, icon: "thermometer.medium", color: .orange)
@@ -102,12 +102,14 @@ struct BatteryDetailView: View {
             
             Panel(title: "電量變化趨勢", symbol: "chart.bar.fill", color: .green) {
                 BatteryHistoryChart(history: monitor.batteryHistory, height: 150)
-                if !monitor.sleepSummaryText.isEmpty {
-                    Label(monitor.sleepSummaryText, systemImage: "moon.zzz")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
+            }
+
+            Panel(title: "充電功率走勢", symbol: "bolt.fill", color: .blue) {
+                PowerHistoryChart(history: monitor.powerHistory)
+            }
+
+            Panel(title: "睡眠耗電", symbol: "moon.zzz.fill", color: .indigo) {
+                SleepLogSection(log: monitor.sleepLog)
             }
 
             Panel(title: "電池健康紀錄", symbol: "heart.fill", color: .red) {
@@ -138,7 +140,7 @@ struct BatteryDetailView: View {
                     .lineLimit(1)
             }
 
-            Toggle("", isOn: Binding(
+            Toggle("低耗電模式", isOn: Binding(
                 get: { helper.isLowPowerModeEnabled },
                 set: { helper.setLowPowerMode($0) }
             ))
@@ -190,7 +192,7 @@ struct BatteryDetailView: View {
                 Image(systemName: "battery.25")
                     .font(.title2)
                     .foregroundStyle(.red)
-                Text("低電量警示")
+                Text("圖示變紅的電量")
                     .font(.headline)
                 Text("\(monitor.lowBatteryThreshold)%")
                     .font(.title3.bold())
@@ -203,6 +205,72 @@ struct BatteryDetailView: View {
         .padding(.horizontal, 14)
         .frame(height: 50)
     }
+}
+
+/// 每次使用電池睡眠的期間、電量變化與平均每小時耗電，最新的在最上面。
+struct SleepLogSection: View {
+    let log: [SleepRecord]
+    @State private var showsAllRows = false
+    private static let collapsedRows = 5
+
+    var body: some View {
+        if let average = SleepLog.averagePerHour(log) {
+            let rows = Array(log.reversed())
+            let visible = showsAllRows ? rows : Array(rows.prefix(Self.collapsedRows))
+            let averageText = String(format: "%.1f", average)
+            VStack(alignment: .leading, spacing: 8) {
+                Text("已記錄 \(log.count) 次 · 平均每小時 \(averageText)%")
+                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                VStack(spacing: 0) {
+                    ForEach(visible) { record in
+                        let rate = String(format: "%.1f", record.dropPerHour)
+                        HStack {
+                            Text(verbatim: Self.period(record))
+                            Spacer()
+                            Text(SystemMonitor.durationText(minutes: record.minutes))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 110, alignment: .trailing)
+                            Text(verbatim: "\(record.fromLevel)% → \(record.toLevel)%")
+                                .frame(width: 110, alignment: .trailing)
+                            Label("每小時 \(rate)%", systemImage: record.isHigh ? "exclamationmark.triangle.fill" : "moon.zzz")
+                                .foregroundStyle(record.isHigh ? Color.orange : Color.primary)
+                                .frame(width: 130, alignment: .trailing)
+                        }
+                        .font(.callout)
+                        .monospacedDigit()
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .accessibilityElement(children: .combine)
+                        if record.id != visible.last?.id { Divider() }
+                    }
+                }
+                .cardSurface(cornerRadius: 10)
+
+                if rows.count > Self.collapsedRows {
+                    Button(showsAllRows ? "只顯示最近 \(Self.collapsedRows) 次" : "顯示全部 \(rows.count) 次") { showsAllRows.toggle() }
+                        .buttonStyle(.link)
+                        .font(.caption)
+                }
+            }
+        } else {
+            Text("使用電池睡眠超過 10 分鐘，喚醒後會記錄這段時間的耗電；睡眠前後有接電源的不記錄。")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    /// 例如「12/22 01:10 – 08:05」；跨日時兩邊都寫日期。
+    private static func period(_ record: SleepRecord) -> String {
+        let end = Calendar.current.isDate(record.start, inSameDayAs: record.end)
+            ? SystemMonitor.clockFormatter.string(from: record.end) : dayTimeFormatter.string(from: record.end)
+        return "\(dayTimeFormatter.string(from: record.start)) – \(end)"
+    }
+
+    private static let dayTimeFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "M/d HH:mm"
+        return formatter
+    }()
 }
 
 /// 每天一筆的健康度與循環次數；累積兩天以上才畫趨勢圖。
@@ -336,26 +404,53 @@ struct ChargeStateBanner: View {
     let chargerWatts: Int
 
     var body: some View {
-        let (symbol, color, title, detail): (String, Color, LocalizedStringKey, LocalizedStringKey) = switch state {
-        case .charging:
-            ("bolt.circle.fill", .green, "正在充電", "充電器正在為電池充電。")
-        case .full:
-            ("checkmark.circle.fill", .green, "電池已充滿，未充電", chargerWatts > 0 ? "Mac 直接使用充電器的電力，需要時最高可取用 \(chargerWatts) W。" : "Mac 直接使用充電器的電力。")
-        case .onHold:
-            ("pause.circle.fill", .blue, "充電暫停", "充電器與線材都正常。macOS 暫停了充電，通常是已到「充電上限」，或「最佳化電池充電」正在延後充到 100%；Mac 仍使用充電器的電力。")
-        case .drainingOnCharger:
-            ("exclamationmark.triangle.fill", .orange, "接著充電器，電池仍在放電", "充電器目前提供的電力不夠系統使用，或沒有實際供電。改用瓦數更高的充電器，或檢查線材與插頭。")
-        }
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: symbol).foregroundStyle(color)
+            Image(systemName: state.symbol).foregroundStyle(state.color)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.callout.weight(.semibold))
-                Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(state.title).font(.callout.weight(.semibold))
+                Text(state.detail(chargerWatts: chargerWatts)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(color.opacity(0.10), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(state.color.opacity(0.10), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+}
+
+extension ChargeState {
+    var symbol: String {
+        switch self {
+        case .charging: "bolt.circle.fill"
+        case .full: "checkmark.circle.fill"
+        case .onHold: "pause.circle.fill"
+        case .drainingOnCharger: "exclamationmark.triangle.fill"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .charging, .full: .green
+        case .onHold: .blue
+        case .drainingOnCharger: .orange
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .charging: "正在充電"
+        case .full: "電池已充滿，未充電"
+        case .onHold: "充電暫停"
+        case .drainingOnCharger: "接著充電器，電池仍在放電"
+        }
+    }
+
+    func detail(chargerWatts: Int) -> LocalizedStringKey {
+        switch self {
+        case .charging: "充電器正在為電池充電。"
+        case .full: chargerWatts > 0 ? "Mac 直接使用充電器的電力，需要時最高可取用 \(chargerWatts) W。" : "Mac 直接使用充電器的電力。"
+        case .onHold: "充電器與線材都正常。macOS 暫停了充電，通常是已到「充電上限」，或「最佳化電池充電」正在延後充到 100%；Mac 仍使用充電器的電力。"
+        case .drainingOnCharger: "充電器目前提供的電力不夠系統使用，或沒有實際供電。改用瓦數更高的充電器，或檢查線材與插頭。"
+        }
     }
 }
 
@@ -459,7 +554,8 @@ struct PDProfilesView: View {
                     Text(contract.text).fontWeight(.semibold).monospacedDigit()
                 }
                 .font(.caption)
-                if contract.capabilityMismatch {
+                // 充滿或暫停充電時不提醒：這時沒有在充電，說「充電可能變慢」會和上方的狀態矛盾。
+                if contract.capabilityMismatch, monitor.chargeState == .charging || monitor.chargeState == .drainingOnCharger {
                     Label("Mac 需要的電力超過充電器這個檔位能給的，充電可能變慢。", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)

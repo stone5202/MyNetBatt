@@ -55,7 +55,7 @@ struct NetworkConnectionInfoCard: View {
                 Text("目前網路").font(.headline)
                 Spacer()
                 Text(monitor.networkDetailStatus).font(.caption).foregroundStyle(.secondary)
-                Button { monitor.refreshNetworkDetails() } label: { Image(systemName: "arrow.clockwise") }.buttonStyle(.plain)
+                Button { monitor.refreshNetworkDetails() } label: { Image(systemName: "arrow.clockwise") }.buttonStyle(.plain).help("重新整理").accessibilityLabel("重新整理")
             }
             Divider()
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 9) {

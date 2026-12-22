@@ -5,12 +5,14 @@
 </p>
 
 <p align="center">
-  <img src="MyNetBatt/MyNetBatt/Assets.xcassets/AppIcon.appiconset/MyNetBatt.png" width="128" alt="MyNetBatt app icon">
+  <img src="docs/icon.png" width="128" alt="MyNetBatt app icon">
 </p>
 
 MyNetBatt is a native macOS menu bar system monitor that brings battery, network, system performance, storage, and accessories together in one interface.
 
-> **4.3: Kicked off public Wi‑Fi? MyNetBatt signs you back in.** New Wi‑Fi Auto Login: when a hospital, café, or other public Wi‑Fi network drops you and asks you to tap "Agree" again, MyNetBatt does it in the background and restores the connection. You can also teach it once where to click, and it turns Wi‑Fi off and on when the connection gets stuck.
+> **5.0: Know your displays and cables.** This release adds display details, cable checks and names, and charging power and sleep history, redesigns the three menu bar popovers, supports the Shortcuts app, and introduces a new icon.
+>
+> 4.3 added Wi‑Fi Auto Login: when a hospital, café, or other public Wi‑Fi network drops you and asks you to tap "Agree" again, MyNetBatt does it in the background and restores the connection. You can also teach it once where to click, and it turns Wi‑Fi off and on when the connection gets stuck.
 >
 > 4.2 lets you see every power level your charger offers and the voltage and current your Mac actually negotiated, estimate the charging path's resistance, and check whether your display is running at its best resolution and refresh rate.
 >
@@ -18,7 +20,7 @@ MyNetBatt is a native macOS menu bar system monitor that brings battery, network
 >
 > 4.0 was the full redesign: a completely new monitor window with an Overview page, six desktop widgets, accessory battery levels, folder sizes and large files, an English interface, and a welcome tour.
 >
-> Current version: 4.3.2 · Interface languages: Traditional Chinese, English
+> Current version: 5.0 · Interface languages: Traditional Chinese, English
 
 See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/stone5202/MyNetBatt/releases) for the changes in each version. The changelog is also available in [Traditional Chinese](CHANGELOG.md).
 
@@ -73,6 +75,14 @@ See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/sto
 </p>
 
 <p align="center">
+  <img src="docs/screenshots/en/displays.webp" width="90%" alt="MyNetBatt Ports page, Displays section">
+</p>
+
+<p align="center">
+  Ports page: Displays
+</p>
+
+<p align="center">
   <img src="docs/screenshots/menubar.webp" width="45%" alt="MyNetBatt menu bar items for CPU, memory, storage and network">
 </p>
 
@@ -99,7 +109,8 @@ MyNetBatt is under active development and maintenance. Its complete source code 
 - While plugged in: adapter wattage, actual input power, system load, adapter voltage and current, and conversion loss
 - Charger and cable diagnosis: lists every power level the charger offers (including PPS and high-power EPR levels) and the voltage and current your Mac actually negotiated, reads the cable's e-marker for its power rating and speed, and tells you when the cable is limiting charging
 - Charging path resistance: estimates the resistance of the cable, connectors and charger from load changes, and how much power is lost along the path at full load
-- Records the duration and battery drain of the most recent sleep on battery
+- Shows roughly when charging will finish and charts charging power over the last 3 or 24 hours
+- Records the duration and battery drain of each sleep on battery (the last 60 are kept)
 - Daily log of battery health and cycle count, viewable over 30 days, 90 days, 1 year, or all time with a day-by-day list
 - Notifications for low battery (at several levels you choose), full charge, high battery temperature, health drop, power surge (naming the app using the most CPU), high drain during sleep, and low accessory battery, with a choice of system alert sounds
 - Accessory battery for Magic Keyboard, Mouse, and Trackpad, plus AirPods (each bud and the case) and other Bluetooth devices
@@ -112,15 +123,19 @@ MyNetBatt is under active development and maintenance. Its complete source code 
 - Six desktop and Notification Center widgets: Battery, Data Usage, App Data Usage, Storage, Wi-Fi, and Accessory Battery, with selectable theme colors
 - Always-on-top float window that can be toggled with a global shortcut, with adjustable background opacity
 - Configurable sections in the network and battery popovers
-- CPU, GPU, memory (including memory pressure), swap, and storage monitoring, with buttons to eject one or all external volumes
+- CPU, GPU, memory (including memory pressure), swap, fan speed, and storage monitoring, with buttons to eject one or all external volumes
 - Folder sizes and files of 100 MB or larger, which can be shown in Finder or moved to the Trash
 - Hide the notch with a generated wallpaper that has a black top edge; the original can be restored at any time
 - Ports: the transports each USB-C, MagSafe, and HDMI port is using, its actual link speed and maximum, and whether your Mac, the cable, or the device is the bottleneck; connected displays and Thunderbolt/USB4 devices, and each cable's type, speed, power rating, and manufacturer; optional technical details such as plug count, PD hard resets and short-circuit detections
-- Display diagnosis: compares your display's best resolution and refresh rate with what it's running, and explains whether a setting, link bandwidth, or USB data using the video lanes is holding it back
+- Displays: required and available bandwidth, lanes and link rate, DSC compression, selectable refresh rates, HDR, and variable refresh range for each display; when it isn't running at its best, explains whether a setting, link bandwidth, or USB data using the video lanes is holding it back
+- My Cables: name your cables, keep usage dates and connection counts, and see specs, vendor, and estimated length
+- Connection speed and power of external devices, and a warning when liquid is detected in a USB-C port
 - Port status in the menu bar (five icon styles, optional charger input power) with an orange dot when a cable is limiting speed; notifications when ports connect or disconnect
 - When plugged in, explains why the Mac isn't charging: full, on hold (charge limit or Optimized Battery Charging), or draining while on the charger
 - Theme (auto, light, dark), glass style, and accent color
 - Traditional Chinese and English interface, switchable in Settings, and a welcome tour on first launch
+- Shortcuts app actions: get battery status and today's data usage, open the monitor window, and show or hide the floating window
+- CSV and diagnostic report export
 - Automatic monitoring refresh after waking from sleep
 - Launch-at-login support
 

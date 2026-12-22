@@ -180,29 +180,6 @@ final class PrivilegedHelperManager: ObservableObject {
         await performRegistration()
     }
 
-    func unregisterHelper() {
-        guard !isBusy else { return }
-        lastError = nil
-        needsRepair = false
-        isBusy = true
-        invalidateConnection()
-
-        Task {
-            defer {
-                isBusy = false
-                refreshRegistrationState()
-            }
-            if hasLegacyInstall, let error = await removeLegacyInstall() {
-                lastError = String(localized: "移除舊版 Privileged Helper 失敗：\(error)")
-            }
-            do {
-                try await daemon.unregister()
-            } catch {
-                lastError = String(localized: "移除 Privileged Helper 失敗：\(error.localizedDescription)")
-            }
-        }
-    }
-
     /// 重新註冊目前 App bundle 內的 Helper。
     func repairHelper() {
         guard !isBusy else { return }

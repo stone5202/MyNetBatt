@@ -12,6 +12,7 @@ extension SystemMonitor {
     }
     
     static let batteryColorOptions: [Color] = [.primary, .red, .orange, .yellow, .green]
+    static let batteryColorNames = [String(localized: "單色"), String(localized: "紅色"), String(localized: "橘色"), String(localized: "黃色"), String(localized: "綠色")]
 
     func updateBatteryColor() {
         let colors = Self.batteryColorOptions
@@ -28,13 +29,7 @@ extension SystemMonitor {
     }
 
     nonisolated func runCommand(_ path: String, _ args: [String]) -> String {
-        let task = Process(); task.executableURL = URL(fileURLWithPath: path); task.arguments = args
-        var env = ProcessInfo.processInfo.environment
-        env["LC_ALL"] = "C"
-        env["LANG"] = "C"
-        task.environment = env
-        let pipe = Pipe(); task.standardOutput = pipe; try? task.run()
-        return String(data: pipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        String(data: runCommandData(path, args), encoding: .utf8) ?? ""
     }
 
     nonisolated func runCommandData(_ path: String, _ args: [String]) -> Data {
@@ -47,10 +42,11 @@ extension SystemMonitor {
         task.environment = env
         let pipe = Pipe()
         task.standardOutput = pipe
-        task.standardError = Pipe()
+        task.standardError = FileHandle.nullDevice
         do {
             try task.run()
         } catch {
+            // 沒有啟動成功就不能去讀管線：沒有人會關閉寫入端，會一直等下去。
             return Data()
         }
         return pipe.fileHandleForReading.readDataToEndOfFile()

@@ -7,67 +7,6 @@ import ServiceManagement
 import Darwin
 
 // MARK: - 共用 UI 元件
-struct BatteryTemperaturePopoverContent: View {
-    @Bindable var monitor: SystemMonitor
-
-    var body: some View {
-        Button {
-            monitor.toggleTemperatureUnit()
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "thermometer.medium")
-                    .foregroundStyle(.orange)
-                    .font(.title2)
-                    .frame(width: 28)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(monitor.batTempDisplay)
-                        .font(.title3.bold())
-                        .monospacedDigit()
-                        .lineLimit(1)
-                    Text("電池溫度")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct BatteryTemperatureGaugeView: View {
-    @Bindable var monitor: SystemMonitor
-    var compact: Bool = false
-
-    private var celsius: Double? { monitor.batTempDouble > 0 ? monitor.batTempDouble : nil }
-    private var fahrenheit: Double? { celsius.map { $0 * 9.0 / 5.0 + 32.0 } }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: compact ? 5 : 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Image(systemName: "thermometer.medium").foregroundStyle(.orange)
-                Text(celsius.map { String(format: "%.1f°C", $0) } ?? "--°C")
-                    .font(compact ? .headline : .title3.bold()).monospacedDigit()
-                Text(fahrenheit.map { String(format: "/ %.1f°F", $0) } ?? "/ --°F")
-                    .font(compact ? .caption : .headline).foregroundStyle(.secondary).monospacedDigit()
-                Spacer()
-            }
-            HStack(spacing: 8) {
-                Text(monitor.tempScaleLabels.low).font(.caption2).bold().frame(width: 16, alignment: .trailing)
-                TemperatureScaleBar(celsius: celsius)
-                Text(monitor.tempScaleLabels.high).font(.caption2).bold().frame(width: 36, alignment: .leading)
-            }
-            Text("電池溫度").font(.caption).foregroundStyle(.secondary)
-        }
-        .padding(compact ? 8 : 0)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(compact ? Color.secondary.opacity(0.1) : Color.clear, in: RoundedRectangle(cornerRadius: compact ? 8 : 0, style: .continuous))
-    }
-}
-
 /// 25～45°C 的漸層刻度條，圓點標出目前的電池溫度；讀不到溫度時不顯示圓點。
 struct TemperatureScaleBar: View {
     let celsius: Double?

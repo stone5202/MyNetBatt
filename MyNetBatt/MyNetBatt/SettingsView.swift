@@ -23,6 +23,7 @@ struct SettingsDetailView: View {
     @State private var confirmsBatteryReset = false
     @State private var confirmsHealthReset = false
     @State private var confirmsTotalsReset = false
+    @State private var exportError: String?
     @State private var notchMessage: String?
     @State private var notchApplied = NotchWallpaper.isApplied
     @AppStorage("settingsSection") private var section: SettingsSection = .general
@@ -224,7 +225,8 @@ struct SettingsDetailView: View {
             LabeledContent("圖示顏色") {
                 HStack(spacing: 12) {
                     ForEach(SystemMonitor.batteryColorOptions.indices, id: \.self) { index in
-                        ColorSwatch(color: SystemMonitor.batteryColorOptions[index], name: nil, ring: monitor.accentColor, selected: monitor.selectedColorIndex == index) {
+                        ColorSwatch(color: SystemMonitor.batteryColorOptions[index], name: nil, label: SystemMonitor.batteryColorNames[index],
+                                    ring: monitor.accentColor, selected: monitor.selectedColorIndex == index) {
                             monitor.selectedColorIndex = index
                         }
                     }
@@ -374,6 +376,9 @@ struct SettingsDetailView: View {
 
         Section {
             Toggle("連接埠接上或拔除時通知", isOn: $monitor.notifyPortChanges)
+            if monitor.portInfos.contains(where: { $0.liquidDetected != nil }) {
+                Toggle("連接埠偵測到液體時通知", isOn: $monitor.notifyLiquid)
+            }
         } header: {
             Text("連接埠")
         } footer: {
@@ -421,6 +426,17 @@ struct SettingsDetailView: View {
         }
 
         Section {
+            LabeledContent("加入方式") {
+                Text("在「捷徑」App 搜尋「MyNetBatt」").foregroundStyle(.secondary)
+            }
+            LabeledContent("可用動作") {
+                Text("取得電池狀態、取得今日數據用量、打開監控中心、顯示或隱藏懸浮視窗").foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+            }
+        } header: {
+            Text("捷徑 App")
+        }
+
+        Section {
             Toggle("電量偏低時自動開啟", isOn: $monitor.autoLowPowerMode)
             LabeledContent("開啟門檻") {
                 HStack(spacing: 8) {
@@ -450,6 +466,22 @@ struct SettingsDetailView: View {
             Text("數據用量")
         } footer: {
             Text("Helper 等附屬程序的流量會算在所屬的 App 上。選「僅 App」時，系統服務與指令列工具合併顯示為「其他程序」。")
+        }
+
+        Section {
+            LabeledContent("紀錄（CSV）") {
+                Button("匯出…") { Task { exportError = await monitor.exportCSV() } }
+            }
+            LabeledContent("診斷報告") {
+                Button("匯出…") { Task { exportError = await monitor.exportDiagnosticReport() } }
+            }
+            if let exportError {
+                Label(exportError, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            }
+        } header: {
+            Text("匯出")
+        } footer: {
+            Text("CSV 包含電量、充電功率、電池健康、睡眠耗電與 App 數據用量。診斷報告給回報問題用，不含 Wi‑Fi 名稱、IP、MAC 位址、序號、磁碟名稱與 App 名稱。")
         }
 
         Section("資料") {
@@ -490,7 +522,7 @@ struct SettingsDetailView: View {
                 Button("重置", role: .destructive) { monitor.resetBatteryHistory() }
                 Button("取消", role: .cancel) {}
             } message: {
-                Text("會清除過去 48 小時的電量趨勢，無法復原。")
+                Text("會清除過去 48 小時的電量趨勢、24 小時的充電功率與睡眠耗電紀錄，無法復原。")
             }
         }
     }
@@ -687,20 +719,24 @@ private struct GlassStylePreview: View {
 }
 
 /// 顏色選項的圓點：選取時外圍多一圈環，有名稱時顯示在下方（和系統設定的「顏色」相同）。
-private struct ColorSwatch: View {
+struct ColorSwatch: View {
     let color: Color
+    /// 選取時顯示在下方的名稱；nil 為不顯示。
     let name: String?
+    /// 只給提示與輔助使用的名稱；沒有指定時用 name。
+    var label: String? = nil
     let ring: Color
     let selected: Bool
+    var size: CGFloat = 20
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Circle()
                 .fill(color)
-                .frame(width: 20, height: 20)
+                .frame(width: size, height: size)
                 .overlay(Circle().strokeBorder(Color.primary.opacity(0.15), lineWidth: 0.5))
-                .padding(3)
+                .padding(size * 0.15)
                 .overlay(Circle().strokeBorder(ring, lineWidth: selected ? 2.5 : 0))
                 .overlay(alignment: .bottom) {
                     if selected, let name {
@@ -714,8 +750,8 @@ private struct ColorSwatch: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .help(name ?? "")
-        .accessibilityLabel(name ?? String(localized: "顏色"))
+        .help(label ?? name ?? "")
+        .accessibilityLabel(label ?? name ?? String(localized: "顏色"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

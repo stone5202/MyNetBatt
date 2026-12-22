@@ -97,6 +97,21 @@ extension SystemMonitor {
 
 
     /// 卸載並退出外接磁碟；失敗時回傳錯誤訊息（例如磁碟上還有檔案正在使用）。
+    /// 風扇轉速變化快又只有系統效能頁會顯示，所以由那一頁開著時定時呼叫。
+    func fetchFans() {
+        runExclusive("fans") {
+            let fans = SMCReader.fans()
+            await MainActor.run { self.assignIfChanged(\.fans, fans) }
+        }
+    }
+
+    /// 例如「2310 / 2450 RPM」；全部沒在轉時為「停止中」。
+    var fanSpeedText: String {
+        let speeds = fans.map { Int($0.rpm.rounded()) }
+        guard speeds.contains(where: { $0 > 0 }) else { return String(localized: "停止中") }
+        return speeds.map(String.init).joined(separator: " / ") + " RPM"
+    }
+
     func ejectVolume(_ volume: StorageVolumeInfo) async -> String? {
         let url = URL(fileURLWithPath: volume.mountPath)
         let message = await Task.detached { () -> String? in
@@ -189,11 +204,8 @@ extension SystemMonitor {
             let fDiskTotal = dTotalStr
             let fDiskPct = dPct
             let fVolumes = volumes
-            let pctText = String(format: "%.1f", dPct)
-            let fDiskSummary = String(localized: "\(pctText)% 已使用")
 
             await MainActor.run {
-                self.assignIfChanged(\.diskUsageStr, fDiskSummary)
                 self.assignIfChanged(\.diskUsedStr, fDiskUsed)
                 self.assignIfChanged(\.diskFreeStr, fDiskFree)
                 self.assignIfChanged(\.diskTotalStr, fDiskTotal)

@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "${change}懸浮視窗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${change} the floating window"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${change}懸浮視窗"
+          }
+        }
+      }
+    },
     "%@ V × %@ A（%@ W）": {
       "extractionState": "manual",
       "localizations": {
@@ -69,6 +86,23 @@
         }
       }
     },
+    "%@ 偵測到液體": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liquid Detected in %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 偵測到液體"
+          }
+        }
+      }
+    },
     "%@ 可用（共 %@）": {
       "extractionState": "manual",
       "localizations": {
@@ -120,6 +154,40 @@
         }
       }
     },
+    "%@ 未壓縮約需 %@ Gbps，這條連線約 %@ Gbps，要靠影像壓縮（DSC）才放得下。目前 %@，可能是轉接器、Hub 或系統限制。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ needs about %@ Gbps uncompressed and this link carries about %@ Gbps, so it only fits with compression (DSC). It’s now at %@; an adapter, hub or macOS may be the limit."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 未壓縮約需 %@ Gbps，這條連線約 %@ Gbps，要靠影像壓縮（DSC）才放得下。目前 %@，可能是轉接器、Hub 或系統限制。"
+          }
+        }
+      }
+    },
+    "%@ 約需 %@ Gbps，這條連線只有約 %@ Gbps，所以目前只能 %@。多台螢幕共用一個 Thunderbolt 連接埠時會分配頻寬，可以試著直接接到 Mac 的另一個連接埠。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ needs about %@ Gbps but this link only carries about %@ Gbps, so it’s limited to %@. Displays that share one Thunderbolt port split its bandwidth; try connecting this one directly to another port on the Mac."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 約需 %@ Gbps，這條連線只有約 %@ Gbps，所以目前只能 %@。多台螢幕共用一個 Thunderbolt 連接埠時會分配頻寬，可以試著直接接到 Mac 的另一個連接埠。"
+          }
+        }
+      }
+    },
     "%@ 約需 %@ Gbps，這條連線只有約 %@ Gbps，所以目前只能 %@。線材、轉接器或 Hub 可能限制了速度。": {
       "extractionState": "manual",
       "localizations": {
@@ -154,19 +222,19 @@
         }
       }
     },
-    "%@線材 · %@": {
+    "%@，USB‑PD 最高用到 48 V": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ cable · %@"
+            "value": "%@; USB‑PD uses up to 48 V"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@線材 · %@"
+            "value": "%@，USB‑PD 最高用到 48 V"
           }
         }
       }
@@ -235,6 +303,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld V／%lld A (%lld W)"
+          }
+        }
+      }
+    },
+    "%lld W 充電器": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld W charger"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld W 充電器"
           }
         }
       }
@@ -389,6 +474,35 @@
         }
       }
     },
+    "%lld 個連接埠未使用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld port not in use"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ports not in use"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 個連接埠未使用"
+          }
+        }
+      }
+    },
     "%lld 分": {
       "extractionState": "manual",
       "localizations": {
@@ -525,6 +639,40 @@
         }
       }
     },
+    "24 小時": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 Hours"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24 小時"
+          }
+        }
+      }
+    },
+    "3 小時": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Hours"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 小時"
+          }
+        }
+      }
+    },
     "30 天": {
       "extractionState": "manual",
       "localizations": {
@@ -572,6 +720,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "90 天"
+          }
+        }
+      }
+    },
+    "App 內找不到 Helper，請重新建置 App。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The helper is missing from the app. Please rebuild the app."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 內找不到 Helper，請重新建置 App。"
+          }
+        }
+      }
+    },
+    "App 或程序": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App or process"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 或程序"
+          }
+        }
+      }
+    },
+    "App 每日用量": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Usage by Day"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 每日用量"
+          }
+        }
+      }
+    },
+    "App 每月用量": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Usage by Month"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App 每月用量"
           }
         }
       }
@@ -661,6 +877,23 @@
         }
       }
     },
+    "CSV 包含電量、充電功率、電池健康、睡眠耗電與 App 數據用量。診斷報告給回報問題用，不含 Wi‑Fi 名稱、IP、MAC 位址、序號、磁碟名稱與 App 名稱。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The CSV files cover battery level, charging power, battery health, sleep drain and app data usage. The diagnostic report is for reporting problems and leaves out Wi‑Fi names, IP and MAC addresses, serial numbers, disk names and app names."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV 包含電量、充電功率、電池健康、睡眠耗電與 App 數據用量。診斷報告給回報問題用，不含 Wi‑Fi 名稱、IP、MAC 位址、序號、磁碟名稱與 App 名稱。"
+          }
+        }
+      }
+    },
     "DisplayPort 影像": {
       "extractionState": "manual",
       "localizations": {
@@ -742,6 +975,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "HDMI 連接埠正在輸出影像。"
+          }
+        }
+      }
+    },
+    "Helper 尚未獲准執行，請在「系統設定 › 一般 › 登入項目與延伸功能」允許 MyNetBatt。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The helper isn’t allowed to run yet. Allow MyNetBatt in System Settings › General › Login Items & Extensions."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper 尚未獲准執行，請在「系統設定 › 一般 › 登入項目與延伸功能」允許 MyNetBatt。"
+          }
+        }
+      }
+    },
+    "Helper 的安裝方式已更新，請按「更新 Helper」移除舊版（需輸入一次管理員密碼）。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The helper is now installed differently. Click Update Helper to remove the old version (asks for an administrator password once)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper 的安裝方式已更新，請按「更新 Helper」移除舊版（需輸入一次管理員密碼）。"
           }
         }
       }
@@ -831,6 +1098,23 @@
         }
       }
     },
+    "Mac 連接埠": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac port"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac 連接埠"
+          }
+        }
+      }
+    },
     "Mac 需要的電力超過充電器這個檔位能給的，充電可能變慢。": {
       "extractionState": "manual",
       "localizations": {
@@ -882,6 +1166,57 @@
         }
       }
     },
+    "MyNetBatt 紀錄 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MyNetBatt Records %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MyNetBatt 紀錄 %@"
+          }
+        }
+      }
+    },
+    "MyNetBatt 診斷報告": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MyNetBatt Diagnostic Report"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MyNetBatt 診斷報告"
+          }
+        }
+      }
+    },
+    "MyNetBatt 診斷報告 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MyNetBatt Diagnostic Report %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MyNetBatt 診斷報告 %@"
+          }
+        }
+      }
+    },
     "PD 硬體重設": {
       "extractionState": "manual",
       "localizations": {
@@ -899,6 +1234,23 @@
         }
       }
     },
+    "Privileged Helper 沒有回應。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The privileged helper didn’t respond."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privileged Helper 沒有回應。"
+          }
+        }
+      }
+    },
     "Swap 虛擬記憶體": {
       "extractionState": "manual",
       "localizations": {
@@ -912,23 +1264,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Swap 虛擬記憶體"
-          }
-        }
-      }
-    },
-    "Thunderbolt / USB4 設備": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thunderbolt / USB4 Devices"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thunderbolt / USB4 設備"
           }
         }
       }
@@ -1031,6 +1366,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "USB‑C 連接埠 %lld"
+          }
+        }
+      }
+    },
+    "USB‑IF 認證編號": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB‑IF certification ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB‑IF 認證編號"
           }
         }
       }
@@ -1256,40 +1608,6 @@
         }
       }
     },
-    "· 連接埠最高 %@ Gbps": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "· port maximum %@ Gbps"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "· 連接埠最高 %@ Gbps"
-          }
-        }
-      }
-    },
-    "· 額定 %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "· Rated %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "· 額定 %@"
-          }
-        }
-      }
-    },
     "、": {
       "extractionState": "manual",
       "localizations": {
@@ -1443,6 +1761,23 @@
         }
       }
     },
+    "「最高模式需要」以 8 bit 色彩、未壓縮計算；使用影像壓縮時，實際需要的頻寬會少很多。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Top mode needs” assumes 8-bit color without compression. With compression, much less bandwidth is needed."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「最高模式需要」以 8 bit 色彩、未壓縮計算；使用影像壓縮時，實際需要的頻寬會少很多。"
+          }
+        }
+      }
+    },
     "一切就緒": {
       "extractionState": "manual",
       "localizations": {
@@ -1528,6 +1863,40 @@
         }
       }
     },
+    "上傳（MB）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload (MB)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上傳（MB）"
+          }
+        }
+      }
+    },
+    "上傳（位元組）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload (bytes)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上傳（位元組）"
+          }
+        }
+      }
+    },
     "上傳＋下載合計": {
       "extractionState": "manual",
       "localizations": {
@@ -1596,40 +1965,6 @@
         }
       }
     },
-    "上次睡眠（%@ 喚醒）：%@，%lld%% → %lld%%，每小時 %@%%": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Last sleep (woke %@): %@, %lld%% → %lld%%, %@%% per hour"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上次睡眠（%@ 喚醒）：%@，%lld%% → %lld%%，每小時 %@%%"
-          }
-        }
-      }
-    },
-    "上載": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Upload"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上載"
-          }
-        }
-      }
-    },
     "下載": {
       "extractionState": "manual",
       "localizations": {
@@ -1647,19 +1982,70 @@
         }
       }
     },
-    "不在使用中的連接埠不列出": {
+    "下載（MB）": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ports not in use are hidden"
+            "value": "Download (MB)"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "不在使用中的連接埠不列出"
+            "value": "下載（MB）"
+          }
+        }
+      }
+    },
+    "下載（位元組）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download (bytes)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載（位元組）"
+          }
+        }
+      }
+    },
+    "不支援": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not supported"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援"
+          }
+        }
+      }
+    },
+    "不需要，連線放得下目前的模式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not needed; the current mode fits this link"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不需要，連線放得下目前的模式"
           }
         }
       }
@@ -1711,6 +2097,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "主動式線材電子元件"
+          }
+        }
+      }
+    },
+    "主動式，線內有訊號處理元件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active, with signal conditioning in the cable"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主動式，線內有訊號處理元件"
           }
         }
       }
@@ -1970,6 +2373,23 @@
         }
       }
     },
+    "估計長度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated length"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估計長度"
+          }
+        }
+      }
+    },
     "伺服器回應 %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -2000,6 +2420,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "低耗電模式"
+          }
+        }
+      }
+    },
+    "低耗電模式切換失敗。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t change Low Power Mode."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低耗電模式切換失敗。"
           }
         }
       }
@@ -2038,40 +2475,6 @@
         }
       }
     },
-    "低電量提醒": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low Battery Alert"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "低電量提醒"
-          }
-        }
-      }
-    },
-    "低電量警示": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Low Battery Warning"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "低電量警示"
-          }
-        }
-      }
-    },
     "低電量通知": {
       "extractionState": "manual",
       "localizations": {
@@ -2102,6 +2505,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "作用中"
+          }
+        }
+      }
+    },
+    "使用中": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Use"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中"
+          }
+        }
+      }
+    },
+    "使用中的線材不能刪除": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cable in use can’t be deleted"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中的線材不能刪除"
+          }
+        }
+      }
+    },
+    "使用中，這條連線要壓縮才放得下目前的模式（正常現象）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On; this link needs it to carry the current mode (this is normal)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用中，這條連線要壓縮才放得下目前的模式（正常現象）"
           }
         }
       }
@@ -2191,6 +2645,40 @@
         }
       }
     },
+    "使用電池睡眠超過 10 分鐘，喚醒後會記錄這段時間的耗電；睡眠前後有接電源的不記錄。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After sleeping on battery for more than 10 minutes, the drain is recorded on wake. Sleeps with the charger connected before or after aren’t recorded."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用電池睡眠超過 10 分鐘，喚醒後會記錄這段時間的耗電；睡眠前後有接電源的不記錄。"
+          }
+        }
+      }
+    },
+    "供電": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "供電"
+          }
+        }
+      }
+    },
     "供電來源": {
       "extractionState": "manual",
       "localizations": {
@@ -2276,6 +2764,23 @@
         }
       }
     },
+    "停止中": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止中"
+          }
+        }
+      }
+    },
     "健康度": {
       "extractionState": "manual",
       "localizations": {
@@ -2344,6 +2849,23 @@
         }
       }
     },
+    "健康度（%）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Health (%)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "健康度（%）"
+          }
+        }
+      }
+    },
     "偵測到 %lld 個有網路流量的程序 · %lld 個目前活躍": {
       "extractionState": "manual",
       "localizations": {
@@ -2357,6 +2879,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "偵測到 %lld 個有網路流量的程序 · %lld 個目前活躍"
+          }
+        }
+      }
+    },
+    "偵測到液體": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liquid Detected"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偵測到液體"
           }
         }
       }
@@ -2565,6 +3104,57 @@
         }
       }
     },
+    "充進電池": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Into Battery"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充進電池"
+          }
+        }
+      }
+    },
+    "充進電池（W）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Into battery (W)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充進電池（W）"
+          }
+        }
+      }
+    },
+    "充電": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charging"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電"
+          }
+        }
+      }
+    },
     "充電中": {
       "extractionState": "manual",
       "localizations": {
@@ -2595,6 +3185,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "充電功率"
+          }
+        }
+      }
+    },
+    "充電功率走勢": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charging Power"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電功率走勢"
           }
         }
       }
@@ -2786,6 +3393,40 @@
         }
       }
     },
+    "充電器輸入": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Charger"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電器輸入"
+          }
+        }
+      }
+    },
+    "充電器輸入（W）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From charger (W)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電器輸入（W）"
+          }
+        }
+      }
+    },
     "充電暫停": {
       "extractionState": "manual",
       "localizations": {
@@ -2816,6 +3457,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "充電盒"
+          }
+        }
+      }
+    },
+    "充電與睡眠紀錄": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charging and sleep history"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充電與睡眠紀錄"
           }
         }
       }
@@ -2922,23 +3580,6 @@
         }
       }
     },
-    "公用 Wi‑Fi 被踢，自動幫你登回去": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kicked Off Public Wi‑Fi? We'll Sign You Back In"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "公用 Wi‑Fi 被踢，自動幫你登回去"
-          }
-        }
-      }
-    },
     "公網 IP": {
       "extractionState": "manual",
       "localizations": {
@@ -2973,6 +3614,23 @@
         }
       }
     },
+    "分頁": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分頁"
+          }
+        }
+      }
+    },
     "分類": {
       "extractionState": "manual",
       "localizations": {
@@ -2990,6 +3648,23 @@
         }
       }
     },
+    "切換": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換"
+          }
+        }
+      }
+    },
     "切換 macOS 低耗電模式": {
       "extractionState": "manual",
       "localizations": {
@@ -3003,6 +3678,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "切換 macOS 低耗電模式"
+          }
+        }
+      }
+    },
+    "判斷": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verdict"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "判斷"
+          }
+        }
+      }
+    },
+    "刪除": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除"
+          }
+        }
+      }
+    },
+    "刪除這條線材的紀錄": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this cable’s record"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除這條線材的紀錄"
           }
         }
       }
@@ -3071,6 +3797,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "劉海"
+          }
+        }
+      }
+    },
+    "功率": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功率"
           }
         }
       }
@@ -3211,6 +3954,23 @@
         }
       }
     },
+    "動作": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動作"
+          }
+        }
+      }
+    },
     "勾選了 %lld 個同意方塊": {
       "extractionState": "manual",
       "localizations": {
@@ -3224,6 +3984,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "勾選了 %lld 個同意方塊"
+          }
+        }
+      }
+    },
+    "匯出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出"
+          }
+        }
+      }
+    },
+    "匯出…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出…"
+          }
+        }
+      }
+    },
+    "匯出失敗：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出失敗：%@"
           }
         }
       }
@@ -3258,6 +4069,125 @@
           "stringUnit": {
             "state": "translated",
             "value": "即時速度"
+          }
+        }
+      }
+    },
+    "原生 %@ · 最高 %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Native %@ · Up to %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原生 %@ · 最高 %@"
+          }
+        }
+      }
+    },
+    "取名字": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name it"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取名字"
+          }
+        }
+      }
+    },
+    "取得今天這台 Mac 上傳與下載的總量。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gets how much this Mac has uploaded and downloaded today."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得今天這台 Mac 上傳與下載的總量。"
+          }
+        }
+      }
+    },
+    "取得今日數據用量": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Data Usage Today"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得今日數據用量"
+          }
+        }
+      }
+    },
+    "取得電池狀態": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Battery Status"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得電池狀態"
+          }
+        }
+      }
+    },
+    "取得電池狀態、取得今日數據用量、打開監控中心、顯示或隱藏懸浮視窗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get Battery Status, Get Data Usage Today, Open Dashboard, Show or Hide Floating Window"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得電池狀態、取得今日數據用量、打開監控中心、顯示或隱藏懸浮視窗"
+          }
+        }
+      }
+    },
+    "取得電量、健康度、循環次數、溫度與充電功率。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gets the battery level, health, cycle count, temperature and charging power."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得電量、健康度、循環次數、溫度與充電功率。"
           }
         }
       }
@@ -3410,6 +4340,23 @@
         }
       }
     },
+    "只顯示最近 %lld 次": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Only the Last %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只顯示最近 %lld 次"
+          }
+        }
+      }
+    },
     "可以切換到 %@": {
       "extractionState": "manual",
       "localizations": {
@@ -3478,6 +4425,23 @@
         }
       }
     },
+    "可用動作": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用動作"
+          }
+        }
+      }
+    },
     "可用的小工具": {
       "extractionState": "manual",
       "localizations": {
@@ -3491,6 +4455,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "可用的小工具"
+          }
+        }
+      }
+    },
+    "可變更新率": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variable refresh rate"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可變更新率"
+          }
+        }
+      }
+    },
+    "可選更新率": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available refresh rates"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可選更新率"
           }
         }
       }
@@ -3512,6 +4510,40 @@
         }
       }
     },
+    "合計（MB）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total (MB)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計（MB）"
+          }
+        }
+      }
+    },
+    "合計（位元組）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total (bytes)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計（位元組）"
+          }
+        }
+      }
+    },
     "同一個網路可能有好幾個登入頁（例如醫院不同區域）。登入成功時會自動記下，最多 %lld 個": {
       "extractionState": "manual",
       "localizations": {
@@ -3525,6 +4557,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "同一個網路可能有好幾個登入頁（例如醫院不同區域）。登入成功時會自動記下，最多 %lld 個"
+          }
+        }
+      }
+    },
+    "名稱與使用紀錄會一起刪除，無法復原。下次接上時會重新開始記錄。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name and usage record are deleted and can’t be restored. Recording starts over the next time it’s connected."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名稱與使用紀錄會一起刪除，無法復原。下次接上時會重新開始記錄。"
           }
         }
       }
@@ -3627,23 +4676,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "周邊裝置電量低於 10% 通知"
-          }
-        }
-      }
-    },
-    "唯一的對外連線是向 api.ipify.org 查詢公網 IP，結果顯示在網路頁。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The only outgoing connection is a lookup of your public IP from api.ipify.org, shown on the Network page."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "唯一的對外連線是向 api.ipify.org 查詢公網 IP，結果顯示在網路頁。"
           }
         }
       }
@@ -3780,6 +4812,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "啟用電池模組"
+          }
+        }
+      }
+    },
+    "喚醒": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wake"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喚醒"
+          }
+        }
+      }
+    },
+    "喚醒電量（%）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level on wake (%)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喚醒電量（%）"
+          }
+        }
+      }
+    },
+    "單色": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monochrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "單色"
           }
         }
       }
@@ -3954,6 +5037,40 @@
         }
       }
     },
+    "在「捷徑」App 取得電池狀態與數據用量；設定的「進階」可以匯出 CSV 與診斷報告。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get battery status and data usage in the Shortcuts app. Export CSV files and a diagnostic report from Settings › Advanced."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「捷徑」App 取得電池狀態與數據用量；設定的「進階」可以匯出 CSV 與診斷報告。"
+          }
+        }
+      }
+    },
+    "在「捷徑」App 搜尋「MyNetBatt」": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for “MyNetBatt” in the Shortcuts app"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在「捷徑」App 搜尋「MyNetBatt」"
+          }
+        }
+      }
+    },
     "在「設定 › 進階」為監控中心與懸浮視窗設定快捷鍵": {
       "extractionState": "manual",
       "localizations": {
@@ -4039,6 +5156,23 @@
         }
       }
     },
+    "執行中的 Helper 版本（%@）與 App 內附版本（%@）不一致。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The running helper (%@) doesn’t match the version in the app (%@)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行中的 Helper 版本（%@）與 App 內附版本（%@）不一致。"
+          }
+        }
+      }
+    },
     "外接磁碟": {
       "extractionState": "manual",
       "localizations": {
@@ -4052,6 +5186,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "外接磁碟"
+          }
+        }
+      }
+    },
+    "外接設備": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "External Devices"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外接設備"
           }
         }
       }
@@ -4260,19 +5411,19 @@
         }
       }
     },
-    "實際連線 %@（%@ Gbps）": {
+    "實際連線": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Link %@ (%@ Gbps)"
+            "value": "Actual link"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "實際連線 %@（%@ Gbps）"
+            "value": "實際連線"
           }
         }
       }
@@ -4328,6 +5479,23 @@
         }
       }
     },
+    "對外連線只有兩種：向 api.ipify.org 查詢公網 IP；Wi‑Fi 自動登入會向 captive.apple.com 檢查能不能上網，並讀取公用 Wi‑Fi 的登入頁、送出「同意」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are only two kinds of outside connections: api.ipify.org is asked for your public IP, and Wi‑Fi auto sign-in checks captive.apple.com for internet access, reads the public Wi‑Fi sign-in page and submits its “Agree” button."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "對外連線只有兩種：向 api.ipify.org 查詢公網 IP；Wi‑Fi 自動登入會向 captive.apple.com 檢查能不能上網，並讀取公用 Wi‑Fi 的登入頁、送出「同意」。"
+          }
+        }
+      }
+    },
     "小": {
       "extractionState": "manual",
       "localizations": {
@@ -4375,6 +5543,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "小視窗與懸浮視窗"
+          }
+        }
+      }
+    },
+    "尚未啟用 Helper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper not enabled"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚未啟用 Helper"
           }
         }
       }
@@ -4765,6 +5950,40 @@
         }
       }
     },
+    "已記錄 %lld 條": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld recorded"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已記錄 %lld 條"
+          }
+        }
+      }
+    },
+    "已記錄 %lld 次 · 平均每小時 %@%%": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld recorded · Average %@%% per hour"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已記錄 %lld 次 · 平均每小時 %@%%"
+          }
+        }
+      }
+    },
     "已送出同意，但網路還沒恢復": {
       "extractionState": "manual",
       "localizations": {
@@ -4795,23 +6014,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已連接"
-          }
-        }
-      }
-    },
-    "已連接：%@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connected: %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已連接：%@"
           }
         }
       }
@@ -4969,6 +6171,23 @@
         }
       }
     },
+    "幫這條線取名字": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name this cable"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幫這條線取名字"
+          }
+        }
+      }
+    },
     "年": {
       "extractionState": "manual",
       "localizations": {
@@ -4982,6 +6201,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "年"
+          }
+        }
+      }
+    },
+    "廠商": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendor"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "廠商"
           }
         }
       }
@@ -5016,6 +6252,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立程序流量基準中…"
+          }
+        }
+      }
+    },
+    "影像壓縮（DSC）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compression (DSC)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影像壓縮（DSC）"
           }
         }
       }
@@ -5156,6 +6409,23 @@
         }
       }
     },
+    "我的線材": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Cables"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的線材"
+          }
+        }
+      }
+    },
     "或輸入 Wi‑Fi 名稱": {
       "extractionState": "manual",
       "localizations": {
@@ -5275,6 +6545,40 @@
         }
       }
     },
+    "打開監控中心並切換到指定的分頁。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the dashboard at the chosen tab."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開監控中心並切換到指定的分頁。"
+          }
+        }
+      }
+    },
+    "打開監控中心的${tab}分頁": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open ${tab} in the dashboard"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開監控中心的${tab}分頁"
+          }
+        }
+      }
+    },
     "打開網路或電池小視窗，齒輪按鈕進入設定": {
       "extractionState": "manual",
       "localizations": {
@@ -5288,6 +6592,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開網路或電池小視窗，齒輪按鈕進入設定"
+          }
+        }
+      }
+    },
+    "找不到 Helper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper not found"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到 Helper"
           }
         }
       }
@@ -5581,6 +6902,40 @@
         }
       }
     },
+    "捷徑 App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷徑 App"
+          }
+        }
+      }
+    },
+    "捷徑與匯出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts and export"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "捷徑與匯出"
+          }
+        }
+      }
+    },
     "掃描「%@」… %lld 個檔案": {
       "extractionState": "manual",
       "localizations": {
@@ -5649,6 +7004,40 @@
         }
       }
     },
+    "接上有 e‑marker 晶片的線材後會自動記錄在這裡，可以幫它取名字。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cables with an e‑marker chip are recorded here when you connect them, and you can name them."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接上有 e‑marker 晶片的線材後會自動記錄在這裡，可以幫它取名字。"
+          }
+        }
+      }
+    },
+    "接上次數": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Times connected"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接上次數"
+          }
+        }
+      }
+    },
     "接上電源": {
       "extractionState": "manual",
       "localizations": {
@@ -5683,6 +7072,23 @@
         }
       }
     },
+    "接在 USB‑C、Thunderbolt 或 HDMI 連接埠的螢幕會列在這裡。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displays connected to a USB‑C, Thunderbolt or HDMI port appear here."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接在 USB‑C、Thunderbolt 或 HDMI 連接埠的螢幕會列在這裡。"
+          }
+        }
+      }
+    },
     "接著充電器，電池仍在放電": {
       "extractionState": "manual",
       "localizations": {
@@ -5696,6 +7102,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "接著充電器，電池仍在放電"
+          }
+        }
+      }
+    },
+    "接著電源": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugged in"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接著電源"
           }
         }
       }
@@ -5781,6 +7204,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "插拔次數"
+          }
+        }
+      }
+    },
+    "插拔／連線／過電流次數": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug / connection / overcurrent count"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插拔／連線／過電流次數"
           }
         }
       }
@@ -6057,6 +7497,23 @@
         }
       }
     },
+    "新圖示": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New icon"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新圖示"
+          }
+        }
+      }
+    },
     "斷線或一直沒網路時，自動重開 Wi‑Fi": {
       "extractionState": "manual",
       "localizations": {
@@ -6070,23 +7527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "斷線或一直沒網路時，自動重開 Wi‑Fi"
-          }
-        }
-      }
-    },
-    "斷線自動重連": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Automatic Reconnect"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "斷線自動重連"
           }
         }
       }
@@ -6172,6 +7612,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "普通"
+          }
+        }
+      }
+    },
+    "晶片沒有填寫": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set in the chip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶片沒有填寫"
+          }
+        }
+      }
+    },
+    "晶片沒有填寫。這很常見，不代表線材有問題": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set in the chip. This is common and doesn’t mean anything is wrong"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶片沒有填寫。這很常見，不代表線材有問題"
+          }
+        }
+      }
+    },
+    "晶片規格欄位": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chip data"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶片規格欄位"
           }
         }
       }
@@ -6278,19 +7769,70 @@
         }
       }
     },
-    "最佳模式約需 %@ Gbps · 連線可用約 %@ Gbps（8 bit 色彩、未壓縮）": {
+    "最多 %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Best mode needs about %@ Gbps · link provides about %@ Gbps (8-bit color, uncompressed)"
+            "value": "Up to %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最佳模式約需 %@ Gbps · 連線可用約 %@ Gbps（8 bit 色彩、未壓縮）"
+            "value": "最多 %@"
+          }
+        }
+      }
+    },
+    "最後使用 %@（%@）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last used %@ (%@)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後使用 %@（%@）"
+          }
+        }
+      }
+    },
+    "最高模式需要": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top mode needs"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高模式需要"
+          }
+        }
+      }
+    },
+    "最高速度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top speed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高速度"
           }
         }
       }
@@ -6329,19 +7871,19 @@
         }
       }
     },
-    "會清除過去 48 小時的電量趨勢，無法復原。": {
+    "會清除過去 48 小時的電量趨勢、24 小時的充電功率與睡眠耗電紀錄，無法復原。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This clears the battery trend for the past 48 hours. It can’t be undone."
+            "value": "This clears the last 48 hours of battery level, the last 24 hours of charging power and the sleep drain records. It can’t be undone."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "會清除過去 48 小時的電量趨勢，無法復原。"
+            "value": "會清除過去 48 小時的電量趨勢、24 小時的充電功率與睡眠耗電紀錄，無法復原。"
           }
         }
       }
@@ -6359,6 +7901,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "月"
+          }
+        }
+      }
+    },
+    "月份": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月份"
           }
         }
       }
@@ -6410,6 +7969,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "期間"
+          }
+        }
+      }
+    },
+    "未使用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not in use"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未使用"
           }
         }
       }
@@ -6597,6 +8173,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "本次充電：%lld%% → %lld%%，已 %@"
+          }
+        }
+      }
+    },
+    "查看線材紀錄": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show cable records"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看線材紀錄"
+          }
+        }
+      }
+    },
+    "查看螢幕詳細資訊": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show display details"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看螢幕詳細資訊"
           }
         }
       }
@@ -6907,6 +8517,57 @@
         }
       }
     },
+    "每小時 %@%%": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@%% per hour"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每小時 %@%%"
+          }
+        }
+      }
+    },
+    "每小時耗電（%）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drain per hour (%)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每小時耗電（%）"
+          }
+        }
+      }
+    },
+    "每條通道速率": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rate per lane"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每條通道速率"
+          }
+        }
+      }
+    },
     "沒有 100 MB 以上的檔案": {
       "extractionState": "manual",
       "localizations": {
@@ -6920,6 +8581,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有 100 MB 以上的檔案"
+          }
+        }
+      }
+    },
+    "沒有 e‑marker 晶片或目前讀不到（基本線材最高 3 A／60 W）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No e‑marker chip, or it can’t be read right now (basic cables carry up to 3 A / 60 W)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有 e‑marker 晶片或目前讀不到（基本線材最高 3 A／60 W）"
+          }
+        }
+      }
+    },
+    "沒有偵測到外接螢幕": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No External Display Detected"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有偵測到外接螢幕"
           }
         }
       }
@@ -6954,6 +8649,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有存取權限"
+          }
+        }
+      }
+    },
+    "沒有液體": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None detected"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有液體"
           }
         }
       }
@@ -7073,6 +8785,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "流量圖表"
+          }
+        }
+      }
+    },
+    "液體偵測": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liquid detection"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "液體偵測"
           }
         }
       }
@@ -7213,6 +8942,23 @@
         }
       }
     },
+    "無法使用 Privileged Helper：%@\n請按「修復 Helper」重新註冊目前 App 內的 Helper。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t use the privileged helper: %@\nClick Repair Helper to register the helper in this app again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法使用 Privileged Helper：%@\n請按「修復 Helper」重新註冊目前 App 內的 Helper。"
+          }
+        }
+      }
+    },
     "無法判斷（%@）": {
       "extractionState": "manual",
       "localizations": {
@@ -7260,6 +9006,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法取得 nettop 資料"
+          }
+        }
+      }
+    },
+    "無法建立 Privileged Helper 連線。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t connect to the privileged helper."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法建立 Privileged Helper 連線。"
           }
         }
       }
@@ -7328,6 +9091,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "照教學的 %lld 個動作："
+          }
+        }
+      }
+    },
+    "版本": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本"
           }
         }
       }
@@ -7434,6 +9214,40 @@
         }
       }
     },
+    "玻璃電池裡的液面就是走勢。有淺色與深色兩種，跟著系統的圖像樣式切換。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A glass battery whose liquid surface is a live graph. It comes in light and dark versions that follow your system icon style."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玻璃電池裡的液面就是走勢。有淺色與深色兩種，跟著系統的圖像樣式切換。"
+          }
+        }
+      }
+    },
+    "產品代碼": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Product ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "產品代碼"
+          }
+        }
+      }
+    },
     "產生一張上緣全黑的桌布，讓劉海和選單列融為一體": {
       "extractionState": "manual",
       "localizations": {
@@ -7447,6 +9261,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "產生一張上緣全黑的桌布，讓劉海和選單列融為一體"
+          }
+        }
+      }
+    },
+    "用晶片內容辨識線材：同型號的線會算成同一條，沒有晶片的線無法記錄。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cables are told apart by their chip data: two of the same model count as one, and cables without a chip can’t be recorded."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用晶片內容辨識線材：同型號的線會算成同一條，沒有晶片的線無法記錄。"
           }
         }
       }
@@ -7553,23 +9384,6 @@
         }
       }
     },
-    "登入頁比較特別、自動找不到按鈕時，在登入頁上示範一次要按哪裡，之後就照著做。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If a login page is unusual and the button can't be found automatically, show MyNetBatt once where to click, and it will do the same next time."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登入頁比較特別、自動找不到按鈕時，在登入頁上示範一次要按哪裡，之後就照著做。"
-          }
-        }
-      }
-    },
     "登入頁要輸入%@，請自己登入": {
       "extractionState": "manual",
       "localizations": {
@@ -7651,6 +9465,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前"
+          }
+        }
+      }
+    },
+    "目前 %@，macOS 在這條連線上最高提供 %@，可到「系統設定 › 顯示器」更改更新率。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It’s now at %@. macOS offers up to %@ on this link; change the refresh rate in System Settings › Displays."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前 %@，macOS 在這條連線上最高提供 %@，可到「系統設定 › 顯示器」更改更新率。"
           }
         }
       }
@@ -7752,23 +9583,6 @@
         }
       }
     },
-    "目前協商 %@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Negotiated %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前協商 %@"
-          }
-        }
-      }
-    },
     "目前已經可以上網。要教學的話，等登入頁出現時再按「教學模式」。": {
       "extractionState": "manual",
       "localizations": {
@@ -7786,6 +9600,23 @@
         }
       }
     },
+    "目前模式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current mode"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前模式"
+          }
+        }
+      }
+    },
     "目前沒有 App 正在使用網路": {
       "extractionState": "manual",
       "localizations": {
@@ -7799,6 +9630,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前沒有 App 正在使用網路"
+          }
+        }
+      }
+    },
+    "目前沒有可以匯出的紀錄。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no records to export yet."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前沒有可以匯出的紀錄。"
           }
         }
       }
@@ -7956,6 +9804,74 @@
         }
       }
     },
+    "看得出限速的是 Mac、線材還是裝置；線材可以取名字，並記住規格與使用紀錄。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See whether the Mac, the cable, or the device limits the speed. Name your cables and keep their specs and usage history."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看得出限速的是 Mac、線材還是裝置；線材可以取名字，並記住規格與使用紀錄。"
+          }
+        }
+      }
+    },
+    "看得到大約幾點充滿、充電功率的走勢，以及每次睡眠用掉多少電。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See roughly when charging will finish, how charging power changes over time, and how much battery each sleep used."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看得到大約幾點充滿、充電功率的走勢，以及每次睡眠用掉多少電。"
+          }
+        }
+      }
+    },
+    "看懂你的螢幕和線材": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Know Your Displays and Cables"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看懂你的螢幕和線材"
+          }
+        }
+      }
+    },
+    "睡前電量（%）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level before sleep (%)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡前電量（%）"
+          }
+        }
+      }
+    },
     "睡眠 %@，電量由 %lld%% 降到 %lld%%，可能有 App 或周邊裝置讓 Mac 無法進入深度睡眠。": {
       "extractionState": "manual",
       "localizations": {
@@ -7986,6 +9902,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "睡眠期間耗電偏高"
+          }
+        }
+      }
+    },
+    "睡眠耗電": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep Drain"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "睡眠耗電"
           }
         }
       }
@@ -8160,6 +10093,23 @@
         }
       }
     },
+    "移除舊版 Privileged Helper 失敗：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t remove the old privileged helper: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除舊版 Privileged Helper 失敗：%@"
+          }
+        }
+      }
+    },
     "移除舊版安裝方式並改由系統管理 Helper（需輸入一次管理員密碼）": {
       "extractionState": "manual",
       "localizations": {
@@ -8241,6 +10191,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即重新啟動"
+          }
+        }
+      }
+    },
+    "第一次使用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First used"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一次使用"
+          }
+        }
+      }
+    },
+    "等待系統核准": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for approval"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等待系統核准"
+          }
+        }
+      }
+    },
+    "管理員授權已取消或移除失敗。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Administrator approval was cancelled or the removal failed."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理員授權已取消或移除失敗。"
           }
         }
       }
@@ -8381,6 +10382,57 @@
         }
       }
     },
+    "紀錄筆數": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record Counts"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紀錄筆數"
+          }
+        }
+      }
+    },
+    "紀錄（CSV）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records (CSV)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紀錄（CSV）"
+          }
+        }
+      }
+    },
+    "約 %@ 充滿": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full at about %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約 %@ 充滿"
+          }
+        }
+      }
+    },
     "約 %lld mΩ": {
       "extractionState": "manual",
       "localizations": {
@@ -8394,6 +10446,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "約 %lld mΩ"
+          }
+        }
+      }
+    },
+    "約 %lld 公尺，依晶片標示的訊號延遲推算": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %lld m, based on the signal delay stated in the chip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約 %lld 公尺，依晶片標示的訊號延遲推算"
           }
         }
       }
@@ -8568,23 +10637,6 @@
         }
       }
     },
-    "網路小視窗一鍵開關": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One Switch in the Network Popover"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "網路小視窗一鍵開關"
-          }
-        }
-      }
-    },
     "網路已恢復": {
       "extractionState": "manual",
       "localizations": {
@@ -8632,6 +10684,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "網路與 App 用量"
+          }
+        }
+      }
+    },
+    "網路詳細資訊": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network Details"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網路詳細資訊"
           }
         }
       }
@@ -8721,6 +10790,23 @@
         }
       }
     },
+    "線": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Series"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "線"
+          }
+        }
+      }
+    },
     "線材": {
       "extractionState": "manual",
       "localizations": {
@@ -8806,36 +10892,36 @@
         }
       }
     },
-    "線材沒有 e‑marker 晶片或目前讀不到（基本線材最高 3 A／60 W）": {
+    "線材名稱": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The cable has no e‑marker chip or it can’t be read (basic cables are limited to 3 A / 60 W)"
+            "value": "Cable name"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "線材沒有 e‑marker 晶片或目前讀不到（基本線材最高 3 A／60 W）"
+            "value": "線材名稱"
           }
         }
       }
     },
-    "線材製造商：%@": {
+    "線材診斷與命名": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cable maker: %@"
+            "value": "Cable check and names"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "線材製造商：%@"
+            "value": "線材診斷與命名"
           }
         }
       }
@@ -9214,6 +11300,40 @@
         }
       }
     },
+    "螢幕": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Displays"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螢幕"
+          }
+        }
+      }
+    },
+    "螢幕宣稱支援 %@，目前 %@。讀不到連線速率，可能是頻寬、轉接器、Hub 或系統限制。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The display claims to support %@ but is at %@. The link rate can’t be read; bandwidth, an adapter, a hub or macOS may be the limit."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螢幕宣稱支援 %@，目前 %@。讀不到連線速率，可能是頻寬、轉接器、Hub 或系統限制。"
+          }
+        }
+      }
+    },
     "螢幕宣稱支援 %@，目前 %@。頻寬看起來足夠，可能是轉接器、Hub 或系統限制。": {
       "extractionState": "manual",
       "localizations": {
@@ -9227,6 +11347,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "螢幕宣稱支援 %@，目前 %@。頻寬看起來足夠，可能是轉接器、Hub 或系統限制。"
+          }
+        }
+      }
+    },
+    "螢幕支援": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supported by the display"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螢幕支援"
           }
         }
       }
@@ -9248,6 +11385,40 @@
         }
       }
     },
+    "螢幕最高的 %@ 未壓縮約需 %@ Gbps，這條連線約 %@ Gbps，可能因此沒有提供。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " The display’s top rate, %@, needs about %@ Gbps uncompressed and this link carries about %@ Gbps, which may be why it isn’t offered."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螢幕最高的 %@ 未壓縮約需 %@ Gbps，這條連線約 %@ Gbps，可能因此沒有提供。"
+          }
+        }
+      }
+    },
+    "螢幕資訊": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display details"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "螢幕資訊"
+          }
+        }
+      }
+    },
     "被動式": {
       "extractionState": "manual",
       "localizations": {
@@ -9261,6 +11432,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "被動式"
+          }
+        }
+      }
+    },
+    "被動式，線內沒有訊號處理元件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passive, no signal conditioning in the cable"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "被動式，線內沒有訊號處理元件"
           }
         }
       }
@@ -9350,6 +11538,57 @@
         }
       }
     },
+    "裝置端": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置端"
+          }
+        }
+      }
+    },
+    "裝置識別碼": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device ID"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置識別碼"
+          }
+        }
+      }
+    },
+    "製造商與年份": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maker and year"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "製造商與年份"
+          }
+        }
+      }
+    },
     "複製": {
       "extractionState": "manual",
       "localizations": {
@@ -9418,6 +11657,23 @@
         }
       }
     },
+    "要刪除這條線材的紀錄嗎？": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this cable’s record?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要刪除這條線材的紀錄嗎？"
+          }
+        }
+      }
+    },
     "要把「%@」移到垃圾桶嗎？": {
       "extractionState": "manual",
       "localizations": {
@@ -9448,6 +11704,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "要讓它以後自動按同意，請把它加入自動登入清單。"
+          }
+        }
+      }
+    },
+    "視色彩格式而定，macOS 沒有說明目前是否使用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depends on the color format; macOS doesn’t say whether it’s on"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "視色彩格式而定，macOS 沒有說明目前是否使用"
           }
         }
       }
@@ -9668,6 +11941,40 @@
         }
       }
     },
+    "診斷報告": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostic Report"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "診斷報告"
+          }
+        }
+      }
+    },
+    "註冊 Privileged Helper 失敗：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t register the privileged helper: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "註冊 Privileged Helper 失敗：%@"
+          }
+        }
+      }
+    },
     "試聽": {
       "extractionState": "manual",
       "localizations": {
@@ -9685,6 +11992,23 @@
         }
       }
     },
+    "詳細資訊": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細資訊"
+          }
+        }
+      }
+    },
     "語言": {
       "extractionState": "manual",
       "localizations": {
@@ -9698,6 +12022,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "語言"
+          }
+        }
+      }
+    },
+    "請先啟用 Helper；核准一次後，切換低耗電模式不需再授權。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the helper first. After approving it once, changing Low Power Mode needs no further approval."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先啟用 Helper；核准一次後，切換低耗電模式不需再授權。"
+          }
+        }
+      }
+    },
+    "請先把 MyNetBatt 移到「應用程式」資料夾並重新開啟，再啟用 Helper。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move MyNetBatt to the Applications folder and reopen it before enabling the helper."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先把 MyNetBatt 移到「應用程式」資料夾並重新開啟，再啟用 Helper。"
+          }
+        }
+      }
+    },
+    "請在「系統設定 › 一般 › 登入項目與延伸功能」允許 MyNetBatt 在背景執行，之後切換低耗電模式不需輸入密碼。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow MyNetBatt to run in the background in System Settings › General › Login Items & Extensions. After that, changing Low Power Mode needs no password."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在「系統設定 › 一般 › 登入項目與延伸功能」允許 MyNetBatt 在背景執行，之後切換低耗電模式不需輸入密碼。"
+          }
+        }
+      }
+    },
+    "請拔除這個連接埠的線材與充電器，等完全乾燥後再使用；乾燥前不要從這個連接埠充電。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unplug the cable and charger from this port and let it dry completely before using it. Don’t charge through this port until it’s dry."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請拔除這個連接埠的線材與充電器，等完全乾燥後再使用；乾燥前不要從這個連接埠充電。"
           }
         }
       }
@@ -9766,6 +12158,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "讀不到這台螢幕目前的模式。"
+          }
+        }
+      }
+    },
+    "讀不到電池資料，請稍後再試。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the battery. Try again in a moment."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀不到電池資料，請稍後再試。"
+          }
+        }
+      }
+    },
+    "讀取中": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讀取中"
           }
         }
       }
@@ -10382,6 +12808,23 @@
         }
       }
     },
+    "這是這台裝置支援的最快速度，不是線材問題。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is the fastest speed this device supports; the cable isn’t the limit."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是這台裝置支援的最快速度，不是線材問題。"
+          }
+        }
+      }
+    },
     "這次無法判斷網路狀態（%@）": {
       "extractionState": "manual",
       "localizations": {
@@ -10395,6 +12838,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "這次無法判斷網路狀態（%@）"
+          }
+        }
+      }
+    },
+    "這段時間沒有接著電源。接上電源後每分鐘記錄一次功率。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not plugged in during this time. Power is recorded once a minute while plugged in."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這段時間沒有接著電源。接上電源後每分鐘記錄一次功率。"
           }
         }
       }
@@ -10429,6 +12889,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "通知權限已被關閉"
+          }
+        }
+      }
+    },
+    "通道": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanes"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通道"
+          }
+        }
+      }
+    },
+    "速度上限": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sets the limit"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度上限"
           }
         }
       }
@@ -10552,6 +13046,40 @@
         }
       }
     },
+    "連接埠、線材與裝置都支援 %@ Gbps，目前沒有跑到。重新插拔試試。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The port, cable and device all support %@ Gbps, but the link isn’t reaching it. Try reconnecting."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連接埠、線材與裝置都支援 %@ Gbps，目前沒有跑到。重新插拔試試。"
+          }
+        }
+      }
+    },
+    "連接埠偵測到液體時通知": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notify When Liquid Is Detected in a Port"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連接埠偵測到液體時通知"
+          }
+        }
+      }
+    },
     "連接埠接上或拔除時通知": {
       "extractionState": "manual",
       "localizations": {
@@ -10586,23 +13114,6 @@
         }
       }
     },
-    "連接埠與線材": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ports & Cables"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連接埠與線材"
-          }
-        }
-      }
-    },
     "連接埠與線材最高可到 %@ Gbps。通常是裝置本身只支援這個速度；如果裝置規格更高，重新插拔試試。": {
       "extractionState": "manual",
       "localizations": {
@@ -10616,6 +13127,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "連接埠與線材最高可到 %@ Gbps。通常是裝置本身只支援這個速度；如果裝置規格更高，重新插拔試試。"
+          }
+        }
+      }
+    },
+    "連接埠與裝置都支援 %@ Gbps，可能是線材限制了速度。先重新插拔，沒有改善再換一條線。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The port and device both support %@ Gbps, so the cable may be the limit. Try reconnecting first, then another cable."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連接埠與裝置都支援 %@ Gbps，可能是線材限制了速度。先重新插拔，沒有改善再換一條線。"
           }
         }
       }
@@ -10654,6 +13182,23 @@
         }
       }
     },
+    "連線可用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link carries"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線可用"
+          }
+        }
+      }
+    },
     "連線次數": {
       "extractionState": "manual",
       "localizations": {
@@ -10667,6 +13212,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "連線次數"
+          }
+        }
+      }
+    },
+    "連線速度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link speed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連線速度"
           }
         }
       }
@@ -10701,23 +13263,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "連線頻寬不足"
-          }
-        }
-      }
-    },
-    "連著清單裡的 Wi‑Fi 卻一直沒有網路時，自動把 Wi‑Fi 關掉再打開。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When you're connected to a Wi‑Fi network on your list but still have no internet, MyNetBatt turns Wi‑Fi off and on again."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連著清單裡的 Wi‑Fi 卻一直沒有網路時，自動把 Wi‑Fi 關掉再打開。"
           }
         }
       }
@@ -10977,23 +13522,6 @@
         }
       }
     },
-    "醫院、咖啡店等公用 Wi‑Fi 被踢掉、要再按「同意／確認」時，在背景自動按下並恢復網路。只處理你加入清單的網路，不會幫你填帳號密碼。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When a hospital, café, or other public Wi‑Fi network drops you and asks you to tap \"Agree\" or \"OK\" again, MyNetBatt presses it in the background and restores the connection. Only networks on your list are handled, and usernames and passwords are never filled in."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "醫院、咖啡店等公用 Wi‑Fi 被踢掉、要再按「同意／確認」時，在背景自動按下並恢復網路。只處理你加入清單的網路，不會幫你填帳號密碼。"
-          }
-        }
-      }
-    },
     "醫院、咖啡店等公用 Wi‑Fi 被踢掉、需要再按「同意／確認」時，在背景自動按下並恢復網路。只處理下面清單裡的網路，不會幫你填帳號密碼。": {
       "extractionState": "manual",
       "localizations": {
@@ -11092,6 +13620,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新產生"
+          }
+        }
+      }
+    },
+    "重新設計的小視窗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redesigned popovers"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新設計的小視窗"
           }
         }
       }
@@ -11351,23 +13896,6 @@
         }
       }
     },
-    "開關就在網路小視窗的 Wi‑Fi 名稱旁，點一下看狀態；需要你處理時會亮起小紅點。網路清單、教學與紀錄在監控中心的「網路」頁。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The switch sits next to the Wi‑Fi name in the network popover; click it to see the status, and a small red dot appears when something needs your attention. The network list, teaching mode, and log are on the Network page of the monitor window."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開關就在網路小視窗的 Wi‑Fi 名稱旁，點一下看狀態；需要你處理時會亮起小紅點。網路清單、教學與紀錄在監控中心的「網路」頁。"
-          }
-        }
-      }
-    },
     "關於": {
       "extractionState": "manual",
       "localizations": {
@@ -11432,6 +13960,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "隱私"
+          }
+        }
+      }
+    },
+    "隱藏": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏"
           }
         }
       }
@@ -11555,6 +14100,23 @@
         }
       }
     },
+    "電池、網路、連接埠三個小視窗版面一致，高度跟著內容調整，常用按鈕固定在底部。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The battery, network, and ports popovers share one layout, size themselves to their content, and keep the main buttons at the bottom."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池、網路、連接埠三個小視窗版面一致，高度跟著內容調整，常用按鈕固定在底部。"
+          }
+        }
+      }
+    },
     "電池供電": {
       "extractionState": "manual",
       "localizations": {
@@ -11568,6 +14130,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "電池供電"
+          }
+        }
+      }
+    },
+    "電池健康": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery Health"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池健康"
           }
         }
       }
@@ -11776,6 +14355,23 @@
         }
       }
     },
+    "電池溫度（°C）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery temperature (°C)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池溫度（°C）"
+          }
+        }
+      }
+    },
     "電池溫度（點一下切換 °C／°F）": {
       "extractionState": "manual",
       "localizations": {
@@ -11789,6 +14385,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "電池溫度（點一下切換 °C／°F）"
+          }
+        }
+      }
+    },
+    "電池狀態": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery Status"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池狀態"
           }
         }
       }
@@ -12048,6 +14661,23 @@
         }
       }
     },
+    "電量（%）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery level (%)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電量（%）"
+          }
+        }
+      }
+    },
     "需要你處理": {
       "extractionState": "manual",
       "localizations": {
@@ -12061,6 +14691,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要你處理"
+          }
+        }
+      }
+    },
+    "需要多少頻寬、連線給得了多少、有沒有壓縮、能不能切到更高的更新率，每台螢幕一張卡片看完。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much bandwidth each display needs, how much the connection provides, whether it is compressed, and whether a higher refresh rate is available, all on one card."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要多少頻寬、連線給得了多少、有沒有壓縮、能不能切到更高的更新率，每台螢幕一張卡片看完。"
+          }
+        }
+      }
+    },
+    "需要更新 Helper": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helper needs an update"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要更新 Helper"
           }
         }
       }
@@ -12303,6 +14967,23 @@
         }
       }
     },
+    "額定供電": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power rating"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "額定供電"
+          }
+        }
+      }
+    },
     "顏色": {
       "extractionState": "manual",
       "localizations": {
@@ -12337,6 +15018,23 @@
         }
       }
     },
+    "顯示": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示"
+          }
+        }
+      }
+    },
     "顯示 CPU 與記憶體": {
       "extractionState": "manual",
       "localizations": {
@@ -12367,6 +15065,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示 Wi‑Fi 名稱…"
+          }
+        }
+      }
+    },
+    "顯示、隱藏或切換懸浮視窗。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows, hides or toggles the floating window."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示、隱藏或切換懸浮視窗。"
           }
         }
       }
@@ -12413,6 +15128,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示全部 %lld 天"
+          }
+        }
+      }
+    },
+    "顯示全部 %lld 次": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show All %lld"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示全部 %lld 次"
           }
         }
       }
@@ -12464,6 +15196,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示懸浮視窗"
+          }
+        }
+      }
+    },
+    "顯示或隱藏懸浮視窗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or Hide Floating Window"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示或隱藏懸浮視窗"
           }
         }
       }
@@ -12566,6 +15315,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示／隱藏懸浮視窗"
+          }
+        }
+      }
+    },
+    "風扇轉速": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fan Speed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "風扇轉速"
           }
         }
       }

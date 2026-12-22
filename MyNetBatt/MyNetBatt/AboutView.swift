@@ -34,7 +34,7 @@ struct AboutView: View {
             Panel(title: "隱私", symbol: "hand.raised.fill", color: .blue) {
                 VStack(alignment: .leading, spacing: 10) {
                     privacyLine("lock.fill", "所有資料只存在這台 Mac 上，不會上傳，也沒有任何分析或追蹤。")
-                    privacyLine("network", "唯一的對外連線是向 api.ipify.org 查詢公網 IP，結果顯示在網路頁。")
+                    privacyLine("network", "對外連線只有兩種：向 api.ipify.org 查詢公網 IP；Wi‑Fi 自動登入會向 captive.apple.com 檢查能不能上網，並讀取公用 Wi‑Fi 的登入頁、送出「同意」。")
                     privacyLine("folder", "儲存空間掃描只讀取檔案大小，不讀取檔案內容。")
                     privacyLine("location", "定位權限只用來讓 macOS 提供 Wi‑Fi 名稱，App 不會取得或記錄位置。")
                 }

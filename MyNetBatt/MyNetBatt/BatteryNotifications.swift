@@ -63,6 +63,7 @@ extension SystemMonitor {
                 notifySleepDrain = false
                 notifyPeripheralLow = false
                 notifyPortChanges = false
+                // 液體警告不跟著關：之後在系統設定開放權限時，要能直接發揮作用。
             }
         }
     }
@@ -105,44 +106,55 @@ extension SystemMonitor {
             }
         }
 
-        // 降到門檻以下 3°C 才重新計算，溫度在門檻附近來回時不會重複通知。
-        if batTempDouble < Self.highTemperatureCelsius - 3 {
-            highTemperatureNotified = false
-        } else if batTempDouble >= Self.highTemperatureCelsius, !highTemperatureNotified {
-            highTemperatureNotified = true
-            if notifyHighTemperature {
-                BatteryNotifier.shared.post(
-                    id: "highTemperature", title: String(localized: "電池溫度偏高"),
-                    body: String(localized: "電池溫度已達 \(batTempDisplay)，建議降低負載或移到通風處。"), sound: notificationSound
+        let heat = AlertPolicy.highTemperature(
+            celsius: batTempDouble, threshold: Self.highTemperatureCelsius,
+            notified: highTemperatureNotified, enabled: notifyHighTemperature
+        )
+        highTemperatureNotified = heat.notified
+        if heat.notify {
+            BatteryNotifier.shared.post(
+                id: "highTemperature", title: String(localized: "電池溫度偏高"),
+                body: String(localized: "電池溫度已達 \(batTempDisplay)，建議降低負載或移到通風處。"), sound: notificationSound
+            )
+        }
+
+        let dischargeWatts = isPluggedIn ? 0 : -batterySignedWatts
+        let surge = AlertPolicy.powerSurge(
+            watts: dischargeWatts, threshold: Double(powerSurgeThreshold), start: powerSurgeStart,
+            notified: powerSurgeNotified, now: Date(), enabled: notifyPowerSurge
+        )
+        powerSurgeStart = surge.start
+        powerSurgeNotified = surge.notified
+        if surge.notify {
+            let current = String(format: "%.1f", dischargeWatts)
+            let body = String(localized: "電池放電功率已持續超過 \(powerSurgeThreshold) W（目前 \(current) W）。")
+            let sound = notificationSound
+            // 找出當下最吃 CPU 的 App 要執行 ps，放到背景做。
+            Task.detached { [self] in
+                let culprit = self.topCPUConsumer().map { String(localized: "CPU 用量最高的是「\($0.name)」（約 \($0.percent)%）。") }
+                await BatteryNotifier.shared.post(
+                    id: "powerSurge", title: String(localized: "耗電量偏高"),
+                    body: body + (culprit ?? String(localized: "電量會消耗得比較快。")), sound: sound
                 )
             }
         }
+    }
 
-        // 短暫的尖峰不算，放電功率要持續超過門檻一分鐘才通知。
-        let dischargeWatts = isPluggedIn ? 0 : -batterySignedWatts
-        let surgeWatts = Double(powerSurgeThreshold)
-        if dischargeWatts < surgeWatts {
-            powerSurgeStart = nil
-            if dischargeWatts < surgeWatts * 0.7 { powerSurgeNotified = false }
-        } else if let start = powerSurgeStart {
-            if !powerSurgeNotified, Date().timeIntervalSince(start) >= 60 {
-                powerSurgeNotified = true
-                if notifyPowerSurge {
-                    let current = String(format: "%.1f", dischargeWatts)
-                    let body = String(localized: "電池放電功率已持續超過 \(powerSurgeThreshold) W（目前 \(current) W）。")
-                    let sound = notificationSound
-                    // 找出當下最吃 CPU 的 App 要執行 ps，放到背景做。
-                    Task.detached { [self] in
-                        let culprit = self.topCPUConsumer().map { String(localized: "CPU 用量最高的是「\($0.name)」（約 \($0.percent)%）。") }
-                        await BatteryNotifier.shared.post(
-                            id: "powerSurge", title: String(localized: "耗電量偏高"),
-                            body: body + (culprit ?? String(localized: "電量會消耗得比較快。")), sound: sound
-                        )
-                    }
-                }
+    /// 連接埠偵測到液體時通知；每個連接埠一次，乾了之後才重新計算。
+    func evaluateLiquidNotifications(_ ports: [PortInfo]) {
+        let wet = Set(ports.filter { $0.liquidDetected == true }.map(\.id))
+        let result = AlertPolicy.liquid(wet: wet, notified: liquidNotified, enabled: notifyLiquid)
+        liquidNotified = result.notified
+        guard !result.notify.isEmpty else { return }
+        let names = ports.filter { result.notify.contains($0.id) }.map { ($0.id, $0.name) }
+        let sound = notificationSound
+        Task {
+            // 這個通知預設開啟，第一次真的需要時才詢問權限。
+            guard await BatteryNotifier.shared.requestAuthorization() else { return }
+            for (id, name) in names {
+                BatteryNotifier.shared.post(id: "liquid-\(id)", title: String(localized: "\(name) 偵測到液體"),
+                                            body: PortInfo.liquidAdvice, sound: sound)
             }
-        } else {
-            powerSurgeStart = Date()
         }
     }
 
@@ -171,15 +183,17 @@ extension SystemMonitor {
     }
 
     /// macOS 顯示的健康度偶爾會回升 1% 再下降，所以只在低於曾經見過的最低值時通知。
-    func notifyHealthDropIfNeeded(_ health: Int) {
+    /// 循環次數一起存下來：變少代表換了電池或換了 Mac，要從目前的健康度重新算起。
+    func notifyHealthDropIfNeeded(_ health: Int, cycles: Int) {
         let defaults = UserDefaults.standard
-        guard let lowest = defaults.object(forKey: "lowestSeenBatteryHealth") as? Int else {
-            defaults.set(batteryHealthLog.map(\.health).min().map { min($0, health) } ?? health, forKey: "lowestSeenBatteryHealth")
-            return
-        }
-        guard health < lowest else { return }
-        defaults.set(health, forKey: "lowestSeenBatteryHealth")
-        if notifyHealthDrop {
+        let lowest = AlertPolicy.healthBaseline(
+            stored: defaults.object(forKey: "lowestSeenBatteryHealth") as? Int,
+            storedCycles: defaults.object(forKey: "lastSeenBatteryCycles") as? Int,
+            health: health, cycles: cycles, log: batteryHealthLog.map { ($0.health, $0.cycles) }
+        )
+        defaults.set(min(lowest, health), forKey: "lowestSeenBatteryHealth")
+        defaults.set(cycles, forKey: "lastSeenBatteryCycles")
+        if health < lowest, notifyHealthDrop {
             BatteryNotifier.shared.post(
                 id: "healthDrop", title: String(localized: "電池健康度下降"),
                 body: String(localized: "電池最大容量由 \(lowest)% 降為 \(health)%。"), sound: notificationSound
@@ -221,32 +235,25 @@ extension SystemMonitor {
         pendingWakeTime = nil
         sleepStart = nil
 
-        // 睡眠前後有接電源時，電量變化不代表睡眠耗電；太短的睡眠也看不出來。
-        let duration = wake.timeIntervalSince(start.time)
-        guard !start.plugged, !isPluggedIn, duration >= 600 else { return }
+        guard let record = SleepLog.record(start: start.time, fromLevel: start.level, pluggedBefore: start.plugged,
+                                           end: wake, toLevel: batPct, pluggedAfter: isPluggedIn) else { return }
+        sleepLog = SleepLog.appending(record, to: sleepLog)
+        saveSleepLog()
 
-        let minutes = Int(duration / 60)
-        let length = minutes >= 60 ? String(localized: "\(minutes / 60) 小時 \(minutes % 60) 分") : String(localized: "\(minutes) 分")
-        let drop = max(0, start.level - batPct)
-        let perHour = Double(drop) / (duration / 3600)
-        let wakeText = Self.sleepWakeFormatter.string(from: wake)
-        let rate = String(format: "%.1f", perHour)
-        let summary = String(localized: "上次睡眠（\(wakeText) 喚醒）：\(length)，\(start.level)% → \(batPct)%，每小時 \(rate)%")
-        assignIfChanged(\.sleepSummaryText, summary)
-        UserDefaults.standard.set(summary, forKey: "lastSleepSummary")
-
-        if notifySleepDrain, drop >= 3, perHour >= 2 {
+        if notifySleepDrain, record.isHigh {
             BatteryNotifier.shared.post(
                 id: "sleepDrain", title: String(localized: "睡眠期間耗電偏高"),
-                body: String(localized: "睡眠 \(length)，電量由 \(start.level)% 降到 \(batPct)%，可能有 App 或周邊裝置讓 Mac 無法進入深度睡眠。"),
+                body: String(localized: "睡眠 \(Self.durationText(minutes: record.minutes))，電量由 \(record.fromLevel)% 降到 \(record.toLevel)%，可能有 App 或周邊裝置讓 Mac 無法進入深度睡眠。"),
                 sound: notificationSound
             )
         }
     }
 
-    private static let sleepWakeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "M/d HH:mm"
-        return formatter
-    }()
+    func saveSleepLog() {
+        if let encoded = try? JSONEncoder().encode(sleepLog) { UserDefaults.standard.set(encoded, forKey: "sleepLogV1") }
+    }
+
+    static func durationText(minutes: Int) -> String {
+        minutes >= 60 ? String(localized: "\(minutes / 60) 小時 \(minutes % 60) 分") : String(localized: "\(minutes) 分")
+    }
 }

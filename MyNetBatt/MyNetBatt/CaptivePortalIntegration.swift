@@ -41,6 +41,8 @@ enum CaptivePortalIntegration {
 enum CaptivePortalWindow {
     private static var window: NSWindow?
     private static var model: PortalWindowModel?
+    /// 跟著設定頁的外觀（由 AppDelegate 設定）；nil 為跟隨系統。
+    static var appearance: NSAppearance? { didSet { window?.appearance = appearance } }
 
     static func show(learn: Bool, ruleID: UUID? = nil) {
         var isNew = false
@@ -52,6 +54,7 @@ enum CaptivePortalWindow {
             w.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             w.setContentSize(NSSize(width: 860, height: 680))
             w.isReleasedWhenClosed = false
+            w.appearance = appearance
             window = w
             model = m
         }
@@ -404,7 +407,7 @@ struct CaptivePortalPanel: View {
 // 監控中心用的網路清單與紀錄：不用系統 List（白底、斑馬列和監控中心的半透明卡片不搭），
 // 改成和「連接埠」「App 用量」一樣的內嵌卡片＋分隔線。獨立 App 的設定視窗仍用 WiFiAutoLogin/CaptiveViews.swift。
 
-/// 內嵌卡片：面板裡再一層稍深的底色，和 StatTile／InfoBox 同一種質感。
+/// 內嵌卡片：面板裡再一層稍深的底色，和 InfoBox 同一種質感。
 private extension View {
     func captiveInsetCard() -> some View { cardSurface(cornerRadius: 12, fill: 0.1) }
 }

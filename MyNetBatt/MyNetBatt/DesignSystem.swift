@@ -96,34 +96,6 @@ extension Panel where Accessory == EmptyView {
     }
 }
 
-/// 數值磚：小標題、大數值、補充說明。
-struct StatTile: View {
-    let title: String
-    let value: String
-    var caption: String? = nil
-    var symbol: String
-    var color: Color
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(color)
-                Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Text(value)
-                .font(.system(size: 20, weight: .semibold, design: .rounded))
-                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
-                .contentTransition(.numericText())
-            if let caption, !caption.isEmpty {
-                Text(caption).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .cardSurface(cornerRadius: 12, fill: 0.1)
-    }
-}
-
 /// 圓環儀表；中央可放任意內容。
 struct RingGauge<Center: View>: View {
     let fraction: Double

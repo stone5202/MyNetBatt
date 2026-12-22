@@ -156,6 +156,13 @@ final class SystemMonitor {
             }
         }
     }
+    /// 連接埠偵測到液體時通知。預設開啟：會損壞硬體，等使用者想到要打開就太晚了。
+    var notifyLiquid: Bool = storedSetting("notifyLiquid", true) {
+        didSet { UserDefaults.standard.set(notifyLiquid, forKey: "notifyLiquid"); if notifyLiquid { ensureNotificationPermission() } }
+    }
+    @ObservationIgnored var liquidNotified = Set<String>()
+    /// 上一次電池取樣時各連接埠的液體感測結果，用來發現變化。
+    @ObservationIgnored var lastLiquidSensors: [String: Bool]? = nil
     @ObservationIgnored var portNotifyPlan = PortNotifyPlan()
     @ObservationIgnored var portNotifyTasks: [String: Task<Void, Never>] = [:]
     /// 上一次看到有連線的連接埠；第一次讀取只記錄，不通知。
@@ -215,7 +222,6 @@ final class SystemMonitor {
     @ObservationIgnored var lastHourlyTrafficSave: Date?
     var trafficHistory: [TrafficData] = []
     
-    var batteryStatus: String = "--"
     var batPct: Int = 0
     var isCharging: Bool = false
     var isPluggedIn: Bool = false
@@ -227,11 +233,12 @@ final class SystemMonitor {
     var batteryPowerSource: String = String(localized: "讀取中...")
     var batHealth: String = "--"
     var batCycle: String = "--"
-    var batTemp: String = "--"
     var batTempDouble: Double = 0.0
     var batWatts: String = "--"
     var batSourceType: String = "--"
     var batTimeRemain: String = "--"
+    /// 充電中預估充滿的時刻；沒在充電或還估不出來時為 nil。
+    var chargeFullTime: Date? = nil
 
     // 接上電源時的供電細節：充電器額定瓦數、實際輸入功率、系統耗電，以及充電器名稱／電壓電流／轉換損耗。
     var adapterRating: String = "--"
@@ -250,6 +257,14 @@ final class SystemMonitor {
     @ObservationIgnored var resistanceSampler = ResistanceSampler()
     var chargePathResistance: ResistanceSampler.Status? = nil
     var portInfos: [PortInfo] = []
+    /// 監控中心連接埠頁目前的次頁；小視窗可以直接指定要打開哪一個。
+    var portsSection: PortsSection = .ports
+    /// 接過這台 Mac、有 e‑marker 晶片的線材。
+    var cableLog: [CableRecord] = [] {
+        didSet { if let encoded = try? JSONEncoder().encode(cableLog) { UserDefaults.standard.set(encoded, forKey: "cableLogV1") } }
+    }
+    /// 每個連接埠目前接著哪條線；nil 代表啟動後還沒讀過。
+    @ObservationIgnored var attachedCables: [String: String]?
     /// 接上電源時：正在充電、已充滿、暫停充電或電池仍在放電。
     var chargeState: ChargeState? = nil
 
@@ -260,8 +275,8 @@ final class SystemMonitor {
     /// 電池端的即時功率（瓦）：放電為負、充電為正。
     @ObservationIgnored var batterySignedWatts = 0.0
 
-    /// 上一次使用電池睡眠的時間長度與電量變化。
-    var sleepSummaryText: String = storedSetting("lastSleepSummary", "")
+    /// 每次使用電池睡眠的期間與電量變化，由舊到新，最多 60 筆。
+    var sleepLog: [SleepRecord] = []
     @ObservationIgnored var sleepStart: (time: Date, level: Int, plugged: Bool)?
     /// 喚醒的時間；之後第一筆夠新的電池取樣用來結算睡眠期間的耗電。
     @ObservationIgnored var pendingWakeTime: Date?
@@ -278,6 +293,8 @@ final class SystemMonitor {
 
     /// 每分鐘新增一筆、最多 2880 筆；寫入由 saveBatteryHistory() 節流，不在每次變動時整包編碼。
     var batteryHistory: [BatteryData] = []
+    /// 接著電源時每分鐘一筆的功率，保留 24 小時；和電量紀錄一起寫入。
+    var powerHistory: [PowerSample] = []
 
     var cpuModelStr: String = String(localized: "讀取中...")
     var macModelStr: String = String(localized: "讀取中...")
@@ -289,7 +306,6 @@ final class SystemMonitor {
     var memoryPressureLevel: Int = 1
     var swapUsageStr: String = String(localized: "讀取中...")
     var swapUsagePct: Double = 0.0
-    var diskUsageStr: String = String(localized: "讀取中...")
     var diskUsedStr: String = "-- GB"
     var diskFreeStr: String = "-- GB"
     var diskTotalStr: String = "-- GB"
@@ -299,6 +315,8 @@ final class SystemMonitor {
     var cpuHistory: [SimpleData] = []
     var currentGpuUsage: Double = 0.0
     var gpuHistory: [SimpleData] = []
+    /// 各風扇的轉速；沒有風扇的 Mac 為空陣列。只在系統效能頁開著時更新。
+    var fans: [FanReading] = []
     var appNetworkUsages: [AppNetworkUsage] = []
     var appNetworkStatus: String = String(localized: "建立程序流量基準中…")
     var appUsageHistory: [String: [String: UInt64]] = [:]
@@ -383,12 +401,28 @@ final class SystemMonitor {
         showBatIcon = UserDefaults.standard.bool(forKey: "showBatIcon"); showBatText = UserDefaults.standard.bool(forKey: "showBatText")
         selectedColorIndex = UserDefaults.standard.integer(forKey: "selectedColorIndex")
         lowBatteryThreshold = UserDefaults.standard.integer(forKey: "lowBatteryThreshold")
+        // 低電量通知的提醒時機第一次沿用舊的門檻後就存下來，之後調整「圖示變紅的電量」不會再影響通知。
+        if UserDefaults.standard.object(forKey: "lowBatteryAlertLevels") == nil {
+            UserDefaults.standard.set(lowBatteryAlertLevels.sorted(by: >), forKey: "lowBatteryAlertLevels")
+        }
 
         if let data = UserDefaults.standard.data(forKey: "batteryHistory"),
            let decoded = try? JSONDecoder().decode([BatteryData].self, from: data) {
             // Older builds stored transient read failures as 0%. Remove those
             // impossible samples when loading so they no longer distort charts.
             batteryHistory = decoded.filter { (1...100).contains($0.level) }
+        }
+        if let data = UserDefaults.standard.data(forKey: "powerHistoryV1"),
+           let decoded = try? JSONDecoder().decode([PowerSample].self, from: data) {
+            powerHistory = decoded
+        }
+        if let data = UserDefaults.standard.data(forKey: "cableLogV1"),
+           let decoded = try? JSONDecoder().decode([CableRecord].self, from: data) {
+            cableLog = decoded
+        }
+        if let data = UserDefaults.standard.data(forKey: "sleepLogV1"),
+           let decoded = try? JSONDecoder().decode([SleepRecord].self, from: data) {
+            sleepLog = decoded
         }
         if let data = UserDefaults.standard.data(forKey: appUsageHistoryDefaultsKey),
            let decoded = try? JSONDecoder().decode([String: [String: UInt64]].self, from: data) {
@@ -465,6 +499,19 @@ final class SystemMonitor {
         }
         return String(localized: "預估剩餘時間")
     }
+
+    /// 畫面上剩餘時間的說明：充電中估得出時刻時寫「約 14:35 充滿」，其餘和 batteryTimeTitle 相同。
+    var batteryTimeCaption: String {
+        guard let chargeFullTime else { return batteryTimeTitle }
+        return String(localized: "約 \(Self.clockFormatter.string(from: chargeFullTime)) 充滿")
+    }
+
+    static let clockFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm"
+        return formatter
+    }()
 
     var batteryPowerTitle: String {
         isPluggedIn ? String(localized: "充電功率") : String(localized: "輸出功率")

@@ -9,7 +9,7 @@ final class IntroWindowController: NSObject, NSWindowDelegate {
     static let shared = IntroWindowController()
 
     /// 這一版要在「新功能」裡介紹的版本號；升到這一版的既有使用者第一次啟動時會看到。
-    static let whatsNewVersion = "4.3"
+    static let whatsNewVersion = "5.0"
 
     private var window: NSWindow?
     private weak var monitor: SystemMonitor?
@@ -304,17 +304,19 @@ private struct WhatsNewView: View {
                     .resizable().interpolation(.high)
                     .frame(width: 72, height: 72)
                 Text("MyNetBatt \(IntroWindowController.whatsNewVersion)").font(.system(size: 26, weight: .bold))
-                Text("公用 Wi‑Fi 被踢，自動幫你登回去").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                Text("看懂你的螢幕和線材").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
             }
             .padding(.top, 34)
             .padding(.bottom, 20)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    item("checkmark.shield.fill", .teal, "Wi‑Fi 自動登入", "醫院、咖啡店等公用 Wi‑Fi 被踢掉、要再按「同意／確認」時，在背景自動按下並恢復網路。只處理你加入清單的網路，不會幫你填帳號密碼。")
-                    item("hand.tap.fill", .blue, "教學模式", "登入頁比較特別、自動找不到按鈕時，在登入頁上示範一次要按哪裡，之後就照著做。")
-                    item("wifi.exclamationmark", .orange, "斷線自動重連", "連著清單裡的 Wi‑Fi 卻一直沒有網路時，自動把 Wi‑Fi 關掉再打開。")
-                    item("switch.2", .gray, "網路小視窗一鍵開關", "開關就在網路小視窗的 Wi‑Fi 名稱旁，點一下看狀態；需要你處理時會亮起小紅點。網路清單、教學與紀錄在監控中心的「網路」頁。")
+                    item("display.2", .indigo, "螢幕資訊", "需要多少頻寬、連線給得了多少、有沒有壓縮、能不能切到更高的更新率，每台螢幕一張卡片看完。")
+                    item("cable.connector", .orange, "線材診斷與命名", "看得出限速的是 Mac、線材還是裝置；線材可以取名字，並記住規格與使用紀錄。")
+                    item("menubar.rectangle", .blue, "重新設計的小視窗", "電池、網路、連接埠三個小視窗版面一致，高度跟著內容調整，常用按鈕固定在底部。")
+                    item("bolt.fill", .green, "充電與睡眠紀錄", "看得到大約幾點充滿、充電功率的走勢，以及每次睡眠用掉多少電。")
+                    item("square.and.arrow.up", .purple, "捷徑與匯出", "在「捷徑」App 取得電池狀態與數據用量；設定的「進階」可以匯出 CSV 與診斷報告。")
+                    item("app.badge", .teal, "新圖示", "玻璃電池裡的液面就是走勢。有淺色與深色兩種，跟著系統的圖像樣式切換。")
                 }
                 .padding(.horizontal, 44)
             }

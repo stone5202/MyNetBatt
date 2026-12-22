@@ -14,22 +14,6 @@ nonisolated struct ChargerProfile: Identifiable, Equatable {
     var watts: Double { volts * amps }
 }
 
-/// 線材內 e‑marker 晶片回報的規格。
-nonisolated struct CableInfo: Equatable {
-    let vendor: String
-    let isActive: Bool
-    let speed: String
-    /// e‑marker 的速度欄位（0＝USB 2.0 … 4＝USB4 Gen 4）。
-    let speedIndex: Int
-    let maxVolts: Int
-    let amps: Int
-    /// 線材額定可承載的功率：支援 EPR 的 5 A 線為 240 W，其餘為 20 V × 額定電流。
-    let watts: Int
-
-    var kindText: String { isActive ? String(localized: "主動式") : String(localized: "被動式") }
-    var ratingText: String { String(localized: "\(maxVolts) V／\(amps) A (\(watts) W)") }
-}
-
 nonisolated struct PortInfo: Identifiable, Equatable {
     let id: String
     let name: String
@@ -43,11 +27,23 @@ nonisolated struct PortInfo: Identifiable, Equatable {
     /// Thunderbolt／USB4 實際連線速率，以及這個連接埠支援的最高速度（Gb/s）。
     var link: LinkRate? = nil
     var macMaxGbps: Double? = nil
+    /// 對端裝置的 Thunderbolt／USB4 連接埠支援的最高速度（Gb/s）；讀不到時為 nil。
+    var deviceMaxGbps: Double? = nil
     /// 透過這個連接埠輸出影像的顯示器。
     var displays: [DisplayLink] = []
     var tech: PortTech? = nil
     /// PD 控制器的供電檔位、協商結果與異常計數（對應不到連接埠時為 nil）。
     var power: PortPower? = nil
+    /// 連接埠的液體感測結果；沒有感測器的連接埠為 nil。
+    var liquidDetected: Bool? = nil
+
+    static var liquidAdvice: String { String(localized: "請拔除這個連接埠的線材與充電器，等完全乾燥後再使用；乾燥前不要從這個連接埠充電。") }
+
+    /// 要列給使用者看：使用中，或雖然沒接東西但偵測到液體。
+    var needsAttentionOrConnected: Bool { isConnected || liquidDetected == true }
+
+    /// 線材晶片宣告的最高資料速度（Gb/s）。
+    var cableGbps: Double? { cable.flatMap { PortAnalysis.cableGbps(speedIndex: $0.speedIndex) } }
 
     var transportNames: [String] { PortAnalysis.transportNames(transports) }
 
@@ -55,7 +51,7 @@ nonisolated struct PortInfo: Identifiable, Equatable {
     var verdict: PortVerdict? {
         guard isConnected, !isMagSafe else { return nil }
         return PortAnalysis.verdict(transports: transports, link: link, macMax: macMaxGbps,
-                                    cableGbps: cable.flatMap { PortAnalysis.cableGbps(speedIndex: $0.speedIndex) },
+                                    cableGbps: cableGbps, deviceMax: deviceMaxGbps,
                                     displayCount: displays.count, isHDMI: id.hasPrefix("HDMI@"))
     }
 }
@@ -80,17 +76,61 @@ nonisolated extension SystemReaders {
         return result
     }
 
+    /// 每個節點的屬性，加上它底下第一個同類別的節點（Thunderbolt 連接埠底下接的是對端裝置的連接埠）。
+    private static func registryPropertiesWithChild(ofClass name: String) -> [(node: [String: Any], child: [String: Any]?)] {
+        func properties(_ entry: io_registry_entry_t) -> [String: Any]? {
+            var properties: Unmanaged<CFMutableDictionary>?
+            guard IORegistryEntryCreateCFProperties(entry, &properties, kCFAllocatorDefault, 0) == KERN_SUCCESS else { return nil }
+            return properties?.takeRetainedValue() as? [String: Any]
+        }
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching(name), &iterator) == KERN_SUCCESS else { return [] }
+        defer { IOObjectRelease(iterator) }
+        var result: [([String: Any], [String: Any]?)] = []
+        while case let entry = IOIteratorNext(iterator), entry != 0 {
+            defer { IOObjectRelease(entry) }
+            guard let node = properties(entry) else { continue }
+            var child: [String: Any]?
+            var children: io_iterator_t = 0
+            if IORegistryEntryGetChildIterator(entry, kIOServicePlane, &children) == KERN_SUCCESS {
+                while case let item = IOIteratorNext(children), item != 0 {
+                    if child == nil, IOObjectConformsTo(item, name) != 0 { child = properties(item) }
+                    IOObjectRelease(item)
+                }
+                IOObjectRelease(children)
+            }
+            result.append((node, child))
+        }
+        return result
+    }
+
+    /// IOKit 節點屬於哪個連接埠，例如「USB-C@1」。
+    private static func portKey(_ dict: [String: Any]) -> String {
+        let type = dict["ParentPortTypeDescription"] as? String ?? ""
+        let number = (dict["ParentPortNumber"] as? NSNumber)?.intValue ?? 0
+        return "\(type)@\(number)"
+    }
+
+    /// 各連接埠的液體感測結果；沒有感測器的 Mac 為空字典。
+    static func liquidSensors() -> [String: Bool] {
+        var result: [String: Bool] = [:]
+        for dict in registryProperties(ofClass: "IOPortFeatureLDCM") {
+            if let detected = dict["LiquidDetected"] as? Bool { result[portKey(dict)] = detected }
+        }
+        return result
+    }
+
     /// 每個內建連接埠目前的連線狀態，以及接在上面的裝置與線材。
     /// 線材資訊來自 USB‑PD 的 SOP' 回應（e‑marker），沒有晶片的基本線材或 MagSafe 線讀不到。
     static func portInfos(controllers: [PortPower] = []) -> [PortInfo] {
-        func portKey(_ dict: [String: Any]) -> String {
-            let type = dict["ParentPortTypeDescription"] as? String ?? ""
-            let number = (dict["ParentPortNumber"] as? NSNumber)?.intValue ?? 0
-            return "\(type)@\(number)"
-        }
         var partners: [String: String] = [:]
+        var partnerIDs: [String: String] = [:]
         for dict in registryProperties(ofClass: "IOPortTransportComponentCCUSBPDSOP") {
-            if let vendor = (dict["Vendor ID"] as? NSNumber)?.intValue, vendor > 0 { partners[portKey(dict)] = vendorName(vendor) }
+            guard let vendor = (dict["Vendor ID"] as? NSNumber)?.intValue, vendor > 0 else { continue }
+            partners[portKey(dict)] = vendorName(vendor)
+            var id = String(format: "VID 0x%04X · PID 0x%04X", vendor, (dict["Product ID"] as? NSNumber)?.intValue ?? 0)
+            if let revision = (dict["Specification Revision"] as? NSNumber)?.intValue, revision > 0 { id += " · USB‑PD \(revision)" }
+            partnerIDs[portKey(dict)] = id
         }
         var cables: [String: CableInfo] = [:]
         var cableIDs: [String: String] = [:]
@@ -124,9 +164,14 @@ nonisolated extension SystemReaders {
                 activeCable: dict["ActiveCable"] as? Bool, opticalCable: dict["OpticalCable"] as? Bool)
         }
         for (key, id) in cableIDs { techs[key, default: PortTech()].cableID = id }
+        for (key, id) in partnerIDs { techs[key, default: PortTech()].partnerID = id }
         let links = thunderboltLinks()
+        let liquid = liquidSensors()
         let displays = displayLinks(transports: transports)
-        let powers = PortPower.match(controllers: controllers, portConnections: connectionCounts)
+        // 系統目前選用的供電來源掛在哪個連接埠。
+        let poweredPorts = registryProperties(ofClass: "IOPortFeaturePowerSource")
+            .filter { ($0["WinningPowerSourceOption"] as? [String: Any])?.isEmpty == false }.map(portKey)
+        let powers = PortPower.match(controllers: controllers, portConnections: connectionCounts, poweredPorts: Set(poweredPorts))
 
         var ports: [PortInfo] = []
         for dict in registryProperties(ofClass: "IOPortTransportStateCC") {
@@ -145,9 +190,11 @@ nonisolated extension SystemReaders {
                 transports: transports[key] ?? [],
                 link: (transports[key] ?? []).contains("CIO") ? links[number]?.current : nil,
                 macMaxGbps: isMagSafe ? nil : links[number]?.max,
+                deviceMaxGbps: (transports[key] ?? []).contains("CIO") ? links[number]?.device : nil,
                 displays: displays[key] ?? [],
                 tech: techs[key],
-                power: powers[key]
+                power: powers[key],
+                liquidDetected: liquid[key]
             ))
         }
         // HDMI 等非 USB‑C 的影像埠：有接顯示器時才列出。
@@ -168,18 +215,20 @@ nonisolated extension SystemReaders {
         return list.map(PortPower.init(controller:))
     }
 
-    /// 每個 USB‑C 連接埠（以 Thunderbolt 的 Socket ID 對應連接埠編號）的實際連線速率與支援的最高速度。
-    private static func thunderboltLinks() -> [Int: (current: LinkRate?, max: Double?)] {
-        var result: [Int: (current: LinkRate?, max: Double?)] = [:]
-        for dict in registryProperties(ofClass: "IOThunderboltPort") {
+    /// 每個 USB‑C 連接埠（以 Thunderbolt 的 Socket ID 對應連接埠編號）的實際連線速率、支援的最高速度，以及對端裝置的最高速度。
+    private static func thunderboltLinks() -> [Int: (current: LinkRate?, max: Double?, device: Double?)] {
+        var result: [Int: (current: LinkRate?, max: Double?, device: Double?)] = [:]
+        func supported(_ dict: [String: Any]) -> Double? {
+            func int(_ key: String) -> Int { (dict[key] as? NSNumber)?.intValue ?? 0 }
+            return LinkRate.perLane(code: int("Supported Link Speed")).map { $0 * (int("Supported Link Width") >= 2 ? 2 : 1) }
+        }
+        for (dict, peer) in registryPropertiesWithChild(ofClass: "IOThunderboltPort") {
             // 只看 Mac 這一端、第一條通道的連接埠；外接裝置上的連接埠沒有 Socket ID。
             guard let socket = (dict["Socket ID"] as? String).flatMap(Int.init),
                   (dict["Lane"] as? NSNumber)?.intValue == 1 else { continue }
             func int(_ key: String) -> Int { (dict[key] as? NSNumber)?.intValue ?? 0 }
             let current = LinkRate(speedCode: int("Current Link Speed"), widthCode: int("Current Link Width"))
-            let maxLanes = int("Supported Link Width") >= 2 ? 2.0 : 1.0
-            let max = LinkRate.perLane(code: int("Supported Link Speed")).map { $0 * maxLanes }
-            result[socket] = (current, max)
+            result[socket] = (current, supported(dict), peer.flatMap(supported))
         }
         return result
     }
@@ -218,8 +267,11 @@ nonisolated extension SystemReaders {
     /// 各連接埠上正在輸出影像的顯示器（名稱、DisplayPort 連線速率與通道數、模式診斷）。
     private static func displayLinks(transports: [String: [String]]) -> [String: [DisplayLink]] {
         var result: [String: [DisplayLink]] = [:]
+        let transportStates = registryProperties(ofClass: "IOPortTransportStateDisplayPort").filter { $0["Active"] as? Bool == true }
+        guard !transportStates.isEmpty else { return [:] }
         let screens = screenModes()
-        for dict in registryProperties(ofClass: "IOPortTransportStateDisplayPort") where dict["Active"] as? Bool == true {
+        let pipes = registryProperties(ofClass: "IOMobileFramebufferShim").compactMap(DisplayPipe.init(properties:))
+        for dict in transportStates {
             guard (dict["ParentPortBuiltIn"] as? Bool) != false else { continue }
             let type = dict["ParentPortTypeDescription"] as? String ?? ""
             let number = (dict["ParentPortNumber"] as? NSNumber)?.intValue ?? 0
@@ -227,8 +279,12 @@ nonisolated extension SystemReaders {
             let name = (metadata["ProductName"] as? String) ?? (dict["ManufacturerName"] as? String) ?? String(localized: "顯示器")
             let rate = dict["LinkRateDescription"] as? String ?? ""
             let lanes = (dict["LaneCount"] as? NSNumber)?.intValue ?? 0
+            let maxLanes = (dict["MaxLaneCount"] as? NSNumber)?.intValue ?? lanes
             let tunneled = dict["Tunneled"] as? Bool ?? false
             var diagnosis: DisplayDiagnosis?
+            var offered: Set<Int> = []
+            var pipe: DisplayPipe?
+            var currentMode = "", madeBy = ""
             if let data = (dict["EDID"] as? Data) ?? (metadata["EDID"] as? Data), let edid = EDIDInfo([UInt8](data)),
                edid.best != nil {
                 // 同型號接兩台時要靠序號區分；仍然分不出來就不拿目前模式。
@@ -236,13 +292,19 @@ nonisolated extension SystemReaders {
                 if matches.count > 1 { matches = matches.filter { $0.serial == edid.serial } }
                 let screen = matches.count == 1 ? matches[0] : nil
                 let best = DisplayDiagnosis.nativeBest(edid: edid, native: screen?.native, modes: screen?.modes ?? []) ?? edid.best!
-                let offered = DisplayDiagnosis.offeredRefreshes(screen?.modes ?? [], native: best)
+                offered = DisplayDiagnosis.offeredRefreshes(screen?.modes ?? [], native: best)
+                pipe = DisplayPipe.match(pipes, edid: edid)
+                madeBy = [edid.manufacturer, edid.year.map(String.init)].compactMap { $0 }.joined(separator: " · ")
+                if let screen, let width = screen.width, let height = screen.height, screen.current > 0 {
+                    currentMode = "\(width)×\(height) · \(Int(screen.current.rounded())) Hz"
+                }
                 diagnosis = DisplayDiagnosis.evaluate(
                     edid: edid, currentRefresh: screen?.current, offeredRefreshes: offered,
                     linkRate: DisplayDiagnosis.rate(from: rate), lanes: lanes,
-                    maxLanes: (dict["MaxLaneCount"] as? NSNumber)?.intValue ?? lanes,
+                    maxLanes: maxLanes,
                     usbShared: (transports["\(type)@\(number)"] ?? []).contains("USB3"), tunneled: tunneled,
-                    currentWidth: screen?.width, currentHeight: screen?.height, native: best)
+                    currentWidth: screen?.width, currentHeight: screen?.height, native: best,
+                    canCompress: pipe?.canCompress ?? false)
             }
             let link = DisplayLink(
                 id: dict["TransportDescription"] as? String ?? UUID().uuidString,
@@ -250,7 +312,12 @@ nonisolated extension SystemReaders {
                 rate: rate,
                 lanes: lanes,
                 tunneled: tunneled,
-                diagnosis: diagnosis)
+                maxLanes: maxLanes,
+                diagnosis: diagnosis,
+                offeredRefreshes: offered.sorted(),
+                pipe: pipe,
+                currentMode: currentMode,
+                madeBy: madeBy)
             result["\(type)@\(number)", default: []].append(link)
         }
         return result.mapValues { $0.sorted { $0.id < $1.id } }
@@ -277,7 +344,10 @@ nonisolated extension SystemReaders {
             speedIndex: speedIndex,
             maxVolts: maxVolts,
             amps: amps,
-            watts: epr && amps == 5 ? 240 : amps * 20
+            watts: epr && amps == 5 ? 240 : amps * 20,
+            fingerprint: CableInfo.fingerprint(vdos: raw.prefix(4).map { data in
+                data.count >= 4 ? data.withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }.littleEndian : 0
+            })
         )
     }
 
@@ -288,7 +358,7 @@ nonisolated extension SystemReaders {
             0x8087: "Intel", 0x17EF: "Lenovo", 0x413C: "Dell", 0x03F0: "HP", 0x045E: "Microsoft",
             0x046D: "Logitech", 0x2B89: "UGREEN", 0x2717: "Xiaomi", 0x12D1: "Huawei", 0x0B05: "ASUS",
             0x1532: "Razer", 0x2188: "CalDigit", 0x0BDA: "Realtek", 0x2109: "VIA Labs", 0x0451: "Texas Instruments",
-            0x04B4: "Cypress", 0x2E87: "Injoinic", 0x315C: "ConvenientPower"
+            0x04A5: "BenQ", 0x04B4: "Cypress", 0x2E87: "Injoinic", 0x315C: "ConvenientPower"
         ]
         let hex = String(format: "0x%04X", id)
         return known[id] ?? String(localized: "廠商代碼 \(hex)")
@@ -319,7 +389,9 @@ extension SystemMonitor {
                 let previous = self.portInfos
                 self.assignIfChanged(\.portInfos, snapshot)
                 self.assignIfChanged(\.activeSupply, supply)
+                self.updateCableLog(snapshot)
                 self.evaluatePortNotifications(previous: previous, current: snapshot)
+                self.evaluateLiquidNotifications(snapshot)
             }
         }
     }
@@ -358,7 +430,10 @@ extension SystemMonitor {
                     parts.append(verdict.title)
                     if verdict.level == .warning { parts.append(verdict.detail) }
                 }
-                if let cable = port.cable { parts.append(String(localized: "線材 \(cable.speed) · \(cable.ratingText)")) }
+                if let cable = port.cable {
+                    parts.append(self.cableName(cable).map { "\($0) · \(cable.speed) · \(cable.ratingText)" }
+                                 ?? String(localized: "線材 \(cable.speed) · \(cable.ratingText)"))
+                }
                 BatteryNotifier.shared.post(id: "port-\(id)", title: String(localized: "\(port.name) 已連接"),
                                             body: parts.joined(separator: "\n"),
                                             sound: PortNotifyPlan.playsSound(soundEnabled: self.notificationSound, verdict: port.verdict))
@@ -368,6 +443,31 @@ extension SystemMonitor {
             let name = previous.first(where: { $0.id == id })?.name ?? id
             BatteryNotifier.shared.post(id: "port-\(id)", title: String(localized: "\(name) 已拔除"), body: "", sound: false)
         }
+    }
+
+    // MARK: 線材紀錄
+
+    private func updateCableLog(_ ports: [PortInfo]) {
+        let result = CableLog.updating(
+            cableLog, attached: attachedCables,
+            ports: ports.map { CableLog.Port(id: $0.id, name: $0.name, isConnected: $0.isConnected, cable: $0.cable) }, now: Date())
+        attachedCables = result.attached
+        if result.log != cableLog { cableLog = result.log }
+    }
+
+    /// 使用者替這條線取的名字；沒取時為 nil。
+    func cableName(_ cable: CableInfo?) -> String? {
+        guard let cable, let name = cableLog.first(where: { $0.id == cable.fingerprint })?.name, !name.isEmpty else { return nil }
+        return name
+    }
+
+    func renameCable(_ id: String, to name: String) {
+        guard let index = cableLog.firstIndex(where: { $0.id == id }) else { return }
+        cableLog[index].name = CableLog.cleanName(name)
+    }
+
+    func removeCable(_ id: String) {
+        cableLog.removeAll { $0.id == id }
     }
 
     /// 正在供電的那個連接埠：和 activeSupply 同一個 PD 控制器的埠；判斷不出來時為 nil。

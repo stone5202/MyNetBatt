@@ -4,7 +4,7 @@ import Charts
 // MARK: - 監控中心
 
 /// 側邊欄的分頁。rawValue 沿用舊版的字串（選單列項目、齒輪按鈕會直接指定分頁）。
-enum MainTab: String, CaseIterable, Identifiable {
+nonisolated enum MainTab: String, CaseIterable, Identifiable, Sendable {
     case overview, battery, network, system, storage, devices, ports, settings, about
     var id: String { rawValue }
 
@@ -269,7 +269,7 @@ struct OverviewView: View {
                 .frame(width: 88, height: 88)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(monitor.batteryPowerSource).font(.callout.weight(.semibold)).lineLimit(2)
-                    tileLine(monitor.batteryTimeTitle, monitor.batTimeRemain)
+                    tileLine(monitor.batteryTimeCaption, monitor.batTimeRemain)
                     tileLine(String(localized: "健康度"), monitor.batHealth)
                     tileLine(String(localized: "循環次數"), monitor.batCycle)
                 }

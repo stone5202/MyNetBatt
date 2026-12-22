@@ -54,8 +54,18 @@ nonisolated struct DisplayLink: Equatable, Identifiable {
     let lanes: Int
     /// 透過 Thunderbolt 隧道傳送（不是 USB‑C 直接切換成 DisplayPort）。
     let tunneled: Bool
+    /// 這個連接埠最多能用的 DisplayPort 通道數。
+    var maxLanes = 0
     /// 目前模式與螢幕最佳模式的比較（EDID 讀不到時為 nil）。
     var diagnosis: DisplayDiagnosis? = nil
+    /// macOS 在原生解析度提供的更新率，由低到高。
+    var offeredRefreshes: [Int] = []
+    /// macOS 回報的輸出狀態（壓縮、HDR、可變更新率）；讀不到時為 nil。
+    var pipe: DisplayPipe? = nil
+    /// 目前的模式，例如「3840×2160 · 120 Hz」；讀不到時為空字串。
+    var currentMode = ""
+    /// 製造商與製造年份，例如「AOC · 2025」；EDID 沒有寫時為空字串。
+    var madeBy = ""
 }
 
 /// 連接埠的技術細節：支援的傳輸方式與控制器累計的計數。
@@ -68,6 +78,8 @@ nonisolated struct PortTech: Equatable {
     var opticalCable: Bool?
     /// 線材 e‑marker 的 Vendor ID／Product ID（十六進位）。
     var cableID: String?
+    /// 對端裝置（充電器、螢幕、Hub）的 Vendor ID／Product ID 與 PD 版本。
+    var partnerID: String?
 }
 
 /// 連接埠上「正在傳什麼」與「誰在限速」的一句結論。
@@ -115,8 +127,10 @@ nonisolated enum PortAnalysis {
     ///   - link: Thunderbolt／USB4 實際連線速率。
     ///   - macMax: 這個連接埠支援的最高 Thunderbolt／USB4 速度（Gb/s）。
     ///   - cableGbps: 線材 e‑marker 宣告的最高速度；沒有 e‑marker 時為 nil。
+    ///   - deviceMax: 對端裝置的 Thunderbolt／USB4 連接埠支援的最高速度；讀不到時為 nil。
     ///   - isHDMI: HDMI 埠（不是 USB‑C）。
-    static func verdict(transports: [String], link: LinkRate?, macMax: Double?, cableGbps: Double?, displayCount: Int, isHDMI: Bool = false) -> PortVerdict {
+    static func verdict(transports: [String], link: LinkRate?, macMax: Double?, cableGbps: Double?, deviceMax: Double? = nil,
+                        displayCount: Int, isHDMI: Bool = false) -> PortVerdict {
         let set = Set(transports)
         if isHDMI {
             return PortVerdict(title: String(localized: "正在傳輸影像"), detail: String(localized: "HDMI 連接埠正在輸出影像。"), level: .good)
@@ -127,6 +141,13 @@ nonisolated enum PortAnalysis {
         }
         if set.contains("CIO"), let link {
             let speed = LinkRate.gbps(link.total)
+            // 裝置自己的上限已經跑滿：不管線材多快都一樣，要先判斷，才不會誤怪線材。
+            if let deviceMax, link.total + 0.01 >= deviceMax, deviceMax < macMax ?? .infinity {
+                return PortVerdict(
+                    title: String(localized: "以 \(speed) Gbps 運作"),
+                    detail: String(localized: "這是這台裝置支援的最快速度，不是線材問題。"),
+                    level: .good)
+            }
             // 實際速度要跑到線材上限（容許 10% 誤差）才算線材造成的限制；低於線材上限時，原因可能在裝置。
             if let cableGbps, let macMax, cableGbps < macMax, link.total >= cableGbps * 0.9 {
                 return PortVerdict(
@@ -140,8 +161,16 @@ nonisolated enum PortAnalysis {
                     detail: String(localized: "已達這個連接埠支援的最高速度，線材沒有限制速度。"),
                     level: .good)
             }
-            let ceiling = [macMax, cableGbps].compactMap { $0 }.min()
+            let ceiling = [macMax, cableGbps, deviceMax].compactMap { $0 }.min()
             if let ceiling, link.total < ceiling {
+                if deviceMax != nil {
+                    return PortVerdict(
+                        title: String(localized: "以 \(speed) Gbps 運作"),
+                        detail: cableGbps == nil
+                            ? String(localized: "連接埠與裝置都支援 \(LinkRate.gbps(ceiling)) Gbps，可能是線材限制了速度。先重新插拔，沒有改善再換一條線。")
+                            : String(localized: "連接埠、線材與裝置都支援 \(LinkRate.gbps(ceiling)) Gbps，目前沒有跑到。重新插拔試試。"),
+                        level: .info)
+                }
                 return PortVerdict(
                     title: String(localized: "以 \(speed) Gbps 運作"),
                     detail: String(localized: "連接埠與線材最高可到 \(LinkRate.gbps(ceiling)) Gbps。通常是裝置本身只支援這個速度；如果裝置規格更高，重新插拔試試。"),
