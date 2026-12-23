@@ -159,22 +159,22 @@ private struct OnboardingView: View {
 
     private var menuBar: some View {
         VStack(alignment: .leading, spacing: 16) {
-            header("menubar.rectangle", .blue, "選單列", "選擇要放在選單列的項目，之後隨時可以在「設定 › 選單列」修改。")
+            header("menubar.rectangle", .blue, "選單列小工具", "選擇要放在選單列的項目，之後可以在「設定 › 選單列小工具」調整或合併成一個。")
             VStack(spacing: 0) {
-                toggleRow("network", .teal, "網速與流量圖", $monitor.showNetModule)
+                toggleRow("network", .teal, "網速與流量圖", monitor.barEnabledBinding(.network))
                 Divider().padding(.leading, 44)
-                toggleRow("battery.100percent", .green, "電池電量", $monitor.showBatModule)
+                toggleRow("battery.100percent", .green, "電池電量", monitor.barEnabledBinding(.battery))
                 Divider().padding(.leading, 44)
-                toggleRow("cpu", .purple, "CPU 使用率", $monitor.showCpuItem)
+                toggleRow("cpu", .purple, "CPU 使用率", monitor.barEnabledBinding(.cpu))
                 Divider().padding(.leading, 44)
-                toggleRow("memorychip", .orange, "記憶體使用率", $monitor.showMemItem)
+                toggleRow("memorychip", .orange, "記憶體使用率", monitor.barEnabledBinding(.memory))
                 Divider().padding(.leading, 44)
-                toggleRow("internaldrive", .indigo, "儲存空間使用率", $monitor.showDiskItem)
+                toggleRow("internaldrive", .indigo, "儲存空間使用率", monitor.barEnabledBinding(.disk))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 6)
             .cardSurface(cornerRadius: 14)
-            Text("點一下選單列的網路或電池圖示會打開小視窗；更多資訊在「監控中心」。")
+            Text("點一下選單列的小工具會打開它的小視窗；更多資訊在「監控中心」。")
                 .font(.callout).foregroundStyle(.secondary)
             Spacer(minLength: 0)
         }
@@ -237,7 +237,7 @@ private struct OnboardingView: View {
                 .symbolRenderingMode(.hierarchical)
             Text("一切就緒").font(.system(size: 28, weight: .bold))
             VStack(alignment: .leading, spacing: 14) {
-                feature("cursorarrow.click.2", .blue, "點選單列圖示", "打開網路或電池小視窗，齒輪按鈕進入設定")
+                feature("cursorarrow.click.2", .blue, "點選單列圖示", "打開對應的小視窗，齒輪按鈕進入設定")
                 feature("rectangle.3.group", .orange, "加入桌面小工具", "在桌面上按右鍵 › 編輯小工具，搜尋「MyNetBatt」")
                 feature("keyboard", .purple, "設定快捷鍵", "在「設定 › 進階」為監控中心與懸浮視窗設定快捷鍵")
             }
@@ -313,7 +313,7 @@ private struct WhatsNewView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     item("display.2", .indigo, "螢幕資訊", "需要多少頻寬、連線給得了多少、有沒有壓縮、能不能切到更高的更新率，每台螢幕一張卡片看完。")
                     item("cable.connector", .orange, "線材診斷與命名", "看得出限速的是 Mac、線材還是裝置；線材可以取名字，並記住規格與使用紀錄。")
-                    item("menubar.rectangle", .blue, "重新設計的小視窗", "電池、網路、連接埠三個小視窗版面一致，高度跟著內容調整，常用按鈕固定在底部。")
+                    item("menubar.rectangle", .blue, "選單列小工具", "六種小工具可以合併成好幾組，也可以各自分開，用滑鼠拖動排列；每一種都有自己的小視窗，包括 CPU、記憶體與儲存空間。")
                     item("bolt.fill", .green, "充電與睡眠紀錄", "看得到大約幾點充滿、充電功率的走勢，以及每次睡眠用掉多少電。")
                     item("square.and.arrow.up", .purple, "捷徑與匯出", "在「捷徑」App 取得電池狀態與數據用量；設定的「進階」可以匯出 CSV 與診斷報告。")
                     item("app.badge", .teal, "新圖示", "玻璃電池裡的液面就是走勢。有淺色與深色兩種，跟著系統的圖像樣式切換。")

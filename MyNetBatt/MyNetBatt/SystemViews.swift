@@ -6,25 +6,27 @@ import Charts
 import ServiceManagement
 import Darwin
 
-// MARK: - 系統效能視窗
-struct SystemDetailView: View {
-    @Bindable var monitor: SystemMonitor
-
-    private var memoryPressureLabel: String {
-        switch monitor.memoryPressureLevel {
+extension SystemMonitor {
+    var memoryPressureLabel: String {
+        switch memoryPressureLevel {
         case 4: return String(localized: "嚴重")
         case 2: return String(localized: "警告")
         default: return String(localized: "正常")
         }
     }
 
-    private var memoryPressureColor: Color {
-        switch monitor.memoryPressureLevel {
+    var memoryPressureColor: Color {
+        switch memoryPressureLevel {
         case 4: return .red
         case 2: return .yellow
         default: return .blue
         }
     }
+}
+
+// MARK: - 系統效能視窗
+struct SystemDetailView: View {
+    @Bindable var monitor: SystemMonitor
 
     var body: some View {
         PageScroll {
@@ -49,9 +51,9 @@ struct SystemDetailView: View {
                         icon: "memorychip.fill",
                         title: String(localized: "實體記憶體"),
                         value: monitor.ramUsageStr,
-                        detail: String(localized: "記憶體壓力 \(Int(monitor.memoryPressurePct.rounded()))% · \(memoryPressureLabel)"),
+                        detail: String(localized: "記憶體壓力 \(Int(monitor.memoryPressurePct.rounded()))% · \(monitor.memoryPressureLabel)"),
                         progress: monitor.ramUsagePct,
-                        color: memoryPressureColor
+                        color: monitor.memoryPressureColor
                     )
                     SystemCard(
                         icon: "arrow.up.arrow.down.circle.fill",

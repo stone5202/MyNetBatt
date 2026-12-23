@@ -35,6 +35,23 @@
         }
       }
     },
+    "%@ · %lld 核心": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld cores"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld 核心"
+          }
+        }
+      }
+    },
     "%@ · 今天自動登入 %lld 次": {
       "extractionState": "manual",
       "localizations": {
@@ -99,6 +116,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 偵測到液體"
+          }
+        }
+      }
+    },
+    "%@ 可用": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ free"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 可用"
           }
         }
       }
@@ -1778,6 +1812,23 @@
         }
       }
     },
+    "一個框就是選單列上的一個項目，可以有好幾組。拖動小工具：放進同一個框就合併，放到框外就自成一個；合併的框可以拖左邊的把手整組移動，也可以按右鍵選擇。要和其他 App 的圖示換位置，請按住 ⌘ 直接在選單列上拖動。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each box is one menu bar item, and you can have several groups. Drag a widget into a box to combine it, or outside the boxes to give it its own item. Drag the handle on the left to move a whole group, or right-click for more options. To move items among other apps’ icons, hold ⌘ and drag them in the menu bar."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一個框就是選單列上的一個項目，可以有好幾組。拖動小工具：放進同一個框就合併，放到框外就自成一個；合併的框可以拖左邊的把手整組移動，也可以按右鍵選擇。要和其他 App 的圖示換位置，請按住 ⌘ 直接在選單列上拖動。"
+          }
+        }
+      }
+    },
     "一切就緒": {
       "extractionState": "manual",
       "localizations": {
@@ -2046,6 +2097,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "不需要，連線放得下目前的模式"
+          }
+        }
+      }
+    },
+    "不顯示": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不顯示"
           }
         }
       }
@@ -3597,6 +3665,23 @@
         }
       }
     },
+    "六種小工具可以合併成好幾組，也可以各自分開，用滑鼠拖動排列；每一種都有自己的小視窗，包括 CPU、記憶體與儲存空間。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combine six widgets into groups or keep them separate, and drag to arrange them. Each one has its own popover, including CPU, memory, and storage."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "六種小工具可以合併成好幾組，也可以各自分開，用滑鼠拖動排列；每一種都有自己的小視窗，包括 CPU、記憶體與儲存空間。"
+          }
+        }
+      }
+    },
     "其他程序": {
       "extractionState": "manual",
       "localizations": {
@@ -4035,6 +4120,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯出失敗：%@"
+          }
+        }
+      }
+    },
+    "占整台 Mac 所有核心的百分比": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percentage of all cores on this Mac"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "占整台 Mac 所有核心的百分比"
           }
         }
       }
@@ -4680,6 +4782,23 @@
         }
       }
     },
+    "和「%@」合併": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combine with “%@”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和「%@」合併"
+          }
+        }
+      }
+    },
     "啟動中": {
       "extractionState": "manual",
       "localizations": {
@@ -4765,23 +4884,6 @@
         }
       }
     },
-    "啟用網路模組": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show Network Item"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "啟用網路模組"
-          }
-        }
-      }
-    },
     "啟用這個網路的自動登入": {
       "extractionState": "manual",
       "localizations": {
@@ -4795,23 +4897,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "啟用這個網路的自動登入"
-          }
-        }
-      }
-    },
-    "啟用電池模組": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show Battery Item"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "啟用電池模組"
           }
         }
       }
@@ -4846,6 +4931,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "喚醒電量（%）"
+          }
+        }
+      }
+    },
+    "單獨顯示": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Separate item"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "單獨顯示"
           }
         }
       }
@@ -5700,6 +5802,23 @@
         }
       }
     },
+    "已使用／總容量": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used / Total"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已使用／總容量"
+          }
+        }
+      }
+    },
     "已允許": {
       "extractionState": "manual",
       "localizations": {
@@ -5747,6 +5866,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "已取消"
+          }
+        }
+      }
+    },
+    "已壓縮": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compressed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已壓縮"
           }
         }
       }
@@ -6273,6 +6409,40 @@
         }
       }
     },
+    "往右移": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Right"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "往右移"
+          }
+        }
+      }
+    },
+    "往左移": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move Left"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "往左移"
+          }
+        }
+      }
+    },
     "從清單移除": {
       "extractionState": "manual",
       "localizations": {
@@ -6494,6 +6664,23 @@
         }
       }
     },
+    "打開對應的小視窗，齒輪按鈕進入設定": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens its window. The gear button goes to Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開對應的小視窗，齒輪按鈕進入設定"
+          }
+        }
+      }
+    },
     "打開登入頁": {
       "extractionState": "manual",
       "localizations": {
@@ -6575,23 +6762,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開監控中心的${tab}分頁"
-          }
-        }
-      }
-    },
-    "打開網路或電池小視窗，齒輪按鈕進入設定": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open the network or battery popover; the gear button opens Settings"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打開網路或電池小視窗，齒輪按鈕進入設定"
           }
         }
       }
@@ -6749,6 +6919,23 @@
         }
       }
     },
+    "把小工具拖到這裡就不會出現在選單列": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a widget here to remove it from the menu bar"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把小工具拖到這裡就不會出現在選單列"
+          }
+        }
+      }
+    },
     "抹黑劉海": {
       "extractionState": "manual",
       "localizations": {
@@ -6762,6 +6949,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "抹黑劉海"
+          }
+        }
+      }
+    },
+    "拖動整組": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the whole group"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖動整組"
           }
         }
       }
@@ -6953,6 +7157,23 @@
         }
       }
     },
+    "掃描後會列出桌面、文件、下載項目等資料夾各占多少空間。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan to see how much space Desktop, Documents, Downloads and other folders use."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描後會列出桌面、文件、下載項目等資料夾各占多少空間。"
+          }
+        }
+      }
+    },
     "掃描資料夾後，這裡會列出佔用最多空間的檔案。": {
       "extractionState": "manual",
       "localizations": {
@@ -6966,6 +7187,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "掃描資料夾後，這裡會列出佔用最多空間的檔案。"
+          }
+        }
+      }
+    },
+    "排列": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrangement"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排列"
           }
         }
       }
@@ -7769,6 +8007,23 @@
         }
       }
     },
+    "最占記憶體的 App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Apps by Memory"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最占記憶體的 App"
+          }
+        }
+      }
+    },
     "最多 %@": {
       "extractionState": "manual",
       "localizations": {
@@ -7799,6 +8054,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "最後使用 %@（%@）"
+          }
+        }
+      }
+    },
+    "最耗 CPU 的 App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Apps by CPU"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最耗 CPU 的 App"
           }
         }
       }
@@ -9180,23 +9452,6 @@
         }
       }
     },
-    "狀態列顯示開關": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu Bar Toggles"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "狀態列顯示開關"
-          }
-        }
-      }
-    },
     "玻璃質感": {
       "extractionState": "manual",
       "localizations": {
@@ -10059,6 +10314,23 @@
         }
       }
     },
+    "磁碟上還有檔案正在使用，關閉使用它的 App 後再試一次。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files on this disk are still in use. Close the apps using it, then try again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磁碟上還有檔案正在使用，關閉使用它的 App 後再試一次。"
+          }
+        }
+      }
+    },
     "移到垃圾桶": {
       "extractionState": "manual",
       "localizations": {
@@ -10297,23 +10569,6 @@
         }
       }
     },
-    "系統": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "System"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系統"
-          }
-        }
-      }
-    },
     "系統效能": {
       "extractionState": "manual",
       "localizations": {
@@ -10327,6 +10582,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "系統效能"
+          }
+        }
+      }
+    },
+    "系統核心": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wired"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統核心"
           }
         }
       }
@@ -10756,40 +11028,6 @@
         }
       }
     },
-    "網速＋CPU": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speed + CPU"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "網速＋CPU"
-          }
-        }
-      }
-    },
-    "網速＋記憶體": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speed + Memory"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "網速＋記憶體"
-          }
-        }
-      }
-    },
     "線": {
       "extractionState": "manual",
       "localizations": {
@@ -11211,6 +11449,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "自動登入成功（%@）"
+          }
+        }
+      }
+    },
+    "自成一個項目": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Separate Item"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自成一個項目"
           }
         }
       }
@@ -11890,6 +12145,23 @@
         }
       }
     },
+    "記憶體壓力": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory Pressure"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記憶體壓力"
+          }
+        }
+      }
+    },
     "記憶體壓力 %lld%% · %@": {
       "extractionState": "manual",
       "localizations": {
@@ -11903,6 +12175,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "記憶體壓力 %lld%% · %@"
+          }
+        }
+      }
+    },
+    "記憶體壓力：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory pressure: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記憶體壓力：%@"
           }
         }
       }
@@ -13097,23 +13386,6 @@
         }
       }
     },
-    "連接埠狀態": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Port Status"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連接埠狀態"
-          }
-        }
-      }
-    },
     "連接埠與線材最高可到 %@ Gbps。通常是裝置本身只支援這個速度；如果裝置規格更高，重新插拔試試。": {
       "extractionState": "manual",
       "localizations": {
@@ -13335,6 +13607,23 @@
         }
       }
     },
+    "過去 2 分鐘最高": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2-Minute Peak"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去 2 分鐘最高"
+          }
+        }
+      }
+    },
     "過去 48 小時": {
       "extractionState": "manual",
       "localizations": {
@@ -13403,36 +13692,53 @@
         }
       }
     },
-    "選單列": {
+    "選單列上沒有任何小工具；再次打開 MyNetBatt 可以回到這裡。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menu Bar"
+            "value": "No widgets in the menu bar. Open MyNetBatt again to come back here."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選單列"
+            "value": "選單列上沒有任何小工具；再次打開 MyNetBatt 可以回到這裡。"
           }
         }
       }
     },
-    "選擇要放在選單列的項目，之後隨時可以在「設定 › 選單列」修改。": {
+    "選單列小工具": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose what appears in the menu bar. You can change this any time in Settings › Menu Bar."
+            "value": "Menu Bar Widgets"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇要放在選單列的項目，之後隨時可以在「設定 › 選單列」修改。"
+            "value": "選單列小工具"
+          }
+        }
+      }
+    },
+    "選擇要放在選單列的項目，之後可以在「設定 › 選單列小工具」調整或合併成一個。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose what to show in the menu bar. You can change this or combine items later in Settings › Menu Bar Widgets."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇要放在選單列的項目，之後可以在「設定 › 選單列小工具」調整或合併成一個。"
           }
         }
       }
@@ -13620,23 +13926,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新產生"
-          }
-        }
-      }
-    },
-    "重新設計的小視窗": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redesigned popovers"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新設計的小視窗"
           }
         }
       }
@@ -14096,23 +14385,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "電池、網路、系統效能與周邊裝置，都在選單列一眼看完。"
-          }
-        }
-      }
-    },
-    "電池、網路、連接埠三個小視窗版面一致，高度跟著內容調整，常用按鈕固定在底部。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The battery, network, and ports popovers share one layout, size themselves to their content, and keep the main buttons at the bottom."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "電池、網路、連接埠三個小視窗版面一致，高度跟著內容調整，常用按鈕固定在底部。"
           }
         }
       }
@@ -15353,19 +15625,19 @@
         }
       }
     },
-    "點一下選單列的網路或電池圖示會打開小視窗；更多資訊在「監控中心」。": {
+    "點一下選單列的小工具會打開它的小視窗；更多資訊在「監控中心」。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click the network or battery icon in the menu bar to open its popover. There’s more in the dashboard."
+            "value": "Click a menu bar widget to open its window. The Dashboard has more details."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "點一下選單列的網路或電池圖示會打開小視窗；更多資訊在「監控中心」。"
+            "value": "點一下選單列的小工具會打開它的小視窗；更多資訊在「監控中心」。"
           }
         }
       }
@@ -15383,23 +15655,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "點擊會顯示各連接埠的連線速度、線材規格與充電狀態；有連接埠被線材限速時，圖示會出現橘色圓點。"
-          }
-        }
-      }
-    },
-    "點擊這些項目會打開監控中心的「系統效能」頁。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clicking these items opens the System page of the dashboard."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點擊這些項目會打開監控中心的「系統效能」頁。"
           }
         }
       }

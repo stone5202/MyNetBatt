@@ -10,7 +10,7 @@
 
 MyNetBatt is a native macOS menu bar system monitor that brings battery, network, system performance, storage, and accessories together in one interface.
 
-> **5.0: Know your displays and cables.** This release adds display details, cable checks and names, and charging power and sleep history, redesigns the three menu bar popovers, supports the Shortcuts app, and introduces a new icon.
+> **5.0: Know your displays and cables.** This release adds display details, cable checks and names, and charging power and sleep history. Menu bar widgets can be combined and arranged by dragging, each with its own popover. It also supports the Shortcuts app and introduces a new icon.
 >
 > 4.3 added Wi‑Fi Auto Login: when a hospital, café, or other public Wi‑Fi network drops you and asks you to tap "Agree" again, MyNetBatt does it in the background and restores the connection. You can also teach it once where to click, and it turns Wi‑Fi off and on when the connection gets stuck.
 >
@@ -83,11 +83,27 @@ See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/sto
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/menubar.webp" width="45%" alt="MyNetBatt menu bar items for CPU, memory, storage and network">
+  <img src="docs/screenshots/menubar.webp" width="45%" alt="MyNetBatt menu bar widgets: network, combined CPU, memory and storage, and battery">
 </p>
 
 <p align="center">
-  Menu bar
+  <img src="docs/screenshots/en/menu-widgets.webp" width="90%" alt="MyNetBatt Settings, dragging to arrange menu bar widgets">
+</p>
+
+<p align="center">
+  Menu bar widgets: combine them freely and drag to arrange
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/en/cpu.webp" width="31%" alt="MyNetBatt CPU popover">
+  &nbsp;
+  <img src="docs/screenshots/en/memory.webp" width="31%" alt="MyNetBatt memory popover">
+  &nbsp;
+  <img src="docs/screenshots/en/storage.webp" width="31%" alt="MyNetBatt storage popover">
+</p>
+
+<p align="center">
+  CPU popover · Memory popover · Storage popover
 </p>
 
 ## Project status
@@ -103,8 +119,9 @@ MyNetBatt is under active development and maintenance. Its complete source code 
 ## Features
 
 - An Overview page in the monitor window shows battery, network, system, storage, connection, and accessories at a glance
-- Battery icon, percentage, real-time network speed, and traffic chart in the menu bar; eight network speed styles (two lines, single line, upload only, download only, combined, speed with today's usage, speed with CPU, speed with memory) and an area, mirrored, or bar traffic chart that can be widened, picked from live previews in Settings
-- Optional CPU, memory, and storage usage items in the menu bar
+- Battery icon, percentage, real-time network speed, and traffic chart in the menu bar; six network speed styles (two lines, single line, upload only, download only, combined, speed with today's usage) and an area, mirrored, or bar traffic chart that can be widened, picked from live previews in Settings
+- Six menu bar widgets (network, CPU, memory, storage, battery, and ports) that you can combine into several groups or keep separate, and drag to arrange in Settings
+- A popover for every widget: CPU graph and top apps by CPU, memory breakdown and top apps by memory, external volumes and folder sizes; combined widgets can be switched at the top of the popover
 - Battery level, charging state, health, cycle count, temperature, power, and charge duration; the 48-hour chart is coloured by power source and marks charging and on-battery periods
 - While plugged in: adapter wattage, actual input power, system load, adapter voltage and current, and conversion loss
 - Charger and cable diagnosis: lists every power level the charger offers (including PPS and high-power EPR levels) and the voltage and current your Mac actually negotiated, reads the cable's e-marker for its power rating and speed, and tells you when the cable is limiting charging

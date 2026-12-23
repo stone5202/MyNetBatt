@@ -6,12 +6,14 @@ This document summarizes the major changes in each MyNetBatt release. Versions b
 
 ## [5.0] - 2026-12-23
 
-Know your displays and cables. This release adds display details, cable checks and names, and charging power and sleep history, redesigns the three menu bar popovers, and introduces a new icon.
+Know your displays and cables. This release adds display details, cable checks and names, and charging power and sleep history. Menu bar widgets can be combined any way you like, each with its own popover, and there is a new icon.
 
 ### New features
 
 - Displays: a new Displays section on the Ports page shows one card per display with its current mode, required and available bandwidth, lanes and link rate, DSC compression, selectable refresh rates, HDR, variable refresh range, manufacturer, and year. It also tells you when a higher refresh rate is available.
 - Cables: compare the speeds of the Mac port, the cable, the device, and the actual connection to see which one is the limit. The new My Cables section lets you name cables and keeps first and last use, connection count, specs, vendor, and estimated length. Cables without an identification chip can't be recorded, and cables of the same model count as one.
+- Menu bar widgets: network, CPU, memory, storage, battery, and ports. Combine them into as many groups as you like or keep them separate, and drag to arrange them in Settings. Click a widget to open its popover; for combined widgets, you can also switch between them at the top of the popover.
+- CPU, memory, and storage now have their own popovers, with a CPU graph, memory breakdown and pressure, the apps using the most, external volumes you can eject, and folder sizes.
 - External devices now show their connection speed and power.
 - Liquid warning: MyNetBatt shows a warning and sends a notification when liquid is detected in a USB‑C port.
 - While charging, see roughly when the battery will be full. The Battery page adds a charging power chart for the last 3 or 24 hours.
@@ -23,14 +25,18 @@ Know your displays and cables. This release adds display details, cable checks a
 
 ### Improvements
 
-- The battery, network, and ports popovers have been redesigned with one shared layout. They size themselves to their content, keep the main buttons at the bottom, and open the matching page of the monitor window.
+- The menu bar popovers have been redesigned with one shared layout. They size themselves to their content, keep the main buttons at the bottom, and open the matching page of the monitor window.
 - The battery popover adds charging status, charger wattage, power in, and system power. Menu bar icon settings moved to the button next to the title.
-- The network popover labels upload and download speeds, and storage now takes a single line.
+- The network popover shows upload and download side by side and storage on a single line, so it fits on a MacBook's built-in display without scrolling.
+- The "speed with CPU" and "speed with memory" network styles are replaced by combined widgets. If you used one, it is converted to the same combination when you upgrade.
 - The Ports page is split into Ports, Displays, and My Cables. Ports that aren't in use are collapsed into one line.
 
 ### Fixes
 
 - The list of external USB devices was empty on macOS 27.3.
+- External volumes formatted as ExFAT were always shown as full.
+- Eject All reported a failure even though it worked when one disk had several partitions, and a disk that was in use showed only an error code.
+- An invisible gap was left in the menu bar when both the traffic graph and speed, or both the battery icon and percentage, were turned off.
 - Displays connected through Thunderbolt could be described as having enough bandwidth when they didn't.
 - The cable was blamed for limiting the speed when the cable and the device had the same maximum.
 - The Battery page warned that charging may be slower even when the battery was full or charging was on hold.

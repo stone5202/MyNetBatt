@@ -19,8 +19,6 @@ final class SystemMonitor {
     @ObservationIgnored let layoutChanged = PassthroughSubject<Void, Never>()
     @ObservationIgnored var cancellables = Set<AnyCancellable>()
 
-    var showNetModule: Bool { didSet { UserDefaults.standard.set(showNetModule, forKey: "showNetModule"); layoutChanged.send() } }
-    var showBatModule: Bool { didSet { UserDefaults.standard.set(showBatModule, forKey: "showBatModule"); layoutChanged.send() } }
     var showNetChart: Bool { didSet { UserDefaults.standard.set(showNetChart, forKey: "showNetChart"); layoutChanged.send() } }
     var showNetSpeed: Bool { didSet { UserDefaults.standard.set(showNetSpeed, forKey: "showNetSpeed"); layoutChanged.send() } }
     var showBatIcon: Bool { didSet { UserDefaults.standard.set(showBatIcon, forKey: "showBatIcon"); layoutChanged.send() } }
@@ -35,8 +33,9 @@ final class SystemMonitor {
     }
 
     // MARK: 選單列樣式
-    /// 0 = 上傳＋下載、1 = 僅上傳、2 = 僅下載
-    var netSpeedStyle: Int = storedSetting("netSpeedStyle", 0) { didSet { UserDefaults.standard.set(netSpeedStyle, forKey: "netSpeedStyle"); layoutChanged.send() } }
+    /// NetSpeedLabel.styleNames 的索引
+    /// 舊版的 6、7（網速＋CPU／記憶體）已改成合併項目，網速本身是樣式 0（見 BarLayout.stored）。
+    var netSpeedStyle: Int = [0, 1, 2, 3, 4, 5].contains(storedSetting("netSpeedStyle", 0)) ? storedSetting("netSpeedStyle", 0) : 0 { didSet { UserDefaults.standard.set(netSpeedStyle, forKey: "netSpeedStyle"); layoutChanged.send() } }
     var showNetArrow: Bool = storedSetting("showNetArrow", true) { didSet { UserDefaults.standard.set(showNetArrow, forKey: "showNetArrow"); layoutChanged.send() } }
     var netBarCompact: Bool = storedSetting("netBarCompact", false) { didSet { UserDefaults.standard.set(netBarCompact, forKey: "netBarCompact"); layoutChanged.send() } }
     /// 選單列流量圖：0 = 重疊面積、1 = 上下鏡像、2 = 長條；加寬時顯示較長的時間。
@@ -48,11 +47,12 @@ final class SystemMonitor {
     /// 以系統電池圖示的尺寸自繪（約 27×12.5 pt）；關閉時使用較小的 SF Symbol。
     var batIconLarge: Bool = storedSetting("batIconLarge", true) { didSet { UserDefaults.standard.set(batIconLarge, forKey: "batIconLarge"); layoutChanged.send() } }
 
-    // MARK: 其他選單列項目（點擊會打開監控中心的系統效能頁）
-    var showCpuItem: Bool = storedSetting("showCpuItem", false) { didSet { UserDefaults.standard.set(showCpuItem, forKey: "showCpuItem"); layoutChanged.send() } }
-    var showMemItem: Bool = storedSetting("showMemItem", false) { didSet { UserDefaults.standard.set(showMemItem, forKey: "showMemItem"); layoutChanged.send() } }
-    var showDiskItem: Bool = storedSetting("showDiskItem", false) { didSet { UserDefaults.standard.set(showDiskItem, forKey: "showDiskItem"); layoutChanged.send() } }
-    var showPortsItem: Bool = storedSetting("showPortsItem", false) { didSet { UserDefaults.standard.set(showPortsItem, forKey: "showPortsItem"); layoutChanged.send() } }
+    // MARK: 選單列小工具（哪些顯示、怎麼分組，見 BarLayout.swift、BarModules.swift）
+    var barLayout = BarLayout.stored() { didSet { saveBarLayout(); layoutChanged.send() } }
+    /// 打開排列畫面時，先讓順序跟上使用者在選單列上按住 ⌘ 拖過的位置。
+    @ObservationIgnored let barOrderCheck = PassthroughSubject<Void, Never>()
+    /// 小視窗最近看的是哪一個小工具；合併的項目據此決定顯示哪一頁。
+    var popoverModule: BarModule = .network
     /// 選單列連接埠圖示的樣式（PortsBarView.symbols 的索引）。
     var portsIconStyle: Int = storedSetting("portsIconStyle", 1) { didSet { UserDefaults.standard.set(portsIconStyle, forKey: "portsIconStyle") } }
     /// 接上電源時在連接埠圖示旁顯示輸入功率。
@@ -67,7 +67,6 @@ final class SystemMonitor {
     var popNetShowAppUsage: Bool = storedSetting("popNetShowAppUsage", true) { didSet { UserDefaults.standard.set(popNetShowAppUsage, forKey: "popNetShowAppUsage") } }
     var popNetShowDisk: Bool = storedSetting("popNetShowDisk", true) { didSet { UserDefaults.standard.set(popNetShowDisk, forKey: "popNetShowDisk") } }
     var popNetShowCaptive: Bool = storedSetting("popNetShowCaptive", true) { didSet { UserDefaults.standard.set(popNetShowCaptive, forKey: "popNetShowCaptive") } }
-    var popNetShowBarToggles: Bool = storedSetting("popNetShowBarToggles", true) { didSet { UserDefaults.standard.set(popNetShowBarToggles, forKey: "popNetShowBarToggles") } }
     var popBatShowChart: Bool = storedSetting("popBatShowChart", true) { didSet { UserDefaults.standard.set(popBatShowChart, forKey: "popBatShowChart") } }
     var popBatShowDevices: Bool = storedSetting("popBatShowDevices", true) { didSet { UserDefaults.standard.set(popBatShowDevices, forKey: "popBatShowDevices") } }
 
@@ -304,6 +303,8 @@ final class SystemMonitor {
     var memoryPressurePct: Double = 0.0
     /// 1 = 正常、2 = 警告、4 = 嚴重
     var memoryPressureLevel: Int = 1
+    /// 已使用記憶體的組成；三項相加等於 ramUsagePct 的已使用量。
+    var memoryParts = MemoryParts()
     var swapUsageStr: String = String(localized: "讀取中...")
     var swapUsagePct: Double = 0.0
     var diskUsedStr: String = "-- GB"
@@ -315,8 +316,13 @@ final class SystemMonitor {
     var cpuHistory: [SimpleData] = []
     var currentGpuUsage: Double = 0.0
     var gpuHistory: [SimpleData] = []
-    /// 各風扇的轉速；沒有風扇的 Mac 為空陣列。只在系統效能頁開著時更新。
+    /// 各風扇的轉速；沒有風扇的 Mac 為空陣列。只在系統效能頁或 CPU 小視窗開著時更新。
     var fans: [FanReading] = []
+    /// 用量最高的 App；只在 CPU 或記憶體小視窗開著時更新。
+    var topCpuApps: [AppLoad] = []
+    var topMemoryApps: [AppLoad] = []
+    @ObservationIgnored var processListModules = Set<BarModule>()
+    @ObservationIgnored var processListTask: Task<Void, Never>?
     var appNetworkUsages: [AppNetworkUsage] = []
     var appNetworkStatus: String = String(localized: "建立程序流量基準中…")
     var appUsageHistory: [String: [String: UInt64]] = [:]
@@ -392,15 +398,17 @@ final class SystemMonitor {
 
     init() {
         UserDefaults.standard.register(defaults: [
-            "showNetModule": true, "showBatModule": true, "showNetChart": true,
+            "showNetChart": true,
             "showNetSpeed": true, "showBatIcon": true, "showBatText": true,
             "selectedColorIndex": 4, "lowBatteryThreshold": 20
         ])
-        showNetModule = UserDefaults.standard.bool(forKey: "showNetModule"); showBatModule = UserDefaults.standard.bool(forKey: "showBatModule")
         showNetChart = UserDefaults.standard.bool(forKey: "showNetChart"); showNetSpeed = UserDefaults.standard.bool(forKey: "showNetSpeed")
         showBatIcon = UserDefaults.standard.bool(forKey: "showBatIcon"); showBatText = UserDefaults.standard.bool(forKey: "showBatText")
         selectedColorIndex = UserDefaults.standard.integer(forKey: "selectedColorIndex")
         lowBatteryThreshold = UserDefaults.standard.integer(forKey: "lowBatteryThreshold")
+        // 升級後的第一次啟動：把換算好的排列與網速樣式（6、7 已改成合併項目）存下來。
+        saveBarLayout()
+        UserDefaults.standard.set(netSpeedStyle, forKey: "netSpeedStyle")
         // 低電量通知的提醒時機第一次沿用舊的門檻後就存下來，之後調整「圖示變紅的電量」不會再影響通知。
         if UserDefaults.standard.object(forKey: "lowBatteryAlertLevels") == nil {
             UserDefaults.standard.set(lowBatteryAlertLevels.sorted(by: >), forKey: "lowBatteryAlertLevels")
@@ -538,12 +546,11 @@ final class SystemMonitor {
     /// 選單列網速文字的寬度；狀態列項目的長度（AppDelegate）與畫面共用同一個值。
     var netSpeedTextWidth: CGFloat { netSpeedTextWidth(style: netSpeedStyle) }
 
-    /// 各種網速樣式（NetSpeedLabel.styleNames）的寬度；4、5 是兩欄並排，6、7 是兩行網速加一欄百分比。
+    /// 各種網速樣式（NetSpeedLabel.styleNames）的寬度；4、5 是兩欄並排。
     func netSpeedTextWidth(style: Int) -> CGFloat {
-        let twoLine = style == 0 || style >= 5
+        let twoLine = style == 0 || style == 5
         var width: CGFloat = twoLine ? (netBarCompact ? 32 : 40) : (netBarCompact ? 42 : 56)
         if showNetArrow { width += twoLine ? 8 : 10 }
-        if style >= 6 { return width + 6 + Self.metricColumnWidth }
         return style >= 4 ? width * 2 + 6 : width
     }
 

@@ -11,14 +11,17 @@ import WidgetKit
 
 // MARK: - 系統控制核心
 class AppDelegate: NSObject, NSApplicationDelegate {
-    var netItem: NSStatusItem!
-    var batItem: NSStatusItem!
-    /// 只在設定打開時才建立，關閉時移除，隱藏的項目不會在背景跟著取樣結果重繪。
-    private var metricItems: [MetricBarView.Metric: NSStatusItem] = [:]
-    var netPopover: NSPopover!
-    var batPopover: NSPopover!
-    var portsPopover: NSPopover!
-    private var portsItem: NSStatusItem?
+    /// 選單列上的項目，以編號（BarGroup.slot）對應；第一次用到才建立，最多和小工具一樣多。
+    private var barItems: [Int: NSStatusItem] = [:]
+    private var barPopovers: [Int: NSPopover] = [:]
+    /// 各項目在選單列上由左到右的順序（包含目前隱藏的）。
+    private var barOrder: [Int] = []
+    /// 已經和選單列對齊過的排列；不同時才需要重新分配內容。
+    private var arrangedLayout: [[BarModule]]?
+    /// 目前開著的小視窗各顯示哪個小工具，用來決定哪些取樣要加快。
+    private var openModules: [Int: BarModule] = [:] { didSet { updatePopoverSampling() } }
+    /// 小視窗關閉後要接著打開的那一頁（點了合併項目的另一格）。
+    private var reopenModules: [Int: BarModule] = [:]
     var settingsWindow: NSWindow?
     private var settingsWindowCloseObserver: NSObjectProtocol?
     
@@ -48,12 +51,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let isExistingUser = UserDefaults.standard.string(forKey: "lastLaunchedBuild") != nil
         restartWidgetAfterUpdate()
 
-        setupPopovers()
-        setupStatusBar()
-        
         monitor.layoutChanged
             .receive(on: RunLoop.main)
-            .sink { [weak self] in self?.updateStatusBarWidths() }
+            .sink { [weak self] in self?.syncBarItems() }
+            .store(in: &cancellables)
+        monitor.barOrderCheck
+            .sink { [weak self] in self?.adoptBarOrder() }
             .store(in: &cancellables)
         
         NotificationCenter.default.addObserver(self, selector: #selector(openSettingsWindow), name: NSNotification.Name("OpenSettings"), object: nil)
@@ -102,7 +105,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             workspaceCenter.addObserver(self, selector: #selector(volumesDidChange), name: name, object: nil)
         }
         
-        updateStatusBarWidths()
+        syncBarItems()
 
         IntroWindowController.shared.onOpenMainWindow = { [weak self] in self?.openSettingsWindow() }
         NotificationCenter.default.addObserver(forName: .showWhatsNew, object: nil, queue: .main) { [weak self] _ in
@@ -192,9 +195,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func applyAppearance() {
         let appearance = selectedAppearance
-        netPopover.appearance = appearance
-        batPopover.appearance = appearance
-        portsPopover.appearance = appearance
+        for popover in barPopovers.values { popover.appearance = appearance }
         CaptivePortalWindow.appearance = appearance
         settingsWindow?.appearance = appearance
         if let settingsWindow { applyGlass(to: settingsWindow) }
@@ -207,48 +208,172 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    private func setupPopovers() {
-        netPopover = NSPopover()
-        netPopover.behavior = .transient
-        netPopover.contentSize = NSSize(width: Self.popoverWidth, height: 690)
-        // 網路小視窗打開期間加快各 App 用量取樣。
-        NotificationCenter.default.publisher(for: NSPopover.willShowNotification, object: netPopover)
-            .sink { [weak self] _ in self?.monitor.setPerAppUsageVisible(true, source: "popover") }
-            .store(in: &cancellables)
-        NotificationCenter.default.publisher(for: NSPopover.didCloseNotification, object: netPopover)
-            .sink { [weak self] _ in
-                self?.monitor.setPerAppUsageVisible(false, source: "popover")
-                self?.netPopover.contentViewController = nil
-            }
-            .store(in: &cancellables)
+    // MARK: 選單列小工具
 
-        batPopover = NSPopover()
-        batPopover.behavior = .transient
-        batPopover.contentSize = NSSize(width: Self.popoverWidth, height: 690)
-        // 電池小視窗打開期間加快電池取樣。
-        NotificationCenter.default.publisher(for: NSPopover.willShowNotification, object: batPopover)
-            .sink { [weak self] _ in self?.monitor.setBatteryDetailVisible(true, source: "popover") }
-            .store(in: &cancellables)
-        NotificationCenter.default.publisher(for: NSPopover.didCloseNotification, object: batPopover)
-            .sink { [weak self] _ in
-                self?.monitor.setBatteryDetailVisible(false, source: "popover")
-                self?.batPopover.contentViewController = nil
+    /// 讓選單列上的項目和設定一致。隱藏的項目只留位置、不留畫面，不會在背景跟著取樣結果重繪。
+    @objc func syncBarItems() {
+        alignBarContent()
+        for slot in BarModule.allCases.indices {
+            let modules = monitor.barLayout.modules(in: slot)
+            guard !modules.isEmpty else {
+                guard let item = barItems[slot], item.isVisible else { continue }
+                barPopovers[slot]?.close()
+                item.isVisible = false
+                item.button?.subviews.forEach { $0.removeFromSuperview() }
+                continue
             }
-            .store(in: &cancellables)
-
-        portsPopover = NSPopover()
-        portsPopover.behavior = .transient
-        portsPopover.contentSize = NSSize(width: Self.popoverWidth, height: 420)
-        NotificationCenter.default.publisher(for: NSPopover.didCloseNotification, object: portsPopover)
-            .sink { [weak self] _ in self?.portsPopover.contentViewController = nil }
-            .store(in: &cancellables)
+            let item = barItems[slot] ?? makeBarItem(slot)
+            let width = monitor.barWidth(of: modules)
+            if item.length != width { item.length = width }
+            if !item.isVisible { item.isVisible = true }
+            guard let button = item.button else { continue }
+            button.setAccessibilityLabel(modules.map(\.title).joined(separator: String(localized: "、")))
+            if button.subviews.isEmpty { button.addSubview(NSHostingView(rootView: BarSlotView(monitor: monitor, slot: slot).allowsHitTesting(false))) }
+            button.subviews.first?.frame = NSRect(x: 0, y: 0, width: width, height: 22)
+            // 項目裡少了一個小工具時，開著的小視窗可能換了一頁。
+            if openModules[slot] != nil { openModules[slot] = BarPopoverView.current(monitor, slot) }
+        }
     }
 
-    /// 小視窗的 SwiftUI 畫面只在顯示時存在：關閉後仍保留的話，會隨每次資料更新在背景重算
-    /// （電池小視窗含 2880 根長條的 48 小時圖），因此每次打開才建立、關閉後釋放。
-    private func show(_ popover: NSPopover, from item: NSStatusItem, content: () -> NSViewController) {
-        guard let button = item.button else { return }
-        if popover.contentViewController == nil { popover.contentViewController = content() }
+    /// 設定頁改了排列時，把各項目的內容換到對應的左右位置。App 不能指定項目在選單列上的位置，
+    /// 但新項目一定出現在最左邊，所以可以先推算；等系統排好後再用實際位置核對一次。
+    private func alignBarContent() {
+        let layout = monitor.barLayout
+        guard layout.arrangement != arrangedLayout else { return }
+        let isFirst = arrangedLayout == nil
+        arrangedLayout = layout.arrangement
+        for slot in layout.groups.map(\.slot).sorted() where !barOrder.contains(slot) { barOrder.insert(slot, at: 0) }
+        if !isFirst { assignBarSlots() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self, layout.arrangement == arrangedLayout else { return }
+            // 剛啟動時內容照上次的項目擺，只讓設定頁的順序跟上；之後以設定頁的順序為準。
+            if isFirst { adoptBarOrder() } else { readBarOrder(); assignBarSlots() }
+        }
+    }
+
+    private func assignBarSlots() {
+        var layout = monitor.barLayout
+        layout.assignSlots(leftToRight: barOrder)
+        if layout != monitor.barLayout { monitor.barLayout = layout }
+    }
+
+    /// 使用者按住 ⌘ 在選單列上拖過項目後，讓設定頁的順序跟著實際位置；選單列本身不會變。
+    private func adoptBarOrder() {
+        readBarOrder()
+        var layout = monitor.barLayout
+        layout.adoptOrder(slotsLeftToRight: barOrder)
+        guard layout != monitor.barLayout else { return }
+        arrangedLayout = layout.arrangement
+        monitor.barLayout = layout
+    }
+
+    /// 讀取顯示中的項目實際的左右順序；位置還沒排好（重疊、讀不到，或接了外接螢幕、選單列正在換螢幕，
+    /// 項目分散在兩個螢幕上）時維持原本的順序。
+    private func readBarOrder() {
+        let visible = barOrder.filter { barItems[$0]?.isVisible == true }
+        let positions = visible.compactMap { slot in
+            barItems[slot]?.button?.window.flatMap { window in window.screen.map { (slot: slot, x: window.frame.minX, screen: $0.frame) } }
+        }
+        guard positions.count == visible.count, Set(positions.map(\.x)).count == visible.count,
+              positions.allSatisfy({ $0.screen == positions.first?.screen }) else { return }
+        var sorted = positions.sorted { $0.x < $1.x }.map(\.slot)[...]
+        barOrder = barOrder.map { visible.contains($0) ? sorted.removeFirst() : $0 }
+    }
+
+    private func makeBarItem(_ slot: Int) -> NSStatusItem {
+        let item = NSStatusBar.system.statusItem(withLength: 1)
+        // 系統用這個名稱記住位置與顯示狀態。前兩個沿用舊版網路與電池自動取的名稱，升級後位置不變。
+        item.autosaveName = slot < 2 ? "Item-\(slot)" : "MyNetBatt-\(slot)"
+        item.button?.target = self
+        item.button?.action = #selector(barItemClicked)
+        barItems[slot] = item
+        return item
+    }
+
+    @objc private func barItemClicked(_ sender: NSStatusBarButton) {
+        guard let slot = barItems.first(where: { $0.value.button === sender })?.key, let module = clickedModule(slot, sender) else { return }
+        // 以 openModules 判斷而不是 isShown：小視窗開始關閉後 isShown 就是 false，但要等 didClose 才算關完，
+        // 這之前再打開會被接著來的 didClose 清掉。
+        guard let current = openModules[slot] else { return open(slot, module) }
+        if current == module { barPopovers[slot]?.performClose(sender) } else { select(module, in: slot); reopen(slot, module) }
+    }
+
+    /// 等小視窗關完再打開指定的那一頁；沒有真的關閉時一秒後作廢。
+    private func reopen(_ slot: Int, _ module: BarModule) {
+        reopenModules[slot] = module
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.reopenModules[slot] = nil }
+    }
+
+    /// 合併項目依點擊的位置決定打開哪一個小工具；用鍵盤或輔助使用按下時沒有位置，打開上次看的那一頁。
+    private func clickedModule(_ slot: Int, _ button: NSStatusBarButton) -> BarModule? {
+        guard let x = clickPoint(in: button)?.x else { return BarPopoverView.current(monitor, slot) }
+        return module(in: slot, at: x)
+    }
+
+    private func module(in slot: Int, at x: CGFloat) -> BarModule? {
+        BarLayout.module(at: x, widths: monitor.barWidths(monitor.barLayout.modules(in: slot)), spacing: SystemMonitor.barSpacing)
+    }
+
+    /// 目前這次滑鼠點擊在按鈕座標裡的位置；不是滑鼠點擊時為 nil。
+    private func clickPoint(in button: NSStatusBarButton) -> NSPoint? {
+        guard let event = NSApp.currentEvent, [.leftMouseDown, .leftMouseUp].contains(event.type), let window = button.window else { return nil }
+        return button.convert(event.window === window ? event.locationInWindow : window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
+    }
+
+    private func makePopover(_ slot: Int) -> NSPopover {
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.contentSize = NSSize(width: Self.popoverWidth, height: 560)
+        popover.appearance = selectedAppearance
+        // 小視窗開著時點選單列，系統只會關閉小視窗、不會通知按鈕；點的是合併項目的另一格時，關完就接著打開那一頁。
+        NotificationCenter.default.publisher(for: NSPopover.willCloseNotification, object: popover)
+            .sink { [weak self] _ in
+                guard let self, let button = barItems[slot]?.button, let point = clickPoint(in: button), button.bounds.contains(point),
+                      let clicked = module(in: slot, at: point.x), let current = openModules[slot], clicked != current else { return }
+                reopen(slot, clicked)
+            }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: NSPopover.didCloseNotification, object: popover)
+            .sink { [weak self, weak popover] _ in
+                // 小視窗的畫面只在顯示時存在：關閉後仍保留的話，會隨每次資料更新在背景重算
+                // （電池小視窗含 2880 根長條的 48 小時圖），因此每次打開才建立、關閉後釋放。
+                popover?.contentViewController = nil
+                self?.openModules[slot] = nil
+                if let module = self?.reopenModules.removeValue(forKey: slot) {
+                    DispatchQueue.main.async { self?.open(slot, module) }
+                }
+            }
+            .store(in: &cancellables)
+        barPopovers[slot] = popover
+        return popover
+    }
+
+    private func select(_ module: BarModule, in slot: Int) {
+        monitor.popoverModule = module
+        openModules[slot] = module
+    }
+
+    private func open(_ slot: Int, _ module: BarModule) {
+        adoptBarOrder()
+        guard let button = barItems[slot]?.button else { return }
+        let popover = barPopovers[slot] ?? makePopover(slot)
+        select(module, in: slot)
+        let maxHeight = Self.maxPopoverHeight(on: button.window?.screen)
+        if popover.contentViewController == nil {
+            popover.contentViewController = NSHostingController(rootView: BarPopoverView(
+                monitor: monitor, slot: slot, maxHeight: maxHeight,
+                select: { [weak self] in self?.select($0, in: slot) },
+                openDashboard: { [weak self, weak popover] tab, section in
+                    popover?.performClose(nil)
+                    self?.openDashboard(tab, section: section)
+                },
+                onContentHeight: { [weak popover] in
+                    // 標題、底列與邊距約 92 pt（卡片區上下各有 14 pt 疊在標題與分隔線下）；超過上限就捲動。
+                    let height = min(max($0 + 92, 240), maxHeight).rounded()
+                    guard let popover, abs(popover.contentSize.height - height) > 1 else { return }
+                    popover.contentSize = NSSize(width: Self.popoverWidth, height: height)
+                }))
+        }
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         // 小視窗不是作用中的視窗時，開關與進度條會以灰色的非作用中外觀顯示，要點一下才上色。
         // 啟用 App 是非同步的，要等它成為作用中的 App 之後，小視窗才能成為主要視窗。
@@ -260,140 +385,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
     }
-    
-    private func setupStatusBar() {
-        netItem = NSStatusBar.system.statusItem(withLength: 1)
-        if let button = netItem.button {
-            let host = NSHostingView(rootView: NetworkBarView(monitor: monitor).allowsHitTesting(false))
-            host.layer?.backgroundColor = NSColor.clear.cgColor
-            button.addSubview(host)
-            button.action = #selector(toggleNetPopover)
-        }
 
-        batItem = NSStatusBar.system.statusItem(withLength: 1)
-        if let button = batItem.button {
-            let host = NSHostingView(rootView: BatteryBarView(monitor: monitor).allowsHitTesting(false))
-            host.layer?.backgroundColor = NSColor.clear.cgColor
-            button.addSubview(host)
-            button.action = #selector(toggleBatPopover)
-        }
+    /// 小視窗打開期間加快它用得到的取樣，關閉或換頁後恢復。
+    private func updatePopoverSampling() {
+        let open = Set(openModules.values)
+        monitor.setPerAppUsageVisible(open.contains(.network), source: "popover")
+        monitor.setBatteryDetailVisible(open.contains(.battery), source: "popover")
+        monitor.setProcessListVisible(open.intersection([.cpu, .memory]))
+        if open.contains(.ports), !portsPopoverOpen { monitor.fetchPortInfo() }
+        portsPopoverOpen = open.contains(.ports)
     }
-    
-    private func syncMetricItem(_ metric: MetricBarView.Metric, visible: Bool) {
-        if visible, metricItems[metric] == nil {
-            let width = MetricBarView.width
-            let item = NSStatusBar.system.statusItem(withLength: width)
-            if let button = item.button {
-                let host = NSHostingView(rootView: MetricBarView(monitor: monitor, metric: metric).allowsHitTesting(false))
-                host.frame = NSRect(x: 0, y: 0, width: width, height: 22)
-                button.addSubview(host)
-                button.target = self
-                button.action = #selector(openSystemTab)
-            }
-            metricItems[metric] = item
-        } else if !visible, let item = metricItems.removeValue(forKey: metric) {
-            NSStatusBar.system.removeStatusItem(item)
-        }
-    }
-
-    /// 連接埠圖示：設定裡打開才加到選單列。
-    private func syncPortsItem() {
-        if monitor.showPortsItem, portsItem == nil {
-            let item = NSStatusBar.system.statusItem(withLength: PortsBarView.width)
-            if let button = item.button {
-                let host = NSHostingView(rootView: PortsBarView(monitor: monitor).allowsHitTesting(false))
-                host.frame = NSRect(x: 0, y: 0, width: PortsBarView.width, height: 22)
-                button.addSubview(host)
-                button.target = self
-                button.action = #selector(togglePortsPopover)
-                button.setAccessibilityLabel(String(localized: "連接埠"))
-            }
-            portsItem = item
-        }
-        if let item = portsItem {
-            let width = PortsBarView.showsWatts(monitor) ? PortsBarView.widthWithWatts : PortsBarView.width
-            if item.length != width {
-                item.length = width
-                item.button?.subviews.first?.frame = NSRect(x: 0, y: 0, width: width, height: 22)
-            }
-        }
-        if !monitor.showPortsItem, let item = portsItem {
-            if portsPopover.isShown { portsPopover.performClose(nil) }
-            NSStatusBar.system.removeStatusItem(item)
-            portsItem = nil
-        }
-    }
-
-    @objc func togglePortsPopover(_ sender: AnyObject?) {
-        guard let item = portsItem else { return }
-        if portsPopover.isShown { portsPopover.performClose(sender) }
-        else {
-            monitor.fetchPortInfo()
-            show(portsPopover, from: item) {
-                NSHostingController(rootView: PortsPopoverView(monitor: monitor, openDashboard: { [weak self] section in
-                    self?.monitor.portsSection = section
-                    self?.openDashboard(.ports, closing: self?.portsPopover)
-                }, onContentHeight: { [weak self] in self?.fit(self?.portsPopover, contentHeight: $0) }))
-            }
-        }
-    }
+    private var portsPopoverOpen = false
 
     private static let popoverWidth: CGFloat = 380
 
-    /// 小視窗的高度跟著卡片區伸縮：標題、底列與邊距約 92 pt（卡片區上下各有 14 pt 疊在標題與分隔線下），
-    /// 最高 940 pt，螢幕較矮時再縮小；超過就捲動。
-    private func fit(_ popover: NSPopover?, contentHeight: CGFloat) {
-        guard let popover else { return }
-        let screen = popover.contentViewController?.view.window?.screen ?? NSScreen.main
-        let limit = min(940, (screen?.visibleFrame.height ?? 844) - 24)
-        let height = min(max(contentHeight + 92, 240), limit).rounded()
-        guard abs(popover.contentSize.height - height) > 1 else { return }
-        popover.contentSize = NSSize(width: Self.popoverWidth, height: height)
+    /// 以選單列項目所在的螢幕計算：最高 940 pt，螢幕較矮時縮到放得下為止。
+    private static func maxPopoverHeight(on screen: NSScreen?) -> CGFloat {
+        min(940, ((screen ?? NSScreen.main)?.visibleFrame.height ?? 844) - 24)
     }
 
     /// 從小視窗打開監控中心的指定分頁。
-    private func openDashboard(_ tab: MainTab, closing popover: NSPopover?) {
-        popover?.performClose(nil)
+    private func openDashboard(_ tab: MainTab, section: PortsSection) {
+        monitor.portsSection = section
         monitor.mainWindowTab = tab.rawValue
         openSettingsWindow()
     }
 
-    @objc private func openSystemTab() {
-        monitor.mainWindowTab = "system"
-        openSettingsWindow()
-    }
-
-    @objc func updateStatusBarWidths() {
-        syncMetricItem(.disk, visible: monitor.showDiskItem)
-        syncMetricItem(.memory, visible: monitor.showMemItem)
-        syncMetricItem(.cpu, visible: monitor.showCpuItem)
-        syncPortsItem()
-
-        if let btn = netItem.button {
-            var nW: CGFloat = 6
-            if monitor.showNetChart { nW += monitor.netChartWidth + 2 }
-            if monitor.showNetSpeed { nW += monitor.netSpeedTextWidth }
-            if monitor.showNetChart && monitor.showNetSpeed { nW += 4 }
-            let finalNetWidth = max(nW, 1)
-            netItem.length = finalNetWidth
-            btn.subviews.first?.frame = NSRect(x: 0, y: 0, width: finalNetWidth, height: 22)
-        }
-        
-        if let btn = batItem.button {
-            var bW: CGFloat = 8
-            // 稍微增加寬度以完美容納 "100%"，避免被截斷成 ...
-            if monitor.showBatText { bW += 42 }
-            if monitor.showBatIcon { bW += monitor.batIconLarge ? 28 : 22 }
-            if monitor.showBatText && monitor.showBatIcon { bW += 4 }
-            let finalBatWidth = max(bW, 1)
-            batItem.length = finalBatWidth
-            btn.subviews.first?.frame = NSRect(x: 0, y: 0, width: finalBatWidth, height: 22)
-        }
-        
-        netItem.isVisible = monitor.showNetModule
-        batItem.isVisible = monitor.showBatModule
-    }
-    
     /// 監控中心視窗只在開啟時建立、關閉時釋放：隱藏的 SwiftUI 視窗仍會隨每次資料更新重算
     /// （包含最多 2880 點的電量圖），常駐會讓 App 持續吃掉兩成以上 CPU。
     private func setupSettingsWindow() {
@@ -424,27 +441,5 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         settingsWindow = window
-    }
-
-    @objc func toggleNetPopover(_ sender: AnyObject?) {
-        if netPopover.isShown { netPopover.performClose(sender) }
-        else {
-            show(netPopover, from: netItem) {
-                NSHostingController(rootView: NetworkPopoverView(
-                    monitor: monitor, openDashboard: { [weak self] in self?.openDashboard($0, closing: self?.netPopover) },
-                    onContentHeight: { [weak self] in self?.fit(self?.netPopover, contentHeight: $0) }))
-            }
-        }
-    }
-
-    @objc func toggleBatPopover(_ sender: AnyObject?) {
-        if batPopover.isShown { batPopover.performClose(sender) }
-        else {
-            show(batPopover, from: batItem) {
-                NSHostingController(rootView: BatteryPopoverView(
-                    monitor: monitor, openDashboard: { [weak self] in self?.openDashboard($0, closing: self?.batPopover) },
-                    onContentHeight: { [weak self] in self?.fit(self?.batPopover, contentHeight: $0) }))
-            }
-        }
     }
 }

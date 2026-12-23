@@ -23,6 +23,10 @@ struct NetworkBarView: View {
             if monitor.showNetSpeed {
                 NetSpeedLabel(monitor: monitor, style: monitor.netSpeedStyle)
             }
+            // 圖表和網速都關掉時至少留一個圖示，才看得到、點得到。
+            if !monitor.showNetChart && !monitor.showNetSpeed {
+                Image(systemName: "network").font(.system(size: 13, weight: .medium))
+            }
         }
         .padding(.horizontal, 2).frame(maxHeight: .infinity)
     }
@@ -33,7 +37,7 @@ struct NetSpeedLabel: View {
     let monitor: SystemMonitor
     let style: Int
 
-    static let styleNames: [LocalizedStringKey] = ["上傳＋下載（兩行）", "僅上傳", "僅下載", "上傳＋下載合計", "上傳＋下載（單行）", "速度＋今日用量", "網速＋CPU", "網速＋記憶體"]
+    static let styleNames: [LocalizedStringKey] = ["上傳＋下載（兩行）", "僅上傳", "僅下載", "上傳＋下載合計", "上傳＋下載（單行）", "速度＋今日用量"]
 
     var body: some View {
         Group {
@@ -54,11 +58,6 @@ struct NetSpeedLabel: View {
                     speedOverUsage(upload: true, color: .green)
                     speedOverUsage(upload: false, color: .cyan)
                 }
-            case 6, 7:
-                HStack(spacing: 6) {
-                    twoLineSpeeds.frame(width: monitor.netSpeedTextWidth(style: 0), alignment: .leading)
-                    metricColumn(style == 6 ? "CPU" : "MEM", value: style == 6 ? monitor.currentCpuUsage : monitor.ramUsagePct)
-                }
             default:
                 twoLineSpeeds
             }
@@ -75,17 +74,6 @@ struct NetSpeedLabel: View {
         // 三位數的速度在窄版放不下時縮小字級，不要截成「…」。
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-    }
-
-    /// 上面是小字標題，下面是百分比；和系統「活動監視器」的選單列樣式相同。
-    private func metricColumn(_ title: String, value: Double) -> some View {
-        VStack(alignment: .center, spacing: -2) {
-            Text(title).font(.system(size: 7, weight: .bold)).foregroundStyle(.secondary)
-            Text("\(Int(value.rounded()))%").font(.system(size: 10, weight: .bold).monospacedDigit())
-                .foregroundStyle(value >= 85 ? Color.red : (value >= 60 ? Color.orange : Color.primary))
-        }
-        .lineLimit(1)
-        .frame(width: SystemMonitor.metricColumnWidth)
     }
 
     private func singleLine(_ text: String, color: Color) -> some View {
@@ -119,7 +107,8 @@ struct BatteryBarView: View {
                     .font(.system(size: 12, weight: .medium).monospacedDigit())
                     .foregroundStyle(monitor.isLowBatteryWarning ? Color.red : Color.primary)
             }
-            if monitor.showBatIcon {
+            // 百分比和圖示都關掉時仍顯示圖示，才看得到、點得到。
+            if monitor.showBatIcon || !monitor.showBatText {
                 if monitor.batIconLarge {
                     BatteryGlyph(
                         level: monitor.batPct, fill: monitor.displayedBatteryColor, plugged: monitor.isPluggedIn,
@@ -146,36 +135,77 @@ struct BatteryBarView: View {
     }
 }
 
-/// CPU、記憶體、儲存空間的選單列項目：左邊圖示、右邊百分比。
+/// CPU、記憶體、儲存空間的選單列小工具：單獨顯示時是圖示加百分比；
+/// 合併時改成上面小字標題、下面百分比，寬度只要一半，用量偏高時變色。
 struct MetricBarView: View {
-    enum Metric { case cpu, memory, disk }
     @Bindable var monitor: SystemMonitor
-    let metric: Metric
+    let module: BarModule
+    var compact = false
 
     static let width: CGFloat = 54
 
-    private var symbol: String {
-        switch metric {
-        case .cpu: return "cpu"
-        case .memory: return "memorychip"
-        case .disk: return "internaldrive"
-        }
-    }
-
-    private var value: Double {
-        switch metric {
-        case .cpu: return monitor.currentCpuUsage
-        case .memory: return monitor.ramUsagePct
-        case .disk: return monitor.diskUsagePct
+    /// level：0 正常、1 偏高、2 很高。記憶體用掉六七成是常態，所以看記憶體壓力而不是百分比。
+    private var info: (symbol: String, label: String, value: Double, level: Int) {
+        func level(_ value: Double, _ high: Double, _ critical: Double) -> Int { value >= critical ? 2 : (value >= high ? 1 : 0) }
+        switch module {
+        case .memory: return ("memorychip", "MEM", monitor.ramUsagePct, monitor.memoryPressureLevel >= 4 ? 2 : (monitor.memoryPressureLevel >= 2 ? 1 : 0))
+        case .disk: return ("internaldrive", "DISK", monitor.diskUsagePct, level(monitor.diskUsagePct, 85, 95))
+        default: return ("cpu", "CPU", monitor.currentCpuUsage, level(monitor.currentCpuUsage, 60, 85))
         }
     }
 
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: symbol).font(.system(size: 12, weight: .medium))
-            Text("\(Int(value.rounded()))%").font(.system(size: 12, weight: .medium).monospacedDigit())
+        let info = info, percent = Text(verbatim: "\(Int(info.value.rounded()))%")
+        Group {
+            if compact {
+                VStack(spacing: -2) {
+                    Text(verbatim: info.label).font(.system(size: 7, weight: .bold)).foregroundStyle(.secondary)
+                    percent.font(.system(size: 10, weight: .bold).monospacedDigit())
+                        .foregroundStyle([Color.primary, .orange, .red][info.level])
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            } else {
+                HStack(spacing: 3) {
+                    Image(systemName: info.symbol).font(.system(size: 12, weight: .medium))
+                    percent.font(.system(size: 12, weight: .medium).monospacedDigit())
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// 一個小工具在選單列上的樣子；設定頁的排列畫面也用同一個畫面。
+struct BarWidgetView: View {
+    @Bindable var monitor: SystemMonitor
+    let module: BarModule
+    /// 和其他小工具排在同一個項目裡。
+    let compact: Bool
+
+    var body: some View {
+        Group {
+            switch module {
+            case .network: NetworkBarView(monitor: monitor)
+            case .battery: BatteryBarView(monitor: monitor)
+            case .ports: PortsBarView(monitor: monitor)
+            case .cpu, .memory, .disk: MetricBarView(monitor: monitor, module: module, compact: compact)
+            }
+        }
+        .frame(width: monitor.barWidth(module, compact: compact), height: 22)
+    }
+}
+
+/// 選單列上的一個項目。
+struct BarSlotView: View {
+    @Bindable var monitor: SystemMonitor
+    let slot: Int
+
+    var body: some View {
+        let modules = monitor.barLayout.modules(in: slot)
+        HStack(spacing: SystemMonitor.barSpacing) {
+            ForEach(modules) { BarWidgetView(monitor: monitor, module: $0, compact: modules.count > 1) }
+        }
     }
 }
 

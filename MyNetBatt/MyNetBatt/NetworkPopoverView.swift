@@ -2,17 +2,25 @@ import SwiftUI
 import Charts
 
 // MARK: - 網路小視窗（選單列）
+/// 全部區塊都打開時，在 MacBook 內建螢幕上也不用捲動：上傳與下載並排，狀態列的開關收在標題右邊的按鈕。
 struct NetworkPopoverView: View {
     @Bindable var monitor: SystemMonitor
     let openDashboard: (MainTab) -> Void
     var onContentHeight: (CGFloat) -> Void = { _ in }
     @State private var showDetails = false
+    @Environment(\.popoverTabs) private var tabs
+    @Environment(\.popoverMaxHeight) private var maxHeight
+
+    /// 儲存空間已經是合併項目的一頁時不重複顯示。
+    private var showsDisk: Bool { monitor.popNetShowDisk && tabs?.modules.contains(.disk) != true }
 
     var body: some View {
-        PopoverShell(monitor: monitor, tab: .network,
+        let activeRows = maxHeight < 840 ? 2 : 3
+        PopoverShell(monitor: monitor, module: .network,
                      title: Text(verbatim: monitor.wifiInfo?.ssid ?? (monitor.networkInterfaceName == "en0" ? "Wi‑Fi" : monitor.networkInterfaceName)),
                      subtitle: Text(verbatim: monitor.networkDetailStatus), onContentHeight: onContentHeight) {
             if monitor.popNetShowCaptive { CaptiveHeaderButton(monitor: monitor) }
+            BarSettingsButton { NetworkBarSettings(monitor: monitor) }
             Button { showDetails.toggle() } label: {
                 Image(systemName: "ellipsis").font(.title3.bold()).frame(width: 34, height: 28).background(Color.secondary.opacity(0.08)).clipShape(Capsule())
             }.buttonStyle(.plain).help("網路詳細資訊").accessibilityLabel("網路詳細資訊")
@@ -24,9 +32,12 @@ struct NetworkPopoverView: View {
             if monitor.popNetShowCaptive { CaptiveAttentionStrip(monitor: monitor) }
 
             WidgetCard {
-                NetworkLiveRow(title: String(localized: "上傳"), arrow: "arrow.up", speed: monitor.upSpeedStr, total: monitor.totalUpStr, average: monitor.avgUpStr, history: monitor.trafficHistory, upload: true, color: .pink)
-                Divider()
-                NetworkLiveRow(title: String(localized: "下載"), arrow: "arrow.down", speed: monitor.downSpeedStr, total: monitor.totalDownStr, average: monitor.avgDownStr, history: monitor.trafficHistory, upload: false, color: .green)
+                HStack(spacing: 14) {
+                    NetworkLiveColumn(title: String(localized: "上傳"), arrow: "arrow.up", speed: monitor.upSpeedStr, total: monitor.totalUpStr, average: monitor.avgUpStr, history: monitor.trafficHistory, upload: true, color: .pink)
+                    Divider()
+                    NetworkLiveColumn(title: String(localized: "下載"), arrow: "arrow.down", speed: monitor.downSpeedStr, total: monitor.totalDownStr, average: monitor.avgDownStr, history: monitor.trafficHistory, upload: false, color: .green)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             if monitor.popNetShowTotals {
@@ -43,17 +54,18 @@ struct NetworkPopoverView: View {
                 WidgetCard {
                     Label("正在使用網路", systemImage: "arrow.up.arrow.down")
                         .font(.subheadline.bold())
-                    // 固定保留 3 列的高度，清單增減時下方內容不會跳動。
-                    VStack(alignment: .leading, spacing: 8) {
-                        ActiveNetworkAppsList(monitor: monitor, maxRows: 3, iconSize: 22, speedWidth: 68)
+                    // 固定保留每一列的高度，清單增減時下方內容不會跳動。
+                    VStack(alignment: .leading, spacing: 7) {
+                        ActiveNetworkAppsList(monitor: monitor, maxRows: activeRows, iconSize: 20, speedWidth: 68)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 82, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, minHeight: CGFloat(activeRows) * 27 - 7, alignment: .topLeading)
                 }
             }
 
-            if monitor.popNetShowAppUsage { CompactAppUsageList(monitor: monitor) }
+            // 螢幕較矮時少列兩個，整個小視窗才放得下。
+            if monitor.popNetShowAppUsage { CompactAppUsageList(monitor: monitor, maxRows: maxHeight < (tabs != nil && showsDisk ? 900 : 840) ? 3 : 5) }
 
-            if monitor.popNetShowDisk {
+            if showsDisk {
                 WidgetCard {
                     HStack(alignment: .firstTextBaseline) {
                         Text(verbatim: "Macintosh HD").font(.subheadline.bold())
@@ -66,34 +78,32 @@ struct NetworkPopoverView: View {
                     MeterBar(value: monitor.diskUsagePct, color: .cyan)
                 }
             }
-
-            if monitor.popNetShowBarToggles {
-                WidgetCard {
-                    HStack(spacing: 14) {
-                        Text("狀態列顯示").font(.subheadline.bold())
-                        Spacer(minLength: 0)
-                        Toggle("流量圖表", isOn: $monitor.showNetChart)
-                        Toggle("即時速度", isOn: $monitor.showNetSpeed)
-                    }
-                    .font(.caption)
-                    .lineLimit(1)
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .tint(.cyan)
-                }
-            }
         } footer: {
-            PopoverFooter(isEnabled: $monitor.showNetModule, tab: .network, openDashboard: openDashboard)
+            PopoverFooter(monitor: monitor, module: .network, openDashboard: openDashboard)
         }
         .tint(monitor.accentColor)
     }
 }
 
-private struct CompactAppUsageList: View {
+/// 選單列網路小工具的常用設定；圖表樣式、網速樣式等在設定頁的「選單列小工具」。
+private struct NetworkBarSettings: View {
     @Bindable var monitor: SystemMonitor
 
+    var body: some View {
+        HStack(spacing: 18) {
+            Toggle("流量圖表", isOn: $monitor.showNetChart)
+            Toggle("即時速度", isOn: $monitor.showNetSpeed)
+        }
+        .toggleStyle(.switch).tint(monitor.accentColor).controlSize(.mini)
+    }
+}
+
+private struct CompactAppUsageList: View {
+    @Bindable var monitor: SystemMonitor
+    let maxRows: Int
+
     private var items: [AppDataUsageItem] {
-        Array(monitor.appDataUsageItems(days: 1).prefix(5))
+        Array(monitor.appDataUsageItems(days: 1).prefix(maxRows))
     }
 
     var body: some View {
@@ -116,16 +126,18 @@ private struct CompactAppUsageList: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
             } else {
-                ForEach(items) { item in
-                    HStack(spacing: 9) {
-                        AppIconView(pid: item.pid, name: item.name, bundlePath: item.bundlePath, size: 22)
-                        Text(item.name)
-                            .font(.caption)
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(monitor.formatBytesForUI(item.bytes))
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                VStack(spacing: 7) {
+                    ForEach(items) { item in
+                        HStack(spacing: 9) {
+                            AppIconView(pid: item.pid, name: item.name, bundlePath: item.bundlePath, size: 20)
+                            Text(item.name)
+                                .font(.caption)
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(monitor.formatBytesForUI(item.bytes))
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
             }
@@ -162,30 +174,29 @@ private struct HourlyUsageColumn: View {
                     }
                 }
             }
-            .frame(height: 50)
-            Text(title).font(.caption).foregroundStyle(color)
-            Text(monitor.formatBytesForUI(bytes.reduce(0, +))).font(.title2.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            .frame(height: 48)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(title).font(.caption).foregroundStyle(color)
+                Text(monitor.formatBytesForUI(bytes.reduce(0, +))).font(.title3.bold()).monospacedDigit().minimumScaleFactor(0.7)
+            }
+            .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-struct NetworkLiveRow: View {
+/// 即時速度的一欄：方向、目前速度、最近一分鐘的走勢，以及累計量與平均。
+private struct NetworkLiveColumn: View {
     let title: String; let arrow: String; let speed: String; let total: String; let average: String; let history: [TrafficData]; let upload: Bool; let color: Color
     var body: some View {
-        HStack {
-            let parts = speed.split(separator: " ", maxSplits: 1)
-            VStack(alignment: .leading, spacing: 1) {
-                Label(title, systemImage: arrow).font(.caption.bold()).foregroundStyle(color)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(verbatim: String(parts.first ?? "")).font(.system(size: 28, weight: .bold, design: .rounded))
-                    Text(verbatim: parts.count > 1 ? String(parts[1]) : "").font(.callout.weight(.semibold)).foregroundStyle(.secondary)
-                }
-                Text("\(total) • 平均 \(average)").font(.caption).foregroundStyle(.secondary)
+        let parts = speed.split(separator: " ", maxSplits: 1)
+        VStack(alignment: .leading, spacing: 3) {
+            Label(title, systemImage: arrow).font(.caption.bold()).foregroundStyle(color)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: String(parts.first ?? "")).font(.system(size: 28, weight: .bold, design: .rounded))
+                Text(verbatim: parts.count > 1 ? String(parts[1]) : "").font(.callout.weight(.semibold)).foregroundStyle(.secondary)
             }
-            .monospacedDigit()
-            .lineLimit(1)
-            Spacer()
+            .minimumScaleFactor(0.7)
             Chart {
                 ForEach(history) { d in
                     LineMark(x: .value("t", d.time), y: .value(title, upload ? d.uploadSpeed : d.downloadSpeed)).foregroundStyle(color)
@@ -193,8 +204,13 @@ struct NetworkLiveRow: View {
                     AreaMark(x: .value("t", d.time), y: .value(title, upload ? d.uploadSpeed : d.downloadSpeed)).foregroundStyle(LinearGradient(colors: [color.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom))
                         .interpolationMethod(.monotone)
                 }
-            }.chartXAxis(.hidden).chartYAxis(.hidden).frame(width: 120, height: 50)
+            }
+            .chartXAxis(.hidden).chartYAxis(.hidden).frame(height: 34)
+            Text("\(total) • 平均 \(average)").font(.caption).foregroundStyle(.secondary).minimumScaleFactor(0.75)
         }
+        .monospacedDigit()
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

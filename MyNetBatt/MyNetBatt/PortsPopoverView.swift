@@ -12,7 +12,7 @@ struct PortsPopoverView: View {
     var body: some View {
         let listed = monitor.portInfos.filter(\.needsAttentionOrConnected)
         let active = listed.filter(\.isConnected).count, idle = monitor.portInfos.count - listed.count
-        PopoverShell(monitor: monitor, tab: .ports, title: Text("連接埠"), subtitle: Text(active == 0 ? "沒有連接埠在使用" : "\(active) 個連接埠使用中"),
+        PopoverShell(monitor: monitor, module: .ports, title: Text("連接埠"), subtitle: Text(active == 0 ? "沒有連接埠在使用" : "\(active) 個連接埠使用中"),
                      onContentHeight: onContentHeight) {
             Button {
                 monitor.fetchPortInfo()

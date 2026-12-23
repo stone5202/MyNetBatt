@@ -8,7 +8,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     var title: LocalizedStringKey {
         switch self {
         case .general: return "一般"
-        case .menuBar: return "選單列"
+        case .menuBar: return "選單列小工具"
         case .windows: return "小視窗與懸浮視窗"
         case .notifications: return "通知"
         case .advanced: return "進階"
@@ -189,8 +189,15 @@ struct SettingsDetailView: View {
     // MARK: 選單列
     @ViewBuilder
     private var menuBarSections: some View {
+        Section {
+            BarArrangeView(monitor: monitor)
+        } header: {
+            Text("排列")
+        } footer: {
+            Text("一個框就是選單列上的一個項目，可以有好幾組。拖動小工具：放進同一個框就合併，放到框外就自成一個；合併的框可以拖左邊的把手整組移動，也可以按右鍵選擇。要和其他 App 的圖示換位置，請按住 ⌘ 直接在選單列上拖動。")
+        }
+
         Section("網路") {
-            Toggle("啟用網路模組", isOn: $monitor.showNetModule)
             Toggle("流量圖表", isOn: $monitor.showNetChart)
             Picker("圖表樣式", selection: $monitor.netChartStyle) {
                 Text("面積").tag(0)
@@ -218,7 +225,6 @@ struct SettingsDetailView: View {
         }
 
         Section("電池") {
-            Toggle("啟用電池模組", isOn: $monitor.showBatModule)
             Toggle("圖示", isOn: $monitor.showBatIcon)
             Toggle("百分比", isOn: $monitor.showBatText)
             Toggle("電池圖示使用系統尺寸", isOn: $monitor.batIconLarge)
@@ -246,17 +252,6 @@ struct SettingsDetailView: View {
         }
 
         Section {
-            Toggle("CPU 使用率", isOn: $monitor.showCpuItem)
-            Toggle("記憶體使用率", isOn: $monitor.showMemItem)
-            Toggle("儲存空間使用率", isOn: $monitor.showDiskItem)
-        } header: {
-            Text("系統")
-        } footer: {
-            Text("點擊這些項目會打開監控中心的「系統效能」頁。")
-        }
-
-        Section {
-            Toggle("連接埠狀態", isOn: $monitor.showPortsItem)
             LabeledContent("圖示") {
                 Picker("圖示", selection: $monitor.portsIconStyle) {
                     ForEach(PortsBarView.symbols.indices, id: \.self) { index in
@@ -267,9 +262,9 @@ struct SettingsDetailView: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
             }
-            .disabled(!monitor.showPortsItem)
+            .disabled(!monitor.isBarModuleOn(.ports))
             Toggle("接上電源時顯示輸入功率", isOn: $monitor.showPortsWatts)
-                .disabled(!monitor.showPortsItem)
+                .disabled(!monitor.isBarModuleOn(.ports))
         } header: {
             Text("連接埠")
         } footer: {
@@ -286,7 +281,6 @@ struct SettingsDetailView: View {
             Toggle("正在使用網路的 App", isOn: $monitor.popNetShowActive)
             Toggle("今日 App 用量", isOn: $monitor.popNetShowAppUsage)
             Toggle("儲存空間", isOn: $monitor.popNetShowDisk)
-            Toggle("狀態列顯示開關", isOn: $monitor.popNetShowBarToggles)
         }
 
         Section("電池小視窗") {

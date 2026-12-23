@@ -19,7 +19,8 @@ extension SystemMonitor {
                 : String(localized: "內建顯示晶片")
 
             let totalRamGb = Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824.0
-            let usedRamGb = (SystemReaders.memoryUsedBytes() ?? 0) / 1_073_741_824.0
+            let memoryParts = SystemReaders.memoryParts() ?? MemoryParts()
+            let usedRamGb = memoryParts.used / 1_073_741_824.0
             let ramStr = String(format: "%.1f GB / %.1f GB", usedRamGb, totalRamGb)
             let rPct = totalRamGb > 0 ? max(0, min(100, (usedRamGb / totalRamGb) * 100.0)) : 0
 
@@ -77,6 +78,7 @@ extension SystemMonitor {
                 self.assignIfChanged(\.gpuModelStr, fGpu)
                 self.assignIfChanged(\.ramUsageStr, fRam)
                 self.assignIfChanged(\.ramUsagePct, fRamPct)
+                self.assignIfChanged(\.memoryParts, memoryParts)
                 if let pressure {
                     self.assignIfChanged(\.memoryPressurePct, pressure.percent)
                     self.assignIfChanged(\.memoryPressureLevel, pressure.level)
@@ -96,8 +98,7 @@ extension SystemMonitor {
     }
 
 
-    /// 卸載並退出外接磁碟；失敗時回傳錯誤訊息（例如磁碟上還有檔案正在使用）。
-    /// 風扇轉速變化快又只有系統效能頁會顯示，所以由那一頁開著時定時呼叫。
+    /// 風扇轉速變化快又只有系統效能頁與 CPU 小視窗會顯示，所以由它們開著時定時呼叫。
     func fetchFans() {
         runExclusive("fans") {
             let fans = SMCReader.fans()
@@ -112,18 +113,29 @@ extension SystemMonitor {
         return speeds.map(String.init).joined(separator: " / ") + " RPM"
     }
 
+    /// 卸載並退出外接磁碟；失敗時回傳錯誤訊息（例如磁碟上還有檔案正在使用）。
     func ejectVolume(_ volume: StorageVolumeInfo) async -> String? {
-        let url = URL(fileURLWithPath: volume.mountPath)
-        let message = await Task.detached { () -> String? in
-            do {
-                try NSWorkspace.shared.unmountAndEjectDevice(at: url)
-                return nil
-            } catch {
-                return error.localizedDescription
-            }
-        }.value
+        let path = volume.mountPath
+        let message = await Task.detached { Self.eject(path) }.value
         fetchStorageInfo()
         return message
+    }
+
+    /// 回傳 nil 代表已退出。同一顆磁碟有好幾個分割區時，退出第一個會連其他的一起退出，
+    /// 這時再退出其他分割區會得到錯誤，所以以磁碟實際上還在不在為準。
+    nonisolated private static func eject(_ path: String) -> String? {
+        do {
+            try NSWorkspace.shared.unmountAndEjectDevice(at: URL(fileURLWithPath: path))
+            return nil
+        } catch {
+            for _ in 0..<10 {
+                let mounted = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil) ?? []
+                if !mounted.contains(where: { $0.path == path }) { return nil }
+                Thread.sleep(forTimeInterval: 0.1)
+            }
+            // 系統對「使用中」只給錯誤代碼（fBsyErr），換成看得懂的說明。
+            return (error as NSError).code == -47 ? String(localized: "磁碟上還有檔案正在使用，關閉使用它的 App 後再試一次。") : error.localizedDescription
+        }
     }
 
     /// 依序退出所有外接磁碟；回傳退出失敗的磁碟名稱與原因（全部成功時為空）。
@@ -132,11 +144,7 @@ extension SystemMonitor {
         let failures = await Task.detached { () -> [(name: String, message: String)] in
             var failures: [(name: String, message: String)] = []
             for volume in targets {
-                do {
-                    try NSWorkspace.shared.unmountAndEjectDevice(at: URL(fileURLWithPath: volume.mountPath))
-                } catch {
-                    failures.append((volume.name, error.localizedDescription))
-                }
+                if let message = Self.eject(volume.mountPath) { failures.append((volume.name, message)) }
             }
             return failures
         }.value
@@ -181,7 +189,9 @@ extension SystemMonitor {
                     guard let values = try? url.resourceValues(forKeys: volumeKeys),
                           values.volumeIsLocal == true,
                           let total = values.volumeTotalCapacity, total > 0 else { continue }
-                    let available = Int64(values.volumeAvailableCapacityForImportantUsage ?? Int64(values.volumeAvailableCapacity ?? 0))
+                    // ExFAT、FAT32 等格式的「重要用途可用空間」固定是 0，要改用一般的可用空間，否則會顯示成全滿。
+                    let important = values.volumeAvailableCapacityForImportantUsage ?? 0
+                    let available = important > 0 ? important : Int64(values.volumeAvailableCapacity ?? 0)
                     let total64 = Int64(total)
                     let used = max(0, total64 - available)
                     let isInternal = values.volumeIsInternal ?? (url.path == "/")

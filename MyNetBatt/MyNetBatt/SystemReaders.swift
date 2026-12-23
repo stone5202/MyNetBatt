@@ -44,8 +44,8 @@ nonisolated enum SystemReaders {
         return (Double(max(0, min(100, 100 - free))), Int(level))
     }
 
-    /// 與 vm_stat 相同的計算方式：active + wired + compressor 佔用的頁數。
-    static func memoryUsedBytes() -> Double? {
+    /// 與 vm_stat 相同的計算方式：active、wired 與 compressor 佔用的頁數。
+    static func memoryParts() -> MemoryParts? {
         var stats = vm_statistics64_data_t()
         var count = mach_msg_type_number_t(
             MemoryLayout<vm_statistics64_data_t>.size / MemoryLayout<integer_t>.size
@@ -60,8 +60,8 @@ nonisolated enum SystemReaders {
         var pageSize: vm_size_t = 0
         guard host_page_size(hostPort, &pageSize) == KERN_SUCCESS else { return nil }
 
-        let pages = Double(stats.active_count) + Double(stats.wire_count) + Double(stats.compressor_page_count)
-        return pages * Double(pageSize)
+        let page = Double(pageSize)
+        return MemoryParts(active: Double(stats.active_count) * page, wired: Double(stats.wire_count) * page, compressed: Double(stats.compressor_page_count) * page)
     }
 
     static func swapUsage() -> (usedBytes: Double, totalBytes: Double)? {
@@ -174,6 +174,12 @@ nonisolated enum SystemReaders {
         }
         return nil
     }
+}
+
+/// 已使用記憶體的組成（位元組）。
+nonisolated struct MemoryParts: Equatable, Sendable {
+    var active = 0.0, wired = 0.0, compressed = 0.0
+    var used: Double { active + wired + compressed }
 }
 
 /// 監聽 USB / Thunderbolt 裝置插拔，讓 system_profiler 只在裝置變動時執行，而不是固定輪詢。

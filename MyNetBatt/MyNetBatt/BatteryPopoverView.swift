@@ -7,48 +7,44 @@ struct BatteryPopoverView: View {
     let openDashboard: (MainTab) -> Void
     var onContentHeight: (CGFloat) -> Void = { _ in }
     @ObservedObject private var helper = PrivilegedHelperManager.shared
-    @State private var showBarSettings = false
+    @Environment(\.popoverTabs) private var tabs
+    @Environment(\.popoverMaxHeight) private var maxHeight
 
     var body: some View {
-        PopoverShell(monitor: monitor, tab: .battery, title: Text("電池"), subtitle: Text(monitor.isPluggedIn ? "已接上電源" : "使用電池"),
+        PopoverShell(monitor: monitor, module: .battery, title: Text("電池"), subtitle: Text(monitor.isPluggedIn ? "已接上電源" : "使用電池"),
                      onContentHeight: onContentHeight) {
-            Button { showBarSettings.toggle() } label: {
-                Image(systemName: "slider.horizontal.3").font(.callout.weight(.semibold))
-                    .frame(width: 34, height: 28).background(Color.secondary.opacity(0.08)).clipShape(Capsule())
-            }
-            .buttonStyle(.plain).help("狀態列顯示").accessibilityLabel("狀態列顯示")
-            .popover(isPresented: $showBarSettings, arrowEdge: .bottom) { BatteryBarSettings(monitor: monitor) }
+            BarSettingsButton { BatteryBarSettings(monitor: monitor) }
         } content: {
             levelCard
 
             // 六個資訊卡：相同高度、相同間距與主資訊字級。
             HStack(spacing: 12) {
                 if monitor.isPluggedIn {
-                    BatteryTile(symbol: "arrow.down.to.line", color: .mint, value: monitor.powerInText) { caption(Text("輸入功率")) }
+                    InfoTile(symbol: "arrow.down.to.line", color: .mint, value: monitor.powerInText) { TileCaption(Text("輸入功率")) }
                 } else {
-                    BatteryTile(symbol: "bolt.fill", color: .yellow, value: monitor.batWatts) { caption(Text(verbatim: monitor.batteryPowerTitle)) }
+                    InfoTile(symbol: "bolt.fill", color: .yellow, value: monitor.batWatts) { TileCaption(Text(verbatim: monitor.batteryPowerTitle)) }
                 }
                 if monitor.isCharging {
-                    BatteryTile(symbol: "powerplug.fill", color: .green, value: monitor.batWatts) { caption(Text(verbatim: monitor.batteryPowerTitle)) }
+                    InfoTile(symbol: "powerplug.fill", color: .green, value: monitor.batWatts) { TileCaption(Text(verbatim: monitor.batteryPowerTitle)) }
                 } else {
-                    BatteryTile(symbol: "cpu", color: .indigo, value: monitor.systemLoadText) { caption(Text("系統耗電")) }
+                    InfoTile(symbol: "cpu", color: .indigo, value: monitor.systemLoadText) { TileCaption(Text("系統耗電")) }
                 }
             }
             HStack(spacing: 12) {
-                BatteryTile(symbol: "arrow.3.trianglepath", color: .blue, value: monitor.batCycle) { caption(Text("循環次數")) }
-                BatteryTile(symbol: "heart.fill", color: .red, value: monitor.batHealth) { caption(Text("健康度")) }
+                InfoTile(symbol: "arrow.3.trianglepath", color: .blue, value: monitor.batCycle) { TileCaption(Text("循環次數")) }
+                InfoTile(symbol: "heart.fill", color: .red, value: monitor.batHealth) { TileCaption(Text("健康度")) }
             }
             HStack(spacing: 12) {
                 Button { monitor.toggleTemperatureUnit() } label: {
-                    BatteryTile(symbol: "thermometer.medium", color: .orange, value: monitor.batTempDisplay, centersDetail: false) { temperatureScale }
+                    InfoTile(symbol: "thermometer.medium", color: .orange, value: monitor.batTempDisplay, centersDetail: false) { temperatureScale }
                 }
                 .buttonStyle(.plain)
                 .help("電池溫度（點一下切換 °C／°F）")
 
                 Button { helper.setLowPowerMode(!helper.isLowPowerModeEnabled) } label: {
-                    BatteryTile(symbol: helper.isLowPowerModeEnabled ? "leaf.fill" : "leaf", color: helper.isLowPowerModeEnabled ? .green : .secondary,
+                    InfoTile(symbol: helper.isLowPowerModeEnabled ? "leaf.fill" : "leaf", color: helper.isLowPowerModeEnabled ? .green : .secondary,
                                 value: helper.isLowPowerModeEnabled ? String(localized: "已開啟") : String(localized: "已關閉")) {
-                        caption(Text(helper.isBusy ? "正在切換…" : "低耗電模式"))
+                        TileCaption(Text(helper.isBusy ? "正在切換…" : "低耗電模式"))
                     }
                 }
                 .buttonStyle(.plain)
@@ -61,12 +57,13 @@ struct BatteryPopoverView: View {
             if monitor.popBatShowChart {
                 WidgetCard {
                     Text("過去 48 小時").font(.caption).foregroundStyle(monitor.accentColor).bold()
-                    BatteryHistoryChart(history: monitor.batteryHistory, height: 100)
+                    // 合併時多了一列分頁：在 MacBook 內建螢幕上把圖表縮矮，整頁才放得下。
+                    BatteryHistoryChart(history: monitor.batteryHistory, height: tabs == nil || maxHeight >= 900 ? 100 : (maxHeight >= 840 ? 72 : 56))
                         .padding(.top, 4)
                 }
             }
         } footer: {
-            PopoverFooter(isEnabled: $monitor.showBatModule, tab: .battery, openDashboard: openDashboard)
+            PopoverFooter(monitor: monitor, module: .battery, openDashboard: openDashboard)
         }
     }
 
@@ -74,15 +71,7 @@ struct BatteryPopoverView: View {
     private var levelCard: some View {
         WidgetCard {
             HStack(alignment: .lastTextBaseline) {
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(verbatim: "\(monitor.batPct)")
-                        .font(.system(size: 46, weight: .bold, design: .rounded))
-                        .foregroundStyle(monitor.isLowBatteryWarning ? Color.red : Color.primary)
-                        .contentTransition(.numericText())
-                        .animation(.snappy, value: monitor.batPct)
-                    Text(verbatim: "%").font(.system(size: 22, weight: .bold, design: .rounded)).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .combine)
+                BigNumber(value: "\(monitor.batPct)", unit: "%", color: monitor.isLowBatteryWarning ? .red : .primary)
                 .accessibilityLabel("剩餘電量")
                 .accessibilityValue(Text(verbatim: "\(monitor.batPct)%"))
                 Spacer(minLength: 12)
@@ -100,10 +89,6 @@ struct BatteryPopoverView: View {
         }
     }
 
-    private func caption(_ text: Text) -> some View {
-        text.font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.72)
-    }
-
     private var temperatureScale: some View {
         HStack(spacing: 4) {
             // 兩端標示給固定寬度，切換 °C／°F 時刻度條長度不變。
@@ -118,41 +103,12 @@ struct BatteryPopoverView: View {
     }
 }
 
-/// 資訊卡：圖示靠左，文字對整張卡片置中後再往右偏 10pt（左邊有圖示，正中央看起來會右邊偏空）。
-private struct BatteryTile<Detail: View>: View {
-    let symbol: String
-    let color: Color
-    let value: String
-    /// 刻度條不置中：從圖示右邊一路排到卡片右緣，右側才不會空一塊。
-    var centersDetail = true
-    @ViewBuilder let detail: () -> Detail
-
-    var body: some View {
-        WidgetCard {
-            ZStack(alignment: .leading) {
-                Image(systemName: symbol).foregroundStyle(color).font(.title2).frame(width: 28)
-                VStack(spacing: 2) {
-                    Text(verbatim: value).font(.title3.bold()).monospacedDigit().lineLimit(1).minimumScaleFactor(0.72)
-                        .padding(.leading, 36).padding(.trailing, 16)
-                    detail()
-                        .padding(.leading, centersDetail ? 36 : 34).padding(.trailing, centersDetail ? 16 : 0)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .frame(maxWidth: .infinity, minHeight: 62, maxHeight: 62)
-    }
-}
-
 /// 選單列電池圖示的設定，和設定頁的「狀態列」是同一組。
 private struct BatteryBarSettings: View {
     @Bindable var monitor: SystemMonitor
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("狀態列顯示").font(.headline)
+        Group {
             HStack(spacing: 18) {
                 Toggle("百分比", isOn: $monitor.showBatText)
                 Toggle("圖示", isOn: $monitor.showBatIcon)
@@ -177,8 +133,5 @@ private struct BatteryBarSettings: View {
             }
             .controlSize(.small)
         }
-        .font(.callout)
-        .padding(16)
-        .frame(width: 280)
     }
 }
