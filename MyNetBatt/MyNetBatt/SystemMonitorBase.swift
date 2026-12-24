@@ -96,6 +96,8 @@ final class SystemMonitor {
     /// 視窗層級的設定（顯示、不透明度、陰影）改變時通知 AppDelegate；內容樣式由 SwiftUI 直接觀察。
     @ObservationIgnored let floatWindowChanged = PassthroughSubject<Void, Never>()
     var showFloatWindow: Bool = storedSetting("showFloatWindow", false) { didSet { UserDefaults.standard.set(showFloatWindow, forKey: "showFloatWindow"); floatWindowChanged.send() } }
+    /// 樣式，見 FloatStyle。
+    var floatStyle: Int = storedSetting("floatStyle", 0) { didSet { UserDefaults.standard.set(floatStyle, forKey: "floatStyle") } }
     /// 0 = 小、1 = 中、2 = 大
     var floatSize: Int = storedSetting("floatSize", 1) { didSet { UserDefaults.standard.set(floatSize, forKey: "floatSize") } }
     var floatOpacity: Double = storedSetting("floatOpacity", 1.0) { didSet { UserDefaults.standard.set(floatOpacity, forKey: "floatOpacity"); floatWindowChanged.send() } }
@@ -104,7 +106,10 @@ final class SystemMonitor {
     var floatBorder: Bool = storedSetting("floatBorder", true) { didSet { UserDefaults.standard.set(floatBorder, forKey: "floatBorder") } }
     var floatShowNet: Bool = storedSetting("floatShowNet", true) { didSet { UserDefaults.standard.set(floatShowNet, forKey: "floatShowNet") } }
     var floatShowBattery: Bool = storedSetting("floatShowBattery", true) { didSet { UserDefaults.standard.set(floatShowBattery, forKey: "floatShowBattery") } }
-    var floatShowSystem: Bool = storedSetting("floatShowSystem", false) { didSet { UserDefaults.standard.set(floatShowSystem, forKey: "floatShowSystem") } }
+    /// 5.0.1 以前三項共用 floatShowSystem 一個開關，沒有各自的設定時沿用它。
+    var floatShowCpu: Bool = storedSetting("floatShowCpu", storedSetting("floatShowSystem", false)) { didSet { UserDefaults.standard.set(floatShowCpu, forKey: "floatShowCpu") } }
+    var floatShowGpu: Bool = storedSetting("floatShowGpu", storedSetting("floatShowSystem", false)) { didSet { UserDefaults.standard.set(floatShowGpu, forKey: "floatShowGpu") } }
+    var floatShowMemory: Bool = storedSetting("floatShowMemory", storedSetting("floatShowSystem", false)) { didSet { UserDefaults.standard.set(floatShowMemory, forKey: "floatShowMemory") } }
 
     // MARK: 電池通知
     var notifyLowBattery: Bool = storedSetting("notifyLowBattery", false) {
@@ -316,6 +321,7 @@ final class SystemMonitor {
     var cpuHistory: [SimpleData] = []
     var currentGpuUsage: Double = 0.0
     var gpuHistory: [SimpleData] = []
+    var ramHistory: [SimpleData] = []
     /// 各風扇的轉速；沒有風扇的 Mac 為空陣列。只在系統效能頁或 CPU 小視窗開著時更新。
     var fans: [FanReading] = []
     /// 用量最高的 App；只在 CPU 或記憶體小視窗開著時更新。

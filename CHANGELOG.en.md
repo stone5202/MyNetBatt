@@ -4,6 +4,22 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.1] - 2026-12-24
+
+The floating window gains GPU and four styles, and Settings has been redesigned.
+
+### New features
+
+- The floating window now shows GPU and comes in four styles: Strip, Rings, List, and Graphs. Pick one from the thumbnails in Settings, and choose individually whether to show network speed, battery, CPU, GPU, and memory.
+- The sidebar in the monitor window can be hidden with the button at the top left, giving the content more room.
+
+### Improvements
+
+- Settings has been redesigned. Its categories are now listed in the sidebar in three groups: App, Where It Shows, and Features. Click Back to Monitor to return to the page you were on.
+- Everything about menu bar widgets, from arrangement to style, is now in Settings › Menu Bar, with a preview at the top that updates as you make changes.
+- Help text has moved behind the question mark button next to each title, leaving only status and warnings on the page.
+- Items from the old Advanced section have moved: export and reset are under Data, and keyboard shortcuts are under General. Your existing settings are kept.
+
 ## [5.0.1] - 2026-12-24
 
 ### Improvements

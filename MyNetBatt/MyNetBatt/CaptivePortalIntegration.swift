@@ -665,22 +665,23 @@ struct CaptivePortalSettingsSection: View {
     var body: some View {
         Section {
             Toggle("啟用 Wi‑Fi 自動登入", isOn: Binding(get: { !store.paused }, set: { engine.setPaused(!$0) }))
-            Picker("多久檢查一次網路", selection: $store.checkInterval) {
-                Text("10 秒").tag(10.0)
-                Text("20 秒").tag(20.0)
-                Text("30 秒").tag(30.0)
-                Text("1 分鐘").tag(60.0)
+            if !store.paused {
+                Group {
+                    Picker("多久檢查一次網路", selection: $store.checkInterval) {
+                        Text("10 秒").tag(10.0)
+                        Text("20 秒").tag(20.0)
+                        Text("30 秒").tag(30.0)
+                        Text("1 分鐘").tag(60.0)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: store.checkInterval) { _, _ in engine.restartTimer() }
+                    Toggle("自動登入成功時通知", isOn: $store.notifyOnSuccess)
+                    Toggle("登入成功後關閉系統跳出的登入視窗", isOn: $store.closeSystemWindow)
+                }
+                .padding(.leading, 18)
             }
-            .onChange(of: store.checkInterval) { _, _ in engine.restartTimer() }
-            .disabled(store.paused)
-            Toggle("自動登入成功時通知", isOn: $store.notifyOnSuccess)
-                .disabled(store.paused)
-            Toggle("登入成功後關閉系統跳出的登入視窗", isOn: $store.closeSystemWindow)
-                .disabled(store.paused)
         } header: {
             Text("Wi‑Fi 自動登入")
-        } footer: {
-            Text("網路清單、教學模式與紀錄在監控中心的「網路」頁。清單是空的時候只在換網路或醒來時檢查一次。")
         }
     }
 }

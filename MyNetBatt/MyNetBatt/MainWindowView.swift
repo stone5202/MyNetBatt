@@ -56,11 +56,32 @@ nonisolated enum MainTab: String, CaseIterable, Identifiable, Sendable {
 struct MainWindowView: View {
     @Bindable var monitor: SystemMonitor
 
+    @AppStorage("settingsSection") private var settingsSection: SettingsSection = .general
+    /// 從設定按「返回監控」時回到的頁面。
+    @State private var lastTab = MainTab.overview
+    @State private var columns = NavigationSplitViewVisibility.all
+
     private var tab: MainTab { MainTab(rawValue: monitor.mainWindowTab) ?? .overview }
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             sidebar
+                // 系統的按鈕有一圈玻璃底，在這個畫面上太顯眼；換成沒有底的灰色圖示。
+                .toolbar(removing: .sidebarToggle)
+                .toolbar {
+                    ToolbarItem {
+                        Button { withAnimation { columns = columns == .detailOnly ? .all : .detailOnly } } label: {
+                            Label("顯示或隱藏側邊欄", systemImage: "sidebar.left")
+                                .foregroundStyle(.secondary)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help("顯示或隱藏側邊欄")
+                    }
+                    .sharedBackgroundVisibility(.hidden)
+                }
+                // 要放在最外層，否則寬度不會生效。
                 .navigationSplitViewColumnWidth(min: 200, ideal: 214, max: 240)
         } detail: {
             Group {
@@ -95,6 +116,7 @@ struct MainWindowView: View {
         }
         .frame(minWidth: 920, minHeight: 660)
         .tint(monitor.accentColor)
+        .onChange(of: tab, initial: true) { _, tab in if tab != .settings { lastTab = tab } }
     }
 
     private var sidebar: some View {
@@ -115,25 +137,62 @@ struct MainWindowView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
-                    sectionLabel("監控")
-                    ForEach(MainTab.monitoring) { SidebarRow(monitor: monitor, tab: $0) }
-                    sectionLabel("App").padding(.top, 10)
-                    SidebarRow(monitor: monitor, tab: .settings)
-                    SidebarRow(monitor: monitor, tab: .about)
+                    if tab == .settings { settingsRows } else { tabRows }
                 }
                 .padding(.horizontal, 10)
             }
 
-            VStack(spacing: 0) {
-                Divider()
-                Toggle("開機時自動啟動", isOn: $monitor.isAutoStartEnabled)
-                    .toggleStyle(.switch)
-                    .controlSize(.small)
-                    .font(.callout)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+            // 進到設定後，「一般」裡有同一個開關，不重複顯示。
+            if tab != .settings {
+                VStack(spacing: 0) {
+                    Divider()
+                    Toggle("開機時自動啟動", isOn: $monitor.isAutoStartEnabled)
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                        .font(.callout)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                }
             }
         }
+    }
+
+    @ViewBuilder
+    private var tabRows: some View {
+        sectionLabel("監控")
+        ForEach(MainTab.monitoring) { tabRow($0) }
+        sectionLabel("App").padding(.top, 10)
+        tabRow(.settings)
+        tabRow(.about)
+    }
+
+    /// 設定的分類取代原本的頁面清單，和「系統設定」一樣。
+    @ViewBuilder
+    private var settingsRows: some View {
+        Button { monitor.mainWindowTab = lastTab.rawValue } label: {
+            Label("返回監控", systemImage: "chevron.left")
+                .fontWeight(.semibold)
+                .padding(.horizontal, 7)
+                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        ForEach(SettingsSection.groups.indices, id: \.self) { index in
+            let group = SettingsSection.groups[index]
+            sectionLabel(group.title).padding(.top, index == 0 ? 2 : 10)
+            ForEach(group.sections) { section in
+                SidebarRow(monitor: monitor, title: section.title, symbol: section.symbol, color: section.color, isSelected: settingsSection == section) {
+                    settingsSection = section
+                }
+            }
+        }
+    }
+
+    private func tabRow(_ item: MainTab) -> some View {
+        SidebarRow(
+            monitor: monitor, title: item.title, symbol: item.symbol, color: item.color,
+            badge: item == .devices ? monitor.peripherals.count : 0, isSelected: tab == item
+        ) { monitor.mainWindowTab = item.rawValue }
     }
 
     private func sectionLabel(_ text: LocalizedStringKey) -> some View {
@@ -150,19 +209,24 @@ struct MainWindowView: View {
 /// （系統的側邊欄 List 選取色只跟隨 macOS 強調色，不吃 .tint，所以自己畫。）
 private struct SidebarRow: View {
     @Bindable var monitor: SystemMonitor
-    let tab: MainTab
+    let title: LocalizedStringKey
+    let symbol: String
+    let color: Color
+    /// 右側的數量；0 不顯示。
+    var badge = 0
+    let isSelected: Bool
+    let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        let isSelected = monitor.mainWindowTab == tab.rawValue
-        Button { monitor.mainWindowTab = tab.rawValue } label: {
+        Button(action: action) {
             HStack(spacing: 9) {
-                IconChip(symbol: tab.symbol, color: tab.color, size: 22)
-                Text(tab.title)
+                IconChip(symbol: symbol, color: color, size: 22)
+                Text(title)
                     .foregroundStyle(isSelected ? monitor.accentContrastColor : Color.primary)
                 Spacer(minLength: 0)
-                if tab == .devices, !monitor.peripherals.isEmpty {
-                    Text("\(monitor.peripherals.count)")
+                if badge > 0 {
+                    Text("\(badge)")
                         .font(.caption2.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(isSelected ? monitor.accentContrastColor.opacity(0.85) : Color.secondary)
                 }
@@ -178,7 +242,7 @@ private struct SidebarRow: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .accessibilityLabel(tab.title)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

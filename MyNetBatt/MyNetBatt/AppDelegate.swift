@@ -415,9 +415,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// （包含最多 2880 點的電量圖），常駐會讓 App 持續吃掉兩成以上 CPU。
     private func setupSettingsWindow() {
         let hostingController = NSHostingController(rootView: MainWindowView(monitor: monitor))
-        let window = NSWindow(contentViewController: hostingController)
+        // 先建立視窗再放內容，SwiftUI 才會加上系統工具列與收合側邊欄的按鈕；
+        // 用 NSWindow(contentViewController:) 建立的視窗不會有。
+        let window = NSWindow(
+            contentRect: .zero, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+            backing: .buffered, defer: false
+        )
+        window.contentViewController = hostingController
         window.title = String(localized: "MyNetBatt 監控中心")
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.isReleasedWhenClosed = false
         // 視窗每次開啟都重新建立，一律置中；不記住上次的位置，以免被還原到螢幕邊緣或螢幕外。
         // 剛建立時 SwiftUI 內容還沒排版、視窗尺寸是 0，要先定出尺寸再置中，否則會以左上角對齊螢幕中心。

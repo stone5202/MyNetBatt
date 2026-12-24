@@ -85,7 +85,7 @@ struct NetworkPopoverView: View {
     }
 }
 
-/// 選單列網路小工具的常用設定；圖表樣式、網速樣式等在設定頁的「選單列小工具」。
+/// 選單列網路小工具的常用設定；圖表樣式、網速樣式等在設定頁的「選單列」。
 private struct NetworkBarSettings: View {
     @Bindable var monitor: SystemMonitor
 

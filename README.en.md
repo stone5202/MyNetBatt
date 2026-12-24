@@ -10,7 +10,9 @@
 
 MyNetBatt is a native macOS menu bar system monitor that brings battery, network, system performance, storage, and accessories together in one interface.
 
-> **5.0: Know your displays and cables.** This release adds display details, cable checks and names, and charging power and sleep history. Menu bar widgets can be combined and arranged by dragging, each with its own popover. It also supports the Shortcuts app and introduces a new icon.
+> **5.1: A new floating window and Settings.** The floating window now shows GPU and comes in four styles. Settings has been reorganized, with a live preview while you adjust menu bar widgets, and the sidebar in the monitor window can be hidden.
+>
+> 5.0 added display details, cable checks and names, and charging power and sleep history. Menu bar widgets can be combined and arranged by dragging, each with its own popover. It also added Shortcuts app support and a new icon.
 >
 > 4.3 added Wi‑Fi Auto Login: when a hospital, café, or other public Wi‑Fi network drops you and asks you to tap "Agree" again, MyNetBatt does it in the background and restores the connection. You can also teach it once where to click, and it turns Wi‑Fi off and on when the connection gets stuck.
 >
@@ -20,7 +22,7 @@ MyNetBatt is a native macOS menu bar system monitor that brings battery, network
 >
 > 4.0 was the full redesign: a completely new monitor window with an Overview page, six desktop widgets, accessory battery levels, folder sizes and large files, an English interface, and a welcome tour.
 >
-> Current version: 5.0.1 · Interface languages: Traditional Chinese, English
+> Current version: 5.1 · Interface languages: Traditional Chinese, English
 
 See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/stone5202/MyNetBatt/releases) for the changes in each version. The changelog is also available in [Traditional Chinese](CHANGELOG.md).
 
@@ -106,6 +108,14 @@ See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/sto
   CPU popover · Memory popover · Storage popover
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/en/float.webp" width="90%" alt="MyNetBatt Settings showing the four floating window styles">
+</p>
+
+<p align="center">
+  Floating window: four styles, and you choose what it shows
+</p>
+
 ## Project status
 
 MyNetBatt is under active development and maintenance. Its complete source code is available under the MIT License, and community bug reports, feature suggestions, and pull requests are welcome.
@@ -138,7 +148,7 @@ MyNetBatt is under active development and maintenance. Its complete source code 
 - Live list of apps currently using the network
 - Wi‑Fi Auto Login: when a hospital, café, or other public Wi‑Fi network kicks you off and asks you to tap "Agree" or "OK" again, MyNetBatt presses it and restores the connection; teaching mode lets you show it once where to click, and it turns Wi‑Fi off and on when you are connected but offline. Only networks on your list are handled, and usernames and passwords are never filled in
 - Six desktop and Notification Center widgets: Battery, Data Usage, App Data Usage, Storage, Wi-Fi, and Accessory Battery, with selectable theme colors
-- Always-on-top float window that can be toggled with a global shortcut, with adjustable background opacity
+- An always-on-top floating window in four styles (Strip, Rings, List, and Graphs) that shows any mix of network speed, battery, CPU, GPU, and memory, with a global keyboard shortcut and adjustable background opacity
 - Configurable sections in the network and battery popovers
 - CPU, GPU, memory (including memory pressure), swap, fan speed, and storage monitoring, with buttons to eject one or all external volumes
 - Folder sizes and files of 100 MB or larger, which can be shown in Finder or moved to the Trash

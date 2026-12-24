@@ -103,7 +103,7 @@ struct BatteryPopoverView: View {
     }
 }
 
-/// 選單列電池圖示的設定，和設定頁的「狀態列」是同一組。
+/// 選單列電池圖示的設定，和設定頁的「選單列」是同一組。
 private struct BatteryBarSettings: View {
     @Bindable var monitor: SystemMonitor
 

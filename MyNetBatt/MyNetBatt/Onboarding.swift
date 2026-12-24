@@ -9,7 +9,7 @@ final class IntroWindowController: NSObject, NSWindowDelegate {
     static let shared = IntroWindowController()
 
     /// 這一版要在「新功能」裡介紹的版本號；升到這一版的既有使用者第一次啟動時會看到。
-    static let whatsNewVersion = "5.0"
+    static let whatsNewVersion = "5.1"
 
     private var window: NSWindow?
     private weak var monitor: SystemMonitor?
@@ -159,7 +159,7 @@ private struct OnboardingView: View {
 
     private var menuBar: some View {
         VStack(alignment: .leading, spacing: 16) {
-            header("menubar.rectangle", .blue, "選單列小工具", "選擇要放在選單列的項目，之後可以在「設定 › 選單列小工具」調整或合併成一個。")
+            header("menubar.rectangle", .blue, "選單列小工具", "選擇要放在選單列的項目，之後可以在「設定 › 選單列」調整或合併成一個。")
             VStack(spacing: 0) {
                 toggleRow("network", .teal, "網速與流量圖", monitor.barEnabledBinding(.network))
                 Divider().padding(.leading, 44)
@@ -239,7 +239,7 @@ private struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 14) {
                 feature("cursorarrow.click.2", .blue, "點選單列圖示", "打開對應的小視窗，齒輪按鈕進入設定")
                 feature("rectangle.3.group", .orange, "加入桌面小工具", "在桌面上按右鍵 › 編輯小工具，搜尋「MyNetBatt」")
-                feature("keyboard", .purple, "設定快捷鍵", "在「設定 › 進階」為監控中心與懸浮視窗設定快捷鍵")
+                feature("keyboard", .purple, "設定快捷鍵", "在「設定 › 一般」為監控中心與懸浮視窗設定快捷鍵")
             }
             .padding(.top, 4)
             Spacer(minLength: 0)
@@ -304,19 +304,17 @@ private struct WhatsNewView: View {
                     .resizable().interpolation(.high)
                     .frame(width: 72, height: 72)
                 Text("MyNetBatt \(IntroWindowController.whatsNewVersion)").font(.system(size: 26, weight: .bold))
-                Text("看懂你的螢幕和線材").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                Text("懸浮視窗與設定，重新設計").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
             }
             .padding(.top, 34)
             .padding(.bottom, 20)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    item("display.2", .indigo, "螢幕資訊", "需要多少頻寬、連線給得了多少、有沒有壓縮、能不能切到更高的更新率，每台螢幕一張卡片看完。")
-                    item("cable.connector", .orange, "線材診斷與命名", "看得出限速的是 Mac、線材還是裝置；線材可以取名字，並記住規格與使用紀錄。")
-                    item("menubar.rectangle", .blue, "選單列小工具", "六種小工具可以合併成好幾組，也可以各自分開，用滑鼠拖動排列；每一種都有自己的小視窗，包括 CPU、記憶體與儲存空間。")
-                    item("bolt.fill", .green, "充電與睡眠紀錄", "看得到大約幾點充滿、充電功率的走勢，以及每次睡眠用掉多少電。")
-                    item("square.and.arrow.up", .purple, "捷徑與匯出", "在「捷徑」App 取得電池狀態與數據用量；設定的「進階」可以匯出 CSV 與診斷報告。")
-                    item("app.badge", .teal, "新圖示", "玻璃電池裡的液面就是走勢。有淺色與深色兩種，跟著系統的圖像樣式切換。")
+                    item("pip.fill", .purple, "懸浮視窗", "新增 GPU，並有橫條、圓環、清單、曲線四種樣式；要顯示哪些項目可以自己選。")
+                    item("gearshape.fill", .gray, "全新的設定頁", "重新分類並直接列在側邊欄；說明收進標題右邊的問號按鈕。匯出與重置紀錄在「資料」，快捷鍵在「一般」。")
+                    item("menubar.rectangle", .blue, "選單列即時預覽", "小工具的樣式集中在「選單列」調整，預覽固定在上方，改了馬上看得到。")
+                    item("sidebar.left", .indigo, "收合側邊欄", "按監控中心左上角的按鈕收起側邊欄，內容會自動變寬。")
                 }
                 .padding(.horizontal, 44)
             }

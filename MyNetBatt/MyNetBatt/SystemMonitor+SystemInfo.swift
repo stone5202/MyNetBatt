@@ -93,6 +93,9 @@ extension SystemMonitor {
 
                 self.gpuHistory.append(SimpleData(time: Date(), value: fGpuUsage))
                 if self.gpuHistory.count > 60 { self.gpuHistory.removeFirst() }
+
+                self.ramHistory.append(SimpleData(time: Date(), value: fRamPct))
+                if self.ramHistory.count > 60 { self.ramHistory.removeFirst() }
             }
         }
     }

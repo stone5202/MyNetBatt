@@ -2186,19 +2186,19 @@
         }
       }
     },
-    "主題": {
+    "主題顏色": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Theme"
+            "value": "Accent Color"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "主題"
+            "value": "主題顏色"
           }
         }
       }
@@ -2522,6 +2522,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "低耗電模式自動化"
+          }
+        }
+      }
+    },
+    "低電量、充滿、高溫等提醒在「通知」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts for low battery, full charge and high temperature are under Notifications."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低電量、充滿、高溫等提醒在「通知」。"
           }
         }
       }
@@ -3529,23 +3546,6 @@
         }
       }
     },
-    "充電與睡眠紀錄": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charging and sleep history"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "充電與睡眠紀錄"
-          }
-        }
-      }
-    },
     "充電路徑電阻（估算）": {
       "extractionState": "manual",
       "localizations": {
@@ -3614,6 +3614,23 @@
         }
       }
     },
+    "全新的設定頁": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All-New Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全新的設定頁"
+          }
+        }
+      }
+    },
     "全部": {
       "extractionState": "manual",
       "localizations": {
@@ -3661,23 +3678,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "公網 IP"
-          }
-        }
-      }
-    },
-    "六種小工具可以合併成好幾組，也可以各自分開，用滑鼠拖動排列；每一種都有自己的小視窗，包括 CPU、記憶體與儲存空間。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Combine six widgets into groups or keep them separate, and drag to arrange them. Each one has its own popover, including CPU, memory, and storage."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "六種小工具可以合併成好幾組，也可以各自分開，用滑鼠拖動排列；每一種都有自己的小視窗，包括 CPU、記憶體與儲存空間。"
           }
         }
       }
@@ -3903,6 +3903,23 @@
         }
       }
     },
+    "功能": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Features"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "功能"
+          }
+        }
+      }
+    },
     "加入": {
       "extractionState": "manual",
       "localizations": {
@@ -3933,23 +3950,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "加入上傳／下載分開統計之前的紀錄，只有合計"
-          }
-        }
-      }
-    },
-    "加入方式": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How to Add"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "加入方式"
           }
         }
       }
@@ -4086,23 +4086,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "匯出"
-          }
-        }
-      }
-    },
-    "匯出…": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Export…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "匯出…"
           }
         }
       }
@@ -4256,23 +4239,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "取得電池狀態"
-          }
-        }
-      }
-    },
-    "取得電池狀態、取得今日數據用量、打開監控中心、顯示或隱藏懸浮視窗": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Get Battery Status, Get Data Usage Today, Open Dashboard, Show or Hide Floating Window"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "取得電池狀態、取得今日數據用量、打開監控中心、顯示或隱藏懸浮視窗"
           }
         }
       }
@@ -4523,40 +4489,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "可用 %@"
-          }
-        }
-      }
-    },
-    "可用動作": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actions"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可用動作"
-          }
-        }
-      }
-    },
-    "可用的小工具": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Available Widgets"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "可用的小工具"
           }
         }
       }
@@ -5020,6 +4952,23 @@
         }
       }
     },
+    "圓環": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圓環"
+          }
+        }
+      }
+    },
     "圖標顏色": {
       "extractionState": "manual",
       "localizations": {
@@ -5139,70 +5088,19 @@
         }
       }
     },
-    "在「捷徑」App 取得電池狀態與數據用量；設定的「進階」可以匯出 CSV 與診斷報告。": {
+    "在「設定 › 一般」為監控中心與懸浮視窗設定快捷鍵": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Get battery status and data usage in the Shortcuts app. Export CSV files and a diagnostic report from Settings › Advanced."
+            "value": "Set shortcuts for the dashboard and floating window in Settings › General"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在「捷徑」App 取得電池狀態與數據用量；設定的「進階」可以匯出 CSV 與診斷報告。"
-          }
-        }
-      }
-    },
-    "在「捷徑」App 搜尋「MyNetBatt」": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Search for “MyNetBatt” in the Shortcuts app"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在「捷徑」App 搜尋「MyNetBatt」"
-          }
-        }
-      }
-    },
-    "在「設定 › 進階」為監控中心與懸浮視窗設定快捷鍵": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set shortcuts for the dashboard and floating window in Settings › Advanced"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在「設定 › 進階」為監控中心與懸浮視窗設定快捷鍵"
-          }
-        }
-      }
-    },
-    "在小工具上按右鍵 › 編輯，可以更換主題色；數據用量小工具還能選擇只顯示上傳或下載。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Right-click a widget › Edit to change its theme color. The Data Usage widget can also show upload or download only."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在小工具上按右鍵 › 編輯，可以更換主題色；數據用量小工具還能選擇只顯示上傳或下載。"
+            "value": "在「設定 › 一般」為監控中心與懸浮視窗設定快捷鍵"
           }
         }
       }
@@ -5305,6 +5203,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "外接設備"
+          }
+        }
+      }
+    },
+    "外框效果": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effects"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外框效果"
           }
         }
       }
@@ -5615,6 +5530,40 @@
         }
       }
     },
+    "小工具的樣式集中在「選單列」調整，預覽固定在上方，改了馬上看得到。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget styles are all under Menu Bar, with a preview at the top that updates as you make changes."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小工具的樣式集中在「選單列」調整，預覽固定在上方，改了馬上看得到。"
+          }
+        }
+      }
+    },
+    "小視窗": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Popover"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小視窗"
+          }
+        }
+      }
+    },
     "小視窗、懸浮視窗與監控中心改用系統的玻璃材質，會透出後方的內容": {
       "extractionState": "manual",
       "localizations": {
@@ -5628,23 +5577,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "小視窗、懸浮視窗與監控中心改用系統的玻璃材質，會透出後方的內容"
-          }
-        }
-      }
-    },
-    "小視窗與懸浮視窗": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Windows"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "小視窗與懸浮視窗"
           }
         }
       }
@@ -6579,6 +6511,23 @@
         }
       }
     },
+    "懸浮視窗與設定，重新設計": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new floating window and Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "懸浮視窗與設定，重新設計"
+          }
+        }
+      }
+    },
     "我的線材": {
       "extractionState": "manual",
       "localizations": {
@@ -7072,6 +7021,23 @@
         }
       }
     },
+    "按下後會先說明清除的內容，確認後才重置。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ll see what will be erased and can confirm before anything is reset."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按下後會先說明清除的內容，確認後才重置。"
+          }
+        }
+      }
+    },
     "按了「%@」但還是沒有網路": {
       "extractionState": "manual",
       "localizations": {
@@ -7089,6 +7055,23 @@
         }
       }
     },
+    "按監控中心左上角的按鈕收起側邊欄，內容會自動變寬。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide the sidebar with the button at the top left of the dashboard to give the content more room."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按監控中心左上角的按鈕收起側邊欄，內容會自動變寬。"
+          }
+        }
+      }
+    },
     "按鈕": {
       "extractionState": "manual",
       "localizations": {
@@ -7102,40 +7085,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "按鈕"
-          }
-        }
-      }
-    },
-    "捷徑 App": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shortcuts App"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "捷徑 App"
-          }
-        }
-      }
-    },
-    "捷徑與匯出": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shortcuts and export"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "捷徑與匯出"
           }
         }
       }
@@ -7565,6 +7514,23 @@
         }
       }
     },
+    "收合側邊欄": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsible Sidebar"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收合側邊欄"
+          }
+        }
+      }
+    },
     "收集中：已記錄 %lld 筆，電流變化 %@ A。系統約每分鐘更新一次電壓與電流，需要至少 5 筆、電流變化 1 A 以上（例如先閒置再跑重度工作）。": {
       "extractionState": "manual",
       "localizations": {
@@ -7684,19 +7650,19 @@
         }
       }
     },
-    "數據用量與 App 數據用量": {
+    "數據用量與 App 數據用量…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Data Usage & App Data Usage"
+            "value": "Data Usage…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "數據用量與 App 數據用量"
+            "value": "數據用量與 App 數據用量…"
           }
         }
       }
@@ -7735,19 +7701,19 @@
         }
       }
     },
-    "新圖示": {
+    "新增 GPU，並有橫條、圓環、清單、曲線四種樣式；要顯示哪些項目可以自己選。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "New icon"
+            "value": "Now with GPU and four styles: Strip, Rings, List and Graphs. You choose what it shows."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "新圖示"
+            "value": "新增 GPU，並有橫條、圓環、清單、曲線四種樣式；要顯示哪些項目可以自己選。"
           }
         }
       }
@@ -7952,6 +7918,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫停記錄用量"
+          }
+        }
+      }
+    },
+    "曲線": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graphs"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲線"
           }
         }
       }
@@ -8551,6 +8534,23 @@
         }
       }
     },
+    "樣式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樣式"
+          }
+        }
+      }
+    },
     "橘色": {
       "extractionState": "manual",
       "localizations": {
@@ -8564,6 +8564,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "橘色"
+          }
+        }
+      }
+    },
+    "橫條": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strip"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橫條"
           }
         }
       }
@@ -9112,6 +9129,23 @@
         }
       }
     },
+    "清單": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "List"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清單"
+          }
+        }
+      }
+    },
     "清除": {
       "extractionState": "manual",
       "localizations": {
@@ -9465,23 +9499,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "玻璃質感"
-          }
-        }
-      }
-    },
-    "玻璃電池裡的液面就是走勢。有淺色與深色兩種，跟著系統的圖像樣式切換。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A glass battery whose liquid surface is a live graph. It comes in light and dark versions that follow your system icon style."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "玻璃電池裡的液面就是走勢。有淺色與深色兩種，跟著系統的圖像樣式切換。"
           }
         }
       }
@@ -10059,57 +10076,6 @@
         }
       }
     },
-    "看得出限速的是 Mac、線材還是裝置；線材可以取名字，並記住規格與使用紀錄。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "See whether the Mac, the cable, or the device limits the speed. Name your cables and keep their specs and usage history."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "看得出限速的是 Mac、線材還是裝置；線材可以取名字，並記住規格與使用紀錄。"
-          }
-        }
-      }
-    },
-    "看得到大約幾點充滿、充電功率的走勢，以及每次睡眠用掉多少電。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "See roughly when charging will finish, how charging power changes over time, and how much battery each sleep used."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "看得到大約幾點充滿、充電功率的走勢，以及每次睡眠用掉多少電。"
-          }
-        }
-      }
-    },
-    "看懂你的螢幕和線材": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Know Your Displays and Cables"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "看懂你的螢幕和線材"
-          }
-        }
-      }
-    },
     "睡前電量（%）": {
       "extractionState": "manual",
       "localizations": {
@@ -10671,19 +10637,19 @@
         }
       }
     },
-    "紀錄（CSV）": {
+    "紀錄（CSV）…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Records (CSV)"
+            "value": "Records (CSV)…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "紀錄（CSV）"
+            "value": "紀錄（CSV）…"
           }
         }
       }
@@ -10790,19 +10756,19 @@
         }
       }
     },
-    "累計上傳／下載量": {
+    "累計上傳／下載量…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Total Uploaded/Downloaded"
+            "value": "Upload/Download Totals…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "累計上傳／下載量"
+            "value": "累計上傳／下載量…"
           }
         }
       }
@@ -10892,23 +10858,6 @@
         }
       }
     },
-    "網路小視窗": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Network Popover"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "網路小視窗"
-          }
-        }
-      }
-    },
     "網路已恢復": {
       "extractionState": "manual",
       "localizations": {
@@ -10973,6 +10922,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "網路詳細資訊"
+          }
+        }
+      }
+    },
+    "網速": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網速"
           }
         }
       }
@@ -11143,23 +11109,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "線材名稱"
-          }
-        }
-      }
-    },
-    "線材診斷與命名": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cable check and names"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "線材診斷與命名"
           }
         }
       }
@@ -11657,23 +11606,6 @@
         }
       }
     },
-    "螢幕資訊": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Display details"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "螢幕資訊"
-          }
-        }
-      }
-    },
     "被動式": {
       "extractionState": "manual",
       "localizations": {
@@ -11806,6 +11738,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "裝置端"
+          }
+        }
+      }
+    },
+    "裝置與連接埠": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devices & Ports"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置與連接埠"
           }
         }
       }
@@ -12230,19 +12179,19 @@
         }
       }
     },
-    "診斷報告": {
+    "診斷報告…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diagnostic Report"
+            "value": "Diagnostic Report…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "診斷報告"
+            "value": "診斷報告…"
           }
         }
       }
@@ -12787,6 +12736,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "近 7 日總共"
+          }
+        }
+      }
+    },
+    "返回監控": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Monitor"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回監控"
           }
         }
       }
@@ -13556,23 +13522,6 @@
         }
       }
     },
-    "進階": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Advanced"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "進階"
-          }
-        }
-      }
-    },
     "逾時": {
       "extractionState": "manual",
       "localizations": {
@@ -13692,6 +13641,23 @@
         }
       }
     },
+    "選單列": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu Bar"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選單列"
+          }
+        }
+      }
+    },
     "選單列上沒有任何小工具；再次打開 MyNetBatt 可以回到這裡。": {
       "extractionState": "manual",
       "localizations": {
@@ -13705,6 +13671,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "選單列上沒有任何小工具；再次打開 MyNetBatt 可以回到這裡。"
+          }
+        }
+      }
+    },
+    "選單列即時預覽": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Menu Bar Preview"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選單列即時預覽"
           }
         }
       }
@@ -13726,19 +13709,19 @@
         }
       }
     },
-    "選擇要放在選單列的項目，之後可以在「設定 › 選單列小工具」調整或合併成一個。": {
+    "選擇要放在選單列的項目，之後可以在「設定 › 選單列」調整或合併成一個。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose what to show in the menu bar. You can change this or combine items later in Settings › Menu Bar Widgets."
+            "value": "Choose what to show in the menu bar. You can change this or combine items later in Settings › Menu Bar."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇要放在選單列的項目，之後可以在「設定 › 選單列小工具」調整或合併成一個。"
+            "value": "選擇要放在選單列的項目，之後可以在「設定 › 選單列」調整或合併成一個。"
           }
         }
       }
@@ -13858,6 +13841,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "醫院、飯店的登入頁常用自簽憑證，只按「同意」通常沒關係；但若不確定這是不是正確的 Wi‑Fi，請不要在這頁輸入帳號密碼或個人資料。"
+          }
+        }
+      }
+    },
+    "重新分類並直接列在側邊欄；說明收進標題右邊的問號按鈕。匯出與重置紀錄在「資料」，快捷鍵在「一般」。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reorganized and listed right in the sidebar, with help behind the question mark next to each title. Export and reset are under Data, and shortcuts are under General."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新分類並直接列在側邊欄；說明收進標題右邊的問號按鈕。匯出與重置紀錄在「資料」，快捷鍵在「一般」。"
           }
         }
       }
@@ -13998,19 +13998,19 @@
         }
       }
     },
-    "重置…": {
+    "重置紀錄": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset…"
+            "value": "Reset Records"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置…"
+            "value": "重置紀錄"
           }
         }
       }
@@ -14321,23 +14321,6 @@
         }
       }
     },
-    "電池、數據用量、App 數據用量、儲存空間、Wi‑Fi、周邊電量": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battery, Data Usage, App Data Usage, Storage, Wi‑Fi, Accessory Battery"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "電池、數據用量、App 數據用量、儲存空間、Wi‑Fi、周邊電量"
-          }
-        }
-      }
-    },
     "電池、數據用量、儲存空間、Wi‑Fi、周邊電量": {
       "extractionState": "manual",
       "localizations": {
@@ -14457,6 +14440,23 @@
         }
       }
     },
+    "電池健康紀錄…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery Health…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電池健康紀錄…"
+          }
+        }
+      }
+    },
     "電池健康與供電": {
       "extractionState": "manual",
       "localizations": {
@@ -14487,23 +14487,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "電池圖示使用系統尺寸"
-          }
-        }
-      }
-    },
-    "電池小視窗": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Battery Popover"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "電池小視窗"
           }
         }
       }
@@ -14899,19 +14882,19 @@
         }
       }
     },
-    "電量歷史紀錄": {
+    "電量歷史紀錄…": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Battery History"
+            "value": "Battery History…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "電量歷史紀錄"
+            "value": "電量歷史紀錄…"
           }
         }
       }
@@ -14963,23 +14946,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要你處理"
-          }
-        }
-      }
-    },
-    "需要多少頻寬、連線給得了多少、有沒有壓縮、能不能切到更高的更新率，每台螢幕一張卡片看完。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How much bandwidth each display needs, how much the connection provides, whether it is compressed, and whether a higher refresh rate is available, all on one card."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "需要多少頻寬、連線給得了多少、有沒有壓縮、能不能切到更高的更新率，每台螢幕一張卡片看完。"
           }
         }
       }
@@ -15307,23 +15273,6 @@
         }
       }
     },
-    "顯示 CPU 與記憶體": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show CPU & Memory"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "顯示 CPU 與記憶體"
-          }
-        }
-      }
-    },
     "顯示 Wi‑Fi 名稱…": {
       "extractionState": "manual",
       "localizations": {
@@ -15354,6 +15303,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示、隱藏或切換懸浮視窗。"
+          }
+        }
+      }
+    },
+    "顯示內容": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示內容"
           }
         }
       }
@@ -15455,6 +15421,23 @@
         }
       }
     },
+    "顯示在哪裡": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where It Shows"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示在哪裡"
+          }
+        }
+      }
+    },
     "顯示懸浮視窗": {
       "extractionState": "manual",
       "localizations": {
@@ -15468,6 +15451,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示懸浮視窗"
+          }
+        }
+      }
+    },
+    "顯示或隱藏側邊欄": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or Hide Sidebar"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示或隱藏側邊欄"
           }
         }
       }
@@ -15536,40 +15536,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示箭頭"
-          }
-        }
-      }
-    },
-    "顯示網速": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show Speed"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "顯示網速"
-          }
-        }
-      }
-    },
-    "顯示電量": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show Battery"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "顯示電量"
           }
         }
       }
