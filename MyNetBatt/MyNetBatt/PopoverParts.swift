@@ -136,19 +136,14 @@ struct PopoverShell<Trailing: View, Content: View, Footer: View>: View {
     }
 }
 
-/// 小視窗的底部按鈕：結束程式、選單列小工具開關、設定、打開監控中心對應的分頁。
+/// 小視窗的底部按鈕：結束程式、打開監控中心對應的分頁。
 struct PopoverFooter: View {
-    let monitor: SystemMonitor
     let module: BarModule
     let openDashboard: (MainTab) -> Void
 
     var body: some View {
         Button("結束程式") { NSApplication.shared.terminate(nil) }
         Spacer()
-        Text("啟用").font(.caption).foregroundStyle(.secondary)
-        Toggle("啟用", isOn: monitor.barEnabledBinding(module)).labelsHidden().toggleStyle(.switch).tint(.green).controlSize(.mini)
-        Button { openDashboard(.settings) } label: { Image(systemName: "gearshape.fill").foregroundStyle(.secondary) }
-            .buttonStyle(.plain).help("設定").accessibilityLabel("設定")
         Button("在監控中心查看") { openDashboard(module.tab) }
     }
 }

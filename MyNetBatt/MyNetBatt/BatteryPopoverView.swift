@@ -63,7 +63,7 @@ struct BatteryPopoverView: View {
                 }
             }
         } footer: {
-            PopoverFooter(monitor: monitor, module: .battery, openDashboard: openDashboard)
+            PopoverFooter(module: .battery, openDashboard: openDashboard)
         }
     }
 

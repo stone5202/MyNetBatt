@@ -4,6 +4,12 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.0.1] - 2026-12-24
+
+### Improvements
+
+- The network, battery, CPU, memory, and storage popovers have a simpler footer. The On switch and the gear button are gone, leaving Quit and Open in Dashboard. To hide a widget, go to Settings › Menu Bar Widgets and drag it to Hidden.
+
 ## [5.0] - 2026-12-23
 
 Know your displays and cables. This release adds display details, cable checks and names, and charging power and sleep history. Menu bar widgets can be combined any way you like, each with its own popover, and there is a new icon.

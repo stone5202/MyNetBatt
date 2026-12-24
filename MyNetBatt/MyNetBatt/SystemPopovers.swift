@@ -53,7 +53,7 @@ struct CPUPopoverView: View {
             TopAppsCard(title: "最耗 CPU 的 App", apps: monitor.topCpuApps) { String(format: "%.1f%%", $0) }
                 .help("占整台 Mac 所有核心的百分比")
         } footer: {
-            PopoverFooter(monitor: monitor, module: .cpu, openDashboard: openDashboard)
+            PopoverFooter(module: .cpu, openDashboard: openDashboard)
         }
     }
 }
@@ -105,7 +105,7 @@ struct MemoryPopoverView: View {
             }
             TopAppsCard(title: "最占記憶體的 App", apps: monitor.topMemoryApps) { Self.gigabytes($0) }
         } footer: {
-            PopoverFooter(monitor: monitor, module: .memory, openDashboard: openDashboard)
+            PopoverFooter(module: .memory, openDashboard: openDashboard)
         }
     }
 
@@ -177,7 +177,7 @@ struct StoragePopoverView: View {
             }
             foldersCard
         } footer: {
-            PopoverFooter(monitor: monitor, module: .disk, openDashboard: openDashboard)
+            PopoverFooter(module: .disk, openDashboard: openDashboard)
         }
     }
 

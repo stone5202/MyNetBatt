@@ -79,7 +79,7 @@ struct NetworkPopoverView: View {
                 }
             }
         } footer: {
-            PopoverFooter(monitor: monitor, module: .network, openDashboard: openDashboard)
+            PopoverFooter(module: .network, openDashboard: openDashboard)
         }
         .tint(monitor.accentColor)
     }

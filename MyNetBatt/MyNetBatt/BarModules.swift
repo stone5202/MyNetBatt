@@ -76,7 +76,7 @@ extension SystemMonitor {
 
     func isBarModuleOn(_ module: BarModule) -> Bool { barLayout.groupIndex(of: module) != nil }
 
-    /// 小視窗底部的「啟用」與第一次使用導覽的開關；打開時自成一個項目，放在最左邊（系統放新項目的位置）。
+    /// 第一次使用導覽的開關；打開時自成一個項目，放在最左邊（系統放新項目的位置）。
     func barEnabledBinding(_ module: BarModule) -> Binding<Bool> {
         Binding(get: { self.isBarModuleOn(module) }, set: { on in
             guard on != self.isBarModuleOn(module) else { return }
