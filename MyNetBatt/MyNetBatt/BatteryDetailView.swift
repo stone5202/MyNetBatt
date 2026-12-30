@@ -18,22 +18,10 @@ struct BatteryDetailView: View {
             }
 
             HStack(spacing: 20) {
-                if monitor.isLowBatteryWarning {
-                    Image(systemName: monitor.batteryIcon)
-                        .resizable().scaledToFit().frame(height: 50)
-                        .symbolRenderingMode(.monochrome)
-                        .foregroundStyle(.red)
-                } else if monitor.isPluggedIn {
-                    Image(systemName: monitor.batteryIcon)
-                        .resizable().scaledToFit().frame(height: 50)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.primary, .primary, monitor.batteryColor)
-                } else {
-                    Image(systemName: monitor.batteryIcon)
-                        .resizable().scaledToFit().frame(height: 50)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(monitor.batteryColor, .primary)
-                }
+                BatteryGlyph(
+                    level: monitor.batPct, fill: monitor.displayedBatteryColor, plugged: monitor.isPluggedIn,
+                    outline: monitor.isLowBatteryWarning ? .red : .primary, height: 50
+                )
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(monitor.batPct)%")
                         .font(.system(size: 40, weight: .bold).monospacedDigit())

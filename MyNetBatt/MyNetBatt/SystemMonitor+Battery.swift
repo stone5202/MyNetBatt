@@ -138,24 +138,7 @@ extension SystemMonitor {
                 cycle = String(c)
             }
 
-            var tIcon = "battery.100"
-            // 接著電源就顯示閃電：充滿或最佳化充電暫停時 IsCharging 為 false，但仍在使用外部電源。
-            if tempPlugged {
-                tIcon = "battery.100.bolt"
-            } else if tempPct > 80 {
-                tIcon = "battery.100"
-            } else if tempPct > 60 {
-                tIcon = "battery.75"
-            } else if tempPct > 35 {
-                tIcon = "battery.50"
-            } else if tempPct > 15 {
-                tIcon = "battery.25"
-            } else {
-                tIcon = "battery.0"
-            }
-
             let fSource = tempCharging ? String(localized: "充電中") : (tempPlugged ? String(localized: "已接上電源") : String(localized: "放電中"))
-            let fIcon = tIcon
             let fWatts = wattsStr
             let fPct = tempPct
             let fCycle = cycle
@@ -212,7 +195,6 @@ extension SystemMonitor {
                 self.assignIfChanged(\.batTempDouble, fTempD)
                 self.assignIfChanged(\.batWatts, fWatts)
                 if let fCycle, !fCycle.isEmpty { self.batCycle = fCycle }
-                self.assignIfChanged(\.batteryIcon, fIcon)
                 self.assignIfChanged(\.isCharging, isChg)
                 let plugChanged = self.isPluggedIn != isPlugged
                 self.assignIfChanged(\.isPluggedIn, isPlugged)

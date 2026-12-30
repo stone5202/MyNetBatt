@@ -232,7 +232,6 @@ final class SystemMonitor {
     var tempDisplayInFahrenheit: Bool = UserDefaults.standard.bool(forKey: "tempDisplayInFahrenheit") {
         didSet { UserDefaults.standard.set(tempDisplayInFahrenheit, forKey: "tempDisplayInFahrenheit") }
     }
-    var batteryIcon: String = "battery.100"
     var batteryColor: Color = .green
     var batteryPowerSource: String = String(localized: "讀取中...")
     var batHealth: String = "--"

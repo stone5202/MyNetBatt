@@ -109,26 +109,10 @@ struct BatteryBarView: View {
             }
             // 百分比和圖示都關掉時仍顯示圖示，才看得到、點得到。
             if monitor.showBatIcon || !monitor.showBatText {
-                if monitor.batIconLarge {
-                    BatteryGlyph(
-                        level: monitor.batPct, fill: monitor.displayedBatteryColor, plugged: monitor.isPluggedIn,
-                        outline: monitor.isLowBatteryWarning ? .red : .primary
-                    )
-                } else if monitor.isLowBatteryWarning {
-                    // Monochrome colors every layer, including the outline of
-                    // battery.0 when the symbol has no visible fill remaining.
-                    Image(systemName: monitor.batteryIcon)
-                        .symbolRenderingMode(.monochrome)
-                        .foregroundStyle(.red)
-                } else if monitor.isPluggedIn {
-                    Image(systemName: monitor.batteryIcon)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.primary, .primary, monitor.batteryColor)
-                } else {
-                    Image(systemName: monitor.batteryIcon)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(monitor.batteryColor, .primary)
-                }
+                BatteryGlyph(
+                    level: monitor.batPct, fill: monitor.displayedBatteryColor, plugged: monitor.isPluggedIn,
+                    outline: monitor.isLowBatteryWarning ? .red : .primary, height: monitor.batIconLarge ? 12.5 : 9
+                )
             }
         }
         .padding(.horizontal, 2).frame(maxHeight: .infinity)
@@ -243,51 +227,63 @@ struct PortsBarView: View {
     }
 }
 
-/// 與系統電池圖示同尺寸的自繪圖示（含正極約 27×12.5 pt），電量依實際百分比連續填充。
+/// 自繪的電池圖示，預設與系統電池圖示同尺寸（含正極約 27×12.5 pt），電量依實際百分比連續填充。
 /// 接上電源時閃電會超出外框上下緣，並在外框與填色上留出一圈間隙。
+/// 外框與填色共用同一張畫布與座標，避免分開排版時像素捨入不同而錯開。
 struct BatteryGlyph: View {
     let level: Int
     let fill: Color
     let plugged: Bool
     var outline: Color = .primary
     var height: CGFloat = 12.5
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
-        let width = height * 2.0
-        let line = max(1, height * 0.1)
-        let inset = line + height * 0.09
+        let scale = max(1, displayScale)
+        let pixels = { (value: CGFloat) -> CGFloat in max(1, (value * scale).rounded(.toNearestOrEven)) / scale }
+        // 高度取偶數像素，在 22 點高的選單列項目裡才能剛好置中。
+        let evenPixels = { (value: CGFloat) -> CGFloat in max(1, (value * scale / 2).rounded()) * 2 / scale }
+        let shell = CGSize(width: pixels(height * 2), height: evenPixels(height))
+        let line = pixels(height * 0.1)
+        let inset = line + pixels(height * 0.09)
+        // 上下留給閃電超出外框的部分，多一個像素給反鋸齒。
+        let boltSize = CGSize(width: height * 0.6, height: height * 1.22)
+        let margin = (max(0, (boltSize.height - shell.height) / 2 * scale).rounded(.up) + 1) / scale
+        let gap = pixels(height * 0.07)
+        let tip = CGSize(width: pixels(height * 0.12), height: evenPixels(shell.height * 0.36))
         let fraction = CGFloat(max(0, min(100, level))) / 100
-        let bolt = BatteryBoltShape()
-        HStack(spacing: height * 0.07) {
-            ZStack {
-                ZStack {
-                    RoundedRectangle(cornerRadius: height * 0.3, style: .continuous)
-                        .strokeBorder(outline.opacity(0.55), lineWidth: line)
-                    RoundedRectangle(cornerRadius: height * 0.15, style: .continuous)
-                        .fill(fill)
-                        .frame(width: max(height * 0.15, (width - inset * 2) * fraction))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(inset)
-                }
-                .frame(width: width, height: height)
 
-                if plugged {
-                    bolt.stroke(style: StrokeStyle(lineWidth: height * 0.26, lineJoin: .round))
-                        .frame(width: height * 0.6, height: height * 1.22)
-                        .blendMode(.destinationOut)
-                    bolt.fill(outline)
-                        .frame(width: height * 0.6, height: height * 1.22)
-                }
+        Canvas { context, _ in
+            let frame = CGRect(origin: CGPoint(x: 0, y: margin), size: shell)
+            context.stroke(
+                Path(roundedRect: frame.insetBy(dx: line / 2, dy: line / 2), cornerRadius: height * 0.3 - line / 2, style: .continuous),
+                with: .color(outline.opacity(0.55)), lineWidth: line
+            )
+            if fraction > 0 {
+                var bar = frame.insetBy(dx: inset, dy: inset)
+                bar.size.width = max(1 / scale, bar.width * fraction)
+                context.fill(Path(roundedRect: bar, cornerRadius: min(height * 0.15, bar.width / 2), style: .continuous), with: .color(fill))
             }
-            .frame(width: width, height: height * 1.3)
-            .compositingGroup()
 
             // 正極：右側為圓角的半膠囊形。
-            UnevenRoundedRectangle(bottomTrailingRadius: height * 0.12, topTrailingRadius: height * 0.12)
-                .fill(outline.opacity(0.55))
-                .frame(width: height * 0.11, height: height * 0.36)
+            let tipRect = CGRect(x: frame.maxX + gap, y: frame.midY - tip.height / 2, width: tip.width, height: tip.height)
+            let tipShape = UnevenRoundedRectangle(bottomTrailingRadius: height * 0.12, topTrailingRadius: height * 0.12)
+            context.fill(tipShape.path(in: tipRect), with: .color(outline.opacity(0.55)))
+
+            if plugged {
+                let bolt = BatteryBoltShape().path(in: CGRect(
+                    x: frame.midX - boltSize.width / 2, y: frame.midY - boltSize.height / 2, width: boltSize.width, height: boltSize.height
+                ))
+                var cutout = context
+                cutout.blendMode = .destinationOut
+                cutout.stroke(bolt, with: .color(.black), style: StrokeStyle(lineWidth: height * 0.26, lineJoin: .round))
+                context.fill(bolt, with: .color(outline))
+            }
         }
-        .frame(height: height)
+        .frame(width: shell.width + gap + tip.width, height: shell.height + margin * 2)
+        .padding(.vertical, -margin)
+        // 電量與供電狀態由旁邊的文字或選單列按鈕說明。
+        .accessibilityHidden(true)
     }
 }
 

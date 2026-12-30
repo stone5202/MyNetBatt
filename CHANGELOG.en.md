@@ -4,6 +4,19 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.1.2] - 2026-12-30
+
+### Fixes
+
+- The green level in the menu bar battery icon sat slightly too high instead of being centered in the outline.
+- With "Use System-Sized Battery Icon" turned off, the outline turned green and the inside turned black. The large icon on the Battery page had the same problem.
+- At very low charge, the icon showed more battery than was actually left.
+
+### Improvements
+
+- The smaller battery icon now shows the exact percentage instead of moving in steps.
+- VoiceOver reads the battery level and power status even when only the battery icon is shown.
+
 ## [5.1.1] - 2026-12-30
 
 ### Fixes

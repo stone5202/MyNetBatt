@@ -106,6 +106,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         
         syncBarItems()
+        trackBatteryAccessibility()
 
         IntroWindowController.shared.onOpenMainWindow = { [weak self] in self?.openSettingsWindow() }
         NotificationCenter.default.addObserver(forName: .showWhatsNew, object: nil, queue: .main) { [weak self] _ in
@@ -229,9 +230,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             guard let button = item.button else { continue }
             button.setAccessibilityLabel(modules.map(\.title).joined(separator: String(localized: "、")))
             if button.subviews.isEmpty { button.addSubview(NSHostingView(rootView: BarSlotView(monitor: monitor, slot: slot).allowsHitTesting(false))) }
-            button.subviews.first?.frame = NSRect(x: 0, y: 0, width: width, height: 22)
+            // 按鈕目前就是 22 點高；高度不同時仍保持垂直置中。
+            button.subviews.first?.frame = NSRect(x: 0, y: (button.bounds.height - 22) / 2, width: width, height: 22)
+            button.subviews.first?.autoresizingMask = [.minYMargin, .maxYMargin]
             // 項目裡少了一個小工具時，開著的小視窗可能換了一頁。
             if openModules[slot] != nil { openModules[slot] = BarPopoverView.current(monitor, slot) }
+        }
+        updateBatteryAccessibility()
+    }
+
+    /// 選單列可能只顯示電池圖示，讓 VoiceOver 也讀得到電量與供電狀態。
+    private func updateBatteryAccessibility() {
+        let value = "\(monitor.batPct)%\(String(localized: "、"))\(monitor.batteryPowerSource)"
+        for (slot, item) in barItems {
+            item.button?.setAccessibilityValue(monitor.barLayout.modules(in: slot).contains(.battery) ? value : nil)
+        }
+    }
+
+    /// 電量或供電狀態改變時更新一次，再等下一次改變。
+    private func trackBatteryAccessibility() {
+        withObservationTracking {
+            _ = (monitor.batPct, monitor.batteryPowerSource)
+        } onChange: { [weak self] in
+            DispatchQueue.main.async {
+                self?.updateBatteryAccessibility()
+                self?.trackBatteryAccessibility()
+            }
         }
     }
 
