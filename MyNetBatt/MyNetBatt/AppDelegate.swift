@@ -315,9 +315,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// 目前這次滑鼠點擊在按鈕座標裡的位置；不是滑鼠點擊時為 nil。
+    /// 選單列項目收到的點擊事件，位置一律是整個項目的正中央，所以要看滑鼠實際在哪裡。
     private func clickPoint(in button: NSStatusBarButton) -> NSPoint? {
         guard let event = NSApp.currentEvent, [.leftMouseDown, .leftMouseUp].contains(event.type), let window = button.window else { return nil }
-        return button.convert(event.window === window ? event.locationInWindow : window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
+        return button.convert(window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
     }
 
     private func makePopover(_ slot: Int) -> NSPopover {
@@ -328,7 +329,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 小視窗開著時點選單列，系統只會關閉小視窗、不會通知按鈕；點的是合併項目的另一格時，關完就接著打開那一頁。
         NotificationCenter.default.publisher(for: NSPopover.willCloseNotification, object: popover)
             .sink { [weak self] _ in
-                guard let self, let button = barItems[slot]?.button, let point = clickPoint(in: button), button.bounds.contains(point),
+                guard let self, let button = barItems[slot]?.button, NSApp.currentEvent?.window === button.window, let point = clickPoint(in: button),
                       let clicked = module(in: slot, at: point.x), let current = openModules[slot], clicked != current else { return }
                 reopen(slot, clicked)
             }

@@ -142,7 +142,8 @@ struct MetricBarView: View {
     let module: BarModule
     var compact = false
 
-    static let width: CGFloat = 54
+    /// 剛好放下圖示和兩位數；100% 時數字略縮，不為了少見的情況一直占著位置。
+    static let width: CGFloat = 46
 
     /// level：0 正常、1 偏高、2 很高。記憶體用掉六七成是常態，所以看記憶體壓力而不是百分比。
     private var info: (symbol: String, label: String, value: Double, level: Int) {
@@ -166,9 +167,9 @@ struct MetricBarView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             } else {
-                HStack(spacing: 3) {
+                HStack(spacing: 2) {
                     Image(systemName: info.symbol).font(.system(size: 12, weight: .medium))
-                    percent.font(.system(size: 12, weight: .medium).monospacedDigit())
+                    percent.font(.system(size: 12, weight: .medium).monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
         }

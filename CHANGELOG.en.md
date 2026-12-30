@@ -4,6 +4,16 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.1.1] - 2026-12-30
+
+### Fixes
+
+- Clicking any widget in a combined menu bar item always opened the same popover. Each widget now opens its own, and clicking another one while a popover is open switches to it.
+
+### Improvements
+
+- The CPU, memory, and storage widgets take up less room in the menu bar when shown on their own, with less empty space on each side.
+
 ## [5.1] - 2026-12-24
 
 The floating window gains GPU and four styles, and Settings has been redesigned.
