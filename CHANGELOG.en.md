@@ -4,6 +4,14 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.2.1] - 2027-01-01
+
+- Fixed a spurious 4,295 W charger reading and cable warning that could appear when both a powered display and a charger were connected.
+- Fixed an issue where a widget reappearing in the menu bar could change the saved order.
+- Pressing several popover shortcuts in quick succession now opens only the last widget. Press the same shortcut again while the widget is appearing to cancel.
+- If macOS cannot display a popover, MyNetBatt opens the corresponding page in the monitor window and releases the temporary menu bar item.
+- Fixed an issue where the network widget could remain visible after signing in to a network with the Wi‑Fi icon disabled or the network page open.
+
 ## [5.2] - 2027-01-01
 
 Menu bar widgets can now tuck behind an arrow, appear only when something needs your attention, and switch to a second setup with an external display or power. All of these are off by default, so your menu bar looks the same after updating.

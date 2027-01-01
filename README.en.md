@@ -10,7 +10,7 @@
 
 MyNetBatt is a native macOS menu bar system monitor that brings battery, network, system performance, storage, and accessories together in one interface.
 
-> **5.2: A menu bar with only what you need.** Widgets can tuck behind an arrow, appear only when something needs your attention, and switch to a second layout and style with an external display or power. There's also a Bars style, a Wi‑Fi signal icon, and keyboard shortcuts for popovers.
+> **5.2.1** Fixes charger readings, cable warnings, popover shortcuts, and network widget visibility after reconnecting.
 >
 > 5.1 redesigned the floating window and Settings. The floating window now shows GPU and comes in four styles. Settings has been reorganized, with a live preview while you adjust menu bar widgets, and the sidebar in the monitor window can be hidden.
 >
@@ -24,7 +24,7 @@ MyNetBatt is a native macOS menu bar system monitor that brings battery, network
 >
 > 4.0 was the full redesign: a completely new monitor window with an Overview page, six desktop widgets, accessory battery levels, folder sizes and large files, an English interface, and a welcome tour.
 >
-> Current version: 5.2 · Interface languages: Traditional Chinese, English
+> Current version: 5.2.1 · Interface languages: Traditional Chinese, English
 
 See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/stone5202/MyNetBatt/releases) for the changes in each version. The changelog is also available in [Traditional Chinese](CHANGELOG.md).
 

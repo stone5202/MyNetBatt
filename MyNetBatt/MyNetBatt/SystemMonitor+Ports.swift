@@ -369,9 +369,10 @@ nonisolated extension SystemReaders {
         guard let menu = adapter["UsbHvcMenu"] as? [[String: Any]] else { return [] }
         let activeIndex = (adapter["UsbHvcHvcIndex"] as? NSNumber)?.intValue
         return menu.compactMap { item -> ChargerProfile? in
+            // UsbHvcMenu 有時以 0xFFFF 填入無效檔位，只採用 USB‑PD 範圍內的電壓與電流。
             guard let index = (item["Index"] as? NSNumber)?.intValue,
-                  let millivolts = (item["MaxVoltage"] as? NSNumber)?.doubleValue, millivolts > 0,
-                  let milliamps = (item["MaxCurrent"] as? NSNumber)?.doubleValue, milliamps > 0 else { return nil }
+                  let millivolts = (item["MaxVoltage"] as? NSNumber)?.doubleValue, millivolts > 0, millivolts <= 48_000,
+                  let milliamps = (item["MaxCurrent"] as? NSNumber)?.doubleValue, milliamps > 0, milliamps <= 5_000 else { return nil }
             return ChargerProfile(id: index, volts: millivolts / 1000, amps: milliamps / 1000, isActive: index == activeIndex)
         }
         .sorted { $0.watts < $1.watts }

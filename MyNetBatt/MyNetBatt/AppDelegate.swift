@@ -20,6 +20,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private var barOrder: [Int] = []
     /// 已經和選單列對齊過的排列；不同時才需要重新分配內容。
     private var arrangedLayout: [[BarModule]]?
+    private var needsBarRealignment = false
     /// 目前開著的小視窗各顯示哪個小工具，用來決定哪些取樣要加快。
     private var openModules: [Int: BarModule] = [:] { didSet { updatePopoverSampling() } }
     /// 小視窗關閉後要接著打開的那一頁（點了合併項目的另一格）。
@@ -218,6 +219,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func openSettingsWindow() {
         if settingsWindow == nil { setupSettingsWindow() }
+        if pendingPopover != nil { pendingPopover = nil }
         settingsWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -226,6 +228,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// 讓選單列上的項目和設定一致。隱藏的項目只留位置、不留畫面，不會在背景跟著取樣結果重繪。
     @objc func syncBarItems() {
+        let sameLayout = arrangedLayout == monitor.barLayout.arrangement
         alignBarContent()
         for slot in BarModule.allCases.indices {
             let modules = monitor.visibleBarModules(in: slot)
@@ -236,6 +239,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 item.button?.subviews.forEach { $0.removeFromSuperview() }
                 continue
             }
+            if sameLayout, barItems[slot]?.isVisible != true { needsBarRealignment = true }
             let item = barItems[slot] ?? makeBarItem(slot)
             let width = monitor.barWidth(of: modules)
             if item.length != width { item.length = width }
@@ -248,6 +252,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             button.subviews.first?.autoresizingMask = [.minYMargin, .maxYMargin]
             // 項目裡少了一個小工具時，開著的小視窗可能換了一頁。
             if openModules[slot] != nil { openModules[slot] = BarPopoverView.current(monitor, slot) }
+        }
+        // 系統重新顯示隱藏項目時，可能把它放到最左邊。等位置穩定再依設定分配內容，
+        // 避開開著的小視窗，否則會把使用中的頁面換掉。
+        if needsBarRealignment, pendingPopover == nil, openModules.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                guard let self, needsBarRealignment, pendingPopover == nil, openModules.isEmpty else { return }
+                needsBarRealignment = false
+                readBarOrder()
+                assignBarSlots()
+            }
         }
         syncBarToggle()
         updateBarAccessibility()
@@ -270,7 +284,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.toolTip = title
     }
 
-    @objc private func barToggleClicked() { monitor.barExpanded.toggle() }
+    @objc private func barToggleClicked() {
+        if pendingPopover != nil { pendingPopover = nil }
+        monitor.barExpanded.toggle()
+    }
 
     /// 選單列可能只顯示圖示，讓 VoiceOver 也讀得到電量、供電狀態與 Wi‑Fi 訊號。
     private func updateBarAccessibility() {
@@ -304,6 +321,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func alignBarContent() {
         let layout = monitor.barLayout
         guard layout.arrangement != arrangedLayout else { return }
+        needsBarRealignment = false
         let isFirst = arrangedLayout == nil
         arrangedLayout = layout.arrangement
         for slot in layout.groups.map(\.slot).sorted() where !barOrder.contains(slot) { barOrder.insert(slot, at: 0) }
@@ -323,6 +341,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// 使用者按住 ⌘ 在選單列上拖過項目後，讓設定頁的順序跟著實際位置；選單列本身不會變。
     private func adoptBarOrder() {
+        guard !needsBarRealignment else { return }
         readBarOrder()
         var layout = monitor.barLayout
         layout.adoptOrder(slotsLeftToRight: barOrder)
@@ -336,7 +355,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func readBarOrder() {
         let visible = barOrder.filter { barItems[$0]?.isVisible == true }
         let positions = visible.compactMap { slot in
-            barItems[slot]?.button?.window.flatMap { window in window.screen.map { (slot: slot, x: window.frame.minX, screen: $0.frame) } }
+            barItems[slot]?.button?.window.flatMap { window in window.frame.isEmpty ? nil : window.screen.map { (slot: slot, x: window.frame.minX, screen: $0.frame) } }
         }
         guard positions.count == visible.count, Set(positions.map(\.x)).count == visible.count,
               positions.allSatisfy({ $0.screen == positions.first?.screen }) else { return }
@@ -355,6 +374,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func barItemClicked(_ sender: NSStatusBarButton) {
+        if pendingPopover != nil { pendingPopover = nil }
         guard let slot = barItems.first(where: { $0.value.button === sender })?.key, let module = clickedModule(slot, sender) else { return }
         // 以 openModules 判斷而不是 isShown：小視窗開始關閉後 isShown 就是 false，但要等 didClose 才算關完，
         // 這之前再打開會被接著來的 didClose 清掉。
@@ -422,13 +442,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// 小視窗開著的項目維持原樣，不會因為狀況解除或收合而突然消失；關閉後才恢復。
     private func pinOpenModules() {
-        monitor.barPinned = Set(openModules.keys.flatMap(monitor.visibleBarModules) + openModules.values + [pendingModule].compactMap { $0 })
+        monitor.barPinned = Set(openModules.keys.flatMap(monitor.visibleBarModules) + openModules.values + [pendingPopover?.module].compactMap { $0 })
     }
     /// 快捷鍵要打開的小工具剛顯示出來，還在等系統排好位置。
-    private var pendingModule: BarModule? { didSet { pinOpenModules() } }
+    private var pendingPopover: (module: BarModule, id: UUID)? { didSet { pinOpenModules() } }
 
     /// 用快捷鍵打開或關閉小視窗；目前沒出現的小工具會先顯示出來。
     private func togglePopover(_ module: BarModule) {
+        // 再按同一鍵取消，改按其他鍵則由新請求接手。即使按 A、B、A，第一個 A 也不能提前開啟。
+        if let pending = pendingPopover {
+            pendingPopover = nil
+            if pending.module == module { return }
+        }
         guard let slot = monitor.barLayout.groups.first(where: { $0.modules.contains(module) })?.slot else {
             return openDashboard(module.tab, section: .ports)
         }
@@ -438,22 +463,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         for popover in barPopovers.values where popover.isShown { popover.performClose(nil) }
         guard !monitor.isBarModuleShown(module) else { return open(slot, module) }
-        pendingModule = module
+        let id = UUID()
+        pendingPopover = (module, id)
         // 等系統把剛出現的項目排好位置，小視窗才會對準它。
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-            guard let self, pendingModule == module else { return }
+            guard let self, pendingPopover?.id == id else { return }
             if openModules[slot] == nil, monitor.barLayout.modules(in: slot).contains(module) { open(slot, module) }
-            pendingModule = nil
+            pendingPopover = nil
         }
     }
 
     private func open(_ slot: Int, _ module: BarModule) {
         adoptBarOrder()
-        guard let button = barItems[slot]?.button else { return }
+        // 選單列空間不足或切換螢幕時，系統可能給出高度為零的視窗，無法定位小視窗。
+        guard let button = barItems[slot]?.button, let window = button.window, !window.frame.isEmpty else {
+            pinOpenModules()
+            return openDashboard(module.tab, section: .ports)
+        }
         let popover = barPopovers[slot] ?? makePopover(slot)
         select(module, in: slot)
         pinOpenModules()
-        let maxHeight = Self.maxPopoverHeight(on: button.window?.screen)
+        let maxHeight = Self.maxPopoverHeight(on: window.screen)
         if popover.contentViewController == nil {
             popover.contentViewController = NSHostingController(rootView: BarPopoverView(
                 monitor: monitor, slot: slot, maxHeight: maxHeight,
@@ -470,6 +500,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 }))
         }
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        // 若系統沒有顯示小視窗，就不會收到 didClose；立即還原取樣與暫時顯示的項目。
+        guard popover.isShown else {
+            popover.contentViewController = nil
+            openModules[slot] = nil
+            pinOpenModules()
+            return openDashboard(module.tab, section: .ports)
+        }
         // 小視窗不是作用中的視窗時，開關與進度條會以灰色的非作用中外觀顯示，要點一下才上色。
         // 啟用 App 是非同步的，要等它成為作用中的 App 之後，小視窗才能成為主要視窗。
         NSApp.activate(ignoringOtherApps: true)

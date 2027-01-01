@@ -21,7 +21,8 @@ extension SystemMonitor {
                     fetchPerAppNetworkTraffic()
                 }
                 // 訊號強度與傳輸率變動頻繁，只在網路畫面開著時跟著更新。
-                if !perAppUsageViewers.isEmpty { fetchWiFiInfo() } else { refreshWiFiSignalIfNeeded() }
+                if !perAppUsageViewers.isEmpty { fetchWiFiInfo() }
+                refreshWiFiSignalIfNeeded()
                 // 只是檢查是否該取樣，不會 spawn 子程序；畫面打開後最多 2 秒內就會切換成快速取樣。
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }

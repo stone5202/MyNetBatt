@@ -183,12 +183,13 @@ extension SystemMonitor {
         .resolve(link: networkLink, poweredOn: wifiPoweredOn, bars: wifiInfo.map { Self.signalBars(rssi: $0.rssi) }, captiveProblem: captiveProblem)
     }
 
-    /// 選單列顯示 Wi‑Fi 訊號時，每 10 秒更新一次；沒顯示就不讀。
+    /// 網路頁面已自行更新訊號，但「沒有網路時」即使沒開訊號圖示也需要確認連線恢復。
     func refreshWiFiSignalIfNeeded() {
-        guard showWiFiSignal, isBarModuleOn(.network), Date().timeIntervalSince(lastWiFiSignalCheck) >= 10 else { return }
+        guard isBarModuleOn(.network), showWiFiSignal || barRule(.network) == .attention,
+              Date().timeIntervalSince(lastWiFiSignalCheck) >= 10 else { return }
         lastWiFiSignalCheck = Date()
-        fetchWiFiInfo()
-        // 自動登入清單是空的時不會定時檢查，登入後驚嘆號會一直留著；有問題時才再查，恢復後就停。
+        if showWiFiSignal, perAppUsageViewers.isEmpty { fetchWiFiInfo() }
+        // 沒有啟用的自動登入規則時，引擎不會定時檢查；有問題才再查，恢復後就停。
         if captiveProblem, !CaptiveStore.shared.rules.contains(where: \.enabled) { CaptiveEngine.shared.scheduleCheck(after: 0) }
     }
 }
