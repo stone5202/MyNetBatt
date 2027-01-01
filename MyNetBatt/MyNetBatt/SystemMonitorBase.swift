@@ -44,6 +44,12 @@ final class SystemMonitor {
     var netChartWidth: CGFloat { netChartWide ? 56 : 30 }
     var netChartPoints: Int { netChartWide ? 14 : 6 }
     static let metricColumnWidth: CGFloat = 30
+    /// 直條樣式：CPU、記憶體、儲存空間、電池各有一根直條，平常單色，偏高才變色；關閉時是標準樣式。
+    var barGauge: Bool = storedSetting("barGauge", false) { didSet { UserDefaults.standard.set(barGauge, forKey: "barGauge"); layoutChanged.send() } }
+    /// 在網路小工具最前面顯示 Wi‑Fi 訊號，可以取代系統的 Wi‑Fi 圖示。
+    var showWiFiSignal: Bool = storedSetting("showWiFiSignal", false) {
+        didSet { UserDefaults.standard.set(showWiFiSignal, forKey: "showWiFiSignal"); layoutChanged.send(); if showWiFiSignal { fetchWiFiInfo() } }
+    }
     /// 以系統電池圖示的尺寸自繪（約 27×12.5 pt）；關閉時使用較小的 SF Symbol。
     var batIconLarge: Bool = storedSetting("batIconLarge", true) { didSet { UserDefaults.standard.set(batIconLarge, forKey: "batIconLarge"); layoutChanged.send() } }
 
@@ -342,6 +348,12 @@ final class SystemMonitor {
     static let otherProcessesName = String(localized: "其他程序")
     /// 未連上 Wi‑Fi 時為 nil。
     var wifiInfo: WiFiInfo?
+    var wifiPoweredOn = true
+    /// 目前對外連線用的是哪一種網路；nil 為還不知道。
+    var networkLink: NetworkLink?
+    /// Wi‑Fi 自動登入檢查到需要登入，或連上了但沒有網路。
+    var captiveProblem = false
+    @ObservationIgnored var lastWiFiSignalCheck = Date.distantPast
     @ObservationIgnored var wifiLocationAuthorizer: WiFiLocationAuthorizer?
     var networkInterfaceName: String = "--"
     var networkLocalIP: String = "--"
@@ -551,12 +563,16 @@ final class SystemMonitor {
     /// 各種網速樣式（NetSpeedLabel.styleNames）的寬度；4、5 是兩欄並排。
     /// 狀態列項目的長度與畫面共用同一個值；compact：和其他小工具合併，兩行樣式的字級較大。
     func netSpeedTextWidth(style: Int, compact: Bool = false) -> CGFloat {
+        if barGauge && style == 0 { return GaugeSpeedLines.width(narrow: netBarCompact) }
         let twoLine = style == 0 || style == 5
         var width: CGFloat = twoLine ? (netBarCompact ? 32 : 40) : (netBarCompact ? 42 : 56)
-        if showNetArrow { width += twoLine ? 8 : 10 }
+        if showsNetArrow { width += twoLine ? 8 : 10 }
         if compact && twoLine { width += 4 }
         return style >= 4 ? width * 2 + 6 : width
     }
+
+    /// 直條樣式的網速是單色，要靠箭頭分辨上傳與下載。
+    var showsNetArrow: Bool { showNetArrow || barGauge }
 
     /// 選單列顯示的網速文字；窄版省略空白與「/s」。
     func barSpeedText(upload: Bool) -> String {
@@ -568,7 +584,7 @@ final class SystemMonitor {
         if netBarCompact {
             text = text.replacingOccurrences(of: "/s", with: "").replacingOccurrences(of: " ", with: "")
         }
-        return showNetArrow ? "\(arrow) \(text)" : text
+        return showsNetArrow ? "\(arrow) \(text)" : text
     }
 
     var displayedBatteryColor: Color {

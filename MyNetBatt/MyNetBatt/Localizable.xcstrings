@@ -1591,6 +1591,40 @@
         }
       }
     },
+    "Wi‑Fi 訊號 %lld 格，共 3 格": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi signal: %lld of 3 bars"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi 訊號 %lld 格，共 3 格"
+          }
+        }
+      }
+    },
+    "Wi‑Fi 訊號圖示": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi Signal Icon"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi 訊號圖示"
+          }
+        }
+      }
+    },
     "Wi‑Fi 詳情": {
       "extractionState": "manual",
       "localizations": {
@@ -1604,6 +1638,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wi‑Fi 詳情"
+          }
+        }
+      }
+    },
+    "Wi‑Fi 需要登入或沒有網路": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi needs sign-in or has no internet"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi 需要登入或沒有網路"
           }
         }
       }
@@ -2862,6 +2913,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "修復 Helper"
+          }
+        }
+      }
+    },
+    "個人熱點": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal Hotspot"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人熱點"
           }
         }
       }
@@ -8296,6 +8364,23 @@
         }
       }
     },
+    "有線網路": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wired Network"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有線網路"
+          }
+        }
+      }
+    },
     "有資料夾無法完整讀取，請在「資料夾大小」查看標示並允許存取後重新掃描。": {
       "extractionState": "manual",
       "localizations": {
@@ -8615,6 +8700,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "極佳"
+          }
+        }
+      }
+    },
+    "標準": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準"
           }
         }
       }
@@ -10225,6 +10327,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "直接送出不適用（%@），改用網頁方式"
+          }
+        }
+      }
+    },
+    "直條": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bars"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直條"
+          }
+        }
+      }
+    },
+    "直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bars: the bar on the left shows usage. Numbers stay monochrome and turn orange or red with the bar only when usage is high."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。"
           }
         }
       }
@@ -15706,6 +15842,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示箭頭"
+          }
+        }
+      }
+    },
+    "顯示訊號強弱、個人熱點、有線網路，以及需要登入或沒有網路；可以取代系統的 Wi‑Fi 圖示": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows signal strength, Personal Hotspot, wired networks, and when sign-in is required or there is no internet. Can replace the system Wi‑Fi icon."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示訊號強弱、個人熱點、有線網路，以及需要登入或沒有網路；可以取代系統的 Wi‑Fi 圖示"
           }
         }
       }

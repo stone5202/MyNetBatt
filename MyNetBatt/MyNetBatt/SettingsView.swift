@@ -303,8 +303,34 @@ struct SettingsDetailView: View {
     // MARK: 選單列
     @ViewBuilder
     private var menuBarSections: some View {
+        Section {
+            HStack(spacing: 8) {
+                PreviewTile(title: "標準", selected: !monitor.barGauge, tint: monitor.accentColor, height: 26) {
+                    monitor.barGauge = false
+                } content: {
+                    HStack(spacing: SystemMonitor.barSpacing) {
+                        MetricBarView(monitor: monitor, module: .cpu, compact: true).frame(width: SystemMonitor.metricColumnWidth)
+                        BatteryBarView(monitor: monitor, compact: true)
+                    }
+                }
+                PreviewTile(title: "直條", selected: monitor.barGauge, tint: monitor.accentColor, height: 26) {
+                    monitor.barGauge = true
+                } content: {
+                    HStack(spacing: SystemMonitor.barSpacing) {
+                        ForEach([BarModule.cpu, .battery]) { GaugeBarView(monitor: monitor, module: $0).frame(width: GaugeBarView.width) }
+                    }
+                }
+            }
+        } header: {
+            Text("樣式")
+        } footer: {
+            Text("直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。")
+        }
+
         if monitor.isBarModuleOn(.network) {
             Section("網路") {
+                Toggle("Wi‑Fi 訊號圖示", isOn: $monitor.showWiFiSignal)
+                    .help("顯示訊號強弱、個人熱點、有線網路，以及需要登入或沒有網路；可以取代系統的 Wi‑Fi 圖示")
                 Toggle("流量圖表", isOn: $monitor.showNetChart)
                 if monitor.showNetChart {
                     Group {
@@ -338,7 +364,7 @@ struct SettingsDetailView: View {
                             Text("窄").tag(true)
                         }
                         .pickerStyle(.segmented)
-                        Toggle("顯示箭頭", isOn: $monitor.showNetArrow)
+                        if !monitor.barGauge { Toggle("顯示箭頭", isOn: $monitor.showNetArrow) }
                     }
                     .padding(.leading, Self.indent)
                 }
@@ -346,7 +372,8 @@ struct SettingsDetailView: View {
         }
 
         Section("電池") {
-            if monitor.isBarModuleOn(.battery) {
+            // 直條樣式固定顯示直條與百分比，這些選項用不到。
+            if monitor.isBarModuleOn(.battery) && !monitor.barGauge {
                 LabeledContent("顯示內容") {
                     HStack(spacing: 6) {
                         chip("圖示", $monitor.showBatIcon)

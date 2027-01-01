@@ -86,10 +86,12 @@ extension SystemMonitor {
 
     /// 小工具在選單列上的寬度；選單列項目的長度、畫面與點擊位置的判斷都用這個值。
     func barWidth(_ module: BarModule, compact: Bool) -> CGFloat {
+        if barGauge, GaugeBarView.modules.contains(module) { return GaugeBarView.width }
         switch module {
         case .network:
-            guard showNetChart || showNetSpeed else { return 24 }
-            var width: CGFloat = 6
+            let wifi = showWiFiSignal ? WiFiSignalIcon.width : 0
+            guard showNetChart || showNetSpeed else { return showWiFiSignal ? wifi + 6 : 24 }
+            var width: CGFloat = 6 + (showWiFiSignal ? wifi + 4 : 0)
             if showNetChart { width += netChartWidth + 2 }
             if showNetSpeed { width += netSpeedTextWidth(style: netSpeedStyle, compact: compact) }
             if showNetChart && showNetSpeed { width += 4 }

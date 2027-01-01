@@ -65,6 +65,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Wi‑Fi 自動登入（核心與獨立 App 共用，見 CaptivePortalIntegration.swift）
         CaptivePortalIntegration.start()
+        CaptiveEngine.shared.$status
+            .map { status in
+                switch status {
+                case .captive, .offline, .attention: return true
+                default: return false
+                }
+            }
+            .removeDuplicates()
+            .sink { [weak self] in self?.monitor.captiveProblem = $0 }
+            .store(in: &cancellables)
         #if DEBUG
         // 截圖用：-debugTab network 讓監控中心直接開在指定分頁（不必用 CGEvent 點側邊欄）
         if let tab = UserDefaults.standard.string(forKey: "debugTab") { monitor.mainWindowTab = tab }
@@ -106,7 +116,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         
         syncBarItems()
-        trackBatteryAccessibility()
+        trackBarAccessibility()
 
         IntroWindowController.shared.onOpenMainWindow = { [weak self] in self?.openSettingsWindow() }
         NotificationCenter.default.addObserver(forName: .showWhatsNew, object: nil, queue: .main) { [weak self] _ in
@@ -236,25 +246,32 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             // 項目裡少了一個小工具時，開著的小視窗可能換了一頁。
             if openModules[slot] != nil { openModules[slot] = BarPopoverView.current(monitor, slot) }
         }
-        updateBatteryAccessibility()
+        updateBarAccessibility()
     }
 
-    /// 選單列可能只顯示電池圖示，讓 VoiceOver 也讀得到電量與供電狀態。
-    private func updateBatteryAccessibility() {
-        let value = "\(monitor.batPct)%\(String(localized: "、"))\(monitor.batteryPowerSource)"
+    /// 選單列可能只顯示圖示，讓 VoiceOver 也讀得到電量、供電狀態與 Wi‑Fi 訊號。
+    private func updateBarAccessibility() {
+        let separator = String(localized: "、")
         for (slot, item) in barItems {
-            item.button?.setAccessibilityValue(monitor.barLayout.modules(in: slot).contains(.battery) ? value : nil)
+            let values = monitor.barLayout.modules(in: slot).compactMap { module -> String? in
+                switch module {
+                case .battery: return "\(monitor.batPct)%\(separator)\(monitor.batteryPowerSource)"
+                case .network: return monitor.showWiFiSignal ? monitor.barWiFi.title : nil
+                default: return nil
+                }
+            }
+            item.button?.setAccessibilityValue(values.isEmpty ? nil : values.joined(separator: separator))
         }
     }
 
-    /// 電量或供電狀態改變時更新一次，再等下一次改變。
-    private func trackBatteryAccessibility() {
+    /// 電量、供電狀態或 Wi‑Fi 訊號改變時更新一次，再等下一次改變。
+    private func trackBarAccessibility() {
         withObservationTracking {
-            _ = (monitor.batPct, monitor.batteryPowerSource)
+            _ = (monitor.batPct, monitor.batteryPowerSource, monitor.barWiFi)
         } onChange: { [weak self] in
             DispatchQueue.main.async {
-                self?.updateBatteryAccessibility()
-                self?.trackBatteryAccessibility()
+                self?.updateBarAccessibility()
+                self?.trackBarAccessibility()
             }
         }
     }

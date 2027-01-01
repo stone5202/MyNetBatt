@@ -26,6 +26,8 @@ nonisolated struct WiFiInfo: Equatable, Sendable {
 }
 
 nonisolated enum WiFiReader {
+    static var isPoweredOn: Bool { CWWiFiClient.shared().interface()?.powerOn() ?? false }
+
     static func snapshot() -> WiFiInfo? {
         guard let interface = CWWiFiClient.shared().interface(), interface.powerOn(),
               let channel = interface.wlanChannel() else { return nil }
@@ -99,7 +101,8 @@ final class WiFiLocationAuthorizer: NSObject, CLLocationManagerDelegate {
 extension SystemMonitor {
     func fetchWiFiInfo() {
         runExclusive("wifiInfo") {
-            let info = WiFiReader.snapshot()
+            let info = WiFiReader.snapshot(), poweredOn = WiFiReader.isPoweredOn
+            await MainActor.run { self.assignIfChanged(\.wifiPoweredOn, poweredOn) }
             #if DEBUG
             let shown = ScreenshotMode.isOn ? info.map(ScreenshotMode.mask) : info
             await MainActor.run { self.assignIfChanged(\.wifiInfo, shown) }

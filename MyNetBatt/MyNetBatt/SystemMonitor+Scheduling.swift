@@ -21,7 +21,7 @@ extension SystemMonitor {
                     fetchPerAppNetworkTraffic()
                 }
                 // 訊號強度與傳輸率變動頻繁，只在網路畫面開著時跟著更新。
-                if !perAppUsageViewers.isEmpty { fetchWiFiInfo() }
+                if !perAppUsageViewers.isEmpty { fetchWiFiInfo() } else { refreshWiFiSignalIfNeeded() }
                 // 只是檢查是否該取樣，不會 spawn 子程序；畫面打開後最多 2 秒內就會切換成快速取樣。
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
@@ -44,8 +44,12 @@ extension SystemMonitor {
     func startNetworkDetailsMonitor() {
         let monitor = NWPathMonitor()
         // SystemMonitor 與 App 同生命週期，以 unowned 參照即可。
-        monitor.pathUpdateHandler = { [unowned self] _ in
-            Task { @MainActor in self.scheduleNetworkDetailsRefresh() }
+        monitor.pathUpdateHandler = { [unowned self] path in
+            let link = NetworkLink(path)
+            Task { @MainActor in
+                self.assignIfChanged(\.networkLink, link)
+                self.scheduleNetworkDetailsRefresh()
+            }
         }
         monitor.start(queue: DispatchQueue(label: "com.stone5202.MyNetBatt.path-monitor"))
         networkPathMonitor = monitor
