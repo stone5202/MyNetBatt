@@ -22,6 +22,7 @@ struct BarArrangeView: View {
         let layout = monitor.barLayout
         let target = drag.flatMap { effectiveTarget($0) }
         VStack(alignment: .leading, spacing: 12) {
+            if monitor.barProfileTrigger != .none { profilePicker }
             FlowLayout(spacing: Self.groupSpacing, lineSpacing: 10) {
                 ForEach(layout.groups) { groupView($0, highlighted: isTarget($0, target)) }
             }
@@ -51,6 +52,20 @@ struct BarArrangeView: View {
     }
 
     // MARK: 元件
+
+    /// 選擇要調整哪一組；選單列會先換成那一組，離開這一頁就恢復。
+    private var profilePicker: some View {
+        let trigger = monitor.barProfileTrigger
+        return Picker("調整的排列", selection: Binding(get: { monitor.barEditSide ?? monitor.barProfileSide }, set: { monitor.barEditSide = $0 })) {
+            ForEach([true, false], id: \.self) { side in
+                let title = trigger.title(side: side)
+                Text(verbatim: side == monitor.barProfileGate.isOn ? String(localized: "\(title)（目前）") : title).tag(side)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .onDisappear { monitor.barEditSide = nil }
+    }
 
     private func groupView(_ group: BarGroup, highlighted: Bool) -> some View {
         let isLifted = drag.map { $0.wholeGroup && group.modules.contains($0.module) } ?? false
@@ -104,7 +119,8 @@ struct BarArrangeView: View {
             .contextMenu { actions(module) }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(module.title)
-            .accessibilityValue(placement(module))
+            .accessibilityValue(monitor.barRule(module) == .always || placement(module) == String(localized: "不顯示")
+                ? placement(module) : "\(placement(module))\(String(localized: "、"))\(module.title(of: monitor.barRule(module)))")
             .accessibilityActions { actions(module) }
     }
 
@@ -232,9 +248,15 @@ private struct BarChip: View {
     let compact: Bool
 
     var body: some View {
+        let rule = monitor.barRule(module)
         VStack(spacing: 2) {
             BarWidgetView(monitor: monitor, module: module, compact: compact)
-            Text(verbatim: module.title).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1).fixedSize()
+            HStack(spacing: 2) {
+                // 不是一律顯示的小工具加上記號，才看得出選單列上為什麼沒有它。
+                if rule != .always { Image(systemName: rule == .collapsed ? "chevron.left" : "eye").font(.system(size: 8, weight: .semibold)) }
+                Text(verbatim: module.title).font(.system(size: 10)).lineLimit(1).fixedSize()
+            }
+            .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 5).padding(.vertical, 3)
         .frame(minWidth: 40)

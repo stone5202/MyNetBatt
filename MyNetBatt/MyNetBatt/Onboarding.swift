@@ -9,7 +9,7 @@ final class IntroWindowController: NSObject, NSWindowDelegate {
     static let shared = IntroWindowController()
 
     /// 這一版要在「新功能」裡介紹的版本號；升到這一版的既有使用者第一次啟動時會看到。
-    static let whatsNewVersion = "5.1"
+    static let whatsNewVersion = "5.2"
 
     private var window: NSWindow?
     private weak var monitor: SystemMonitor?
@@ -304,17 +304,18 @@ private struct WhatsNewView: View {
                     .resizable().interpolation(.high)
                     .frame(width: 72, height: 72)
                 Text("MyNetBatt \(IntroWindowController.whatsNewVersion)").font(.system(size: 26, weight: .bold))
-                Text("懸浮視窗與設定，重新設計").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                Text("選單列，只留你要看的").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
             }
             .padding(.top, 34)
             .padding(.bottom, 20)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    item("pip.fill", .purple, "懸浮視窗", "新增 GPU，並有橫條、圓環、清單、曲線四種樣式；要顯示哪些項目可以自己選。")
-                    item("gearshape.fill", .gray, "全新的設定頁", "重新分類並直接列在側邊欄；說明收進標題右邊的問號按鈕。匯出與重置紀錄在「資料」，快捷鍵在「一般」。")
-                    item("menubar.rectangle", .blue, "選單列即時預覽", "小工具的樣式集中在「選單列」調整，預覽固定在上方，改了馬上看得到。")
-                    item("sidebar.left", .indigo, "收合側邊欄", "按監控中心左上角的按鈕收起側邊欄，內容會自動變寬。")
+                    item("chevron.left", .blue, "收進箭頭", "不常看的小工具可以收起來，按選單列上的箭頭再展開。")
+                    item("eye.fill", .orange, "有狀況才出現", "只在沒有網路、CPU 偏高、電量低等狀況時顯示；電池也可以只在使用電池時出現。")
+                    item("rectangle.2.swap", .purple, "自動切換排列", "依外接螢幕或電源換成另一組，排列和樣式都分開記住。")
+                    item("chart.bar.fill", .teal, "直條樣式與 Wi‑Fi 訊號", "用直條看用量，平常單色、偏高才變色；網路小工具可以顯示 Wi‑Fi 訊號。")
+                    item("keyboard.fill", .gray, "小視窗快捷鍵", "六個小視窗都能設定快捷鍵，在設定的「一般」。其他新功能都在「選單列」。")
                 }
                 .padding(.horizontal, 44)
             }

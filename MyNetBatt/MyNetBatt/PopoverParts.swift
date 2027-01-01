@@ -26,12 +26,12 @@ struct BarPopoverView: View {
 
     /// 目前這一頁被關掉或移出這個項目時，改顯示剩下的第一頁。
     static func current(_ monitor: SystemMonitor, _ slot: Int) -> BarModule? {
-        let modules = monitor.barLayout.modules(in: slot)
+        let modules = monitor.visibleBarModules(in: slot)
         return modules.contains(monitor.popoverModule) ? monitor.popoverModule : modules.first
     }
 
     var body: some View {
-        let modules = monitor.barLayout.modules(in: slot)
+        let modules = monitor.visibleBarModules(in: slot)
         let open: (MainTab) -> Void = { openDashboard($0, .ports) }
         if let module = Self.current(monitor, slot) {
             Group {

@@ -55,6 +55,29 @@ final class SystemMonitor {
 
     // MARK: 選單列小工具（哪些顯示、怎麼分組，見 BarLayout.swift、BarModules.swift）
     var barLayout = BarLayout.stored() { didSet { saveBarLayout(); layoutChanged.send() } }
+    /// 各小工具的顯示時機，沒列到的一律顯示（見 BarRules.swift、BarVisibility.swift）。
+    var barRules = SystemMonitor.barRules(from: storedSetting("barRules", [:])) {
+        didSet { UserDefaults.standard.set(Self.stored(barRules), forKey: "barRules"); layoutChanged.send() }
+    }
+    /// 因為狀況成立而出現的小工具。
+    var barActive: Set<BarModule> = [] { didSet { layoutChanged.send() } }
+    /// 小視窗開著時，那個項目裡的小工具先不收起來。
+    var barPinned: Set<BarModule> = [] { didSet { if barPinned != oldValue { layoutChanged.send() } } }
+    /// 按了選單列上的箭頭，收合的小工具展開中；每次啟動都從收合開始。
+    var barExpanded = false { didSet { layoutChanged.send() } }
+    @ObservationIgnored var barGates: [BarModule: BarGate] = [:]
+    /// 依外接螢幕或電源切換：barLayout、barRules 與樣式設定是目前這一組，barOther 開頭的是另一組。
+    var barProfileTrigger = BarProfileTrigger(rawValue: storedSetting("barProfileTrigger", 0)) ?? .none { didSet { UserDefaults.standard.set(barProfileTrigger.rawValue, forKey: "barProfileTrigger") } }
+    var barOtherLayout = BarLayout(stored: storedSetting("barOtherGroups", []), slots: storedSetting("barOtherSlots", [])) { didSet { saveBarOtherLayout() } }
+    var barOtherRules: [String: String] = storedSetting("barOtherRules", [:]) { didSet { UserDefaults.standard.set(barOtherRules, forKey: "barOtherRules") } }
+    /// 樣式設定，key 見 BarVisibility.swift 的 barStyleBools、barStyleInts；開關存成 0 與 1。
+    var barOtherStyle: [String: Int] = storedSetting("barOtherStyle", [:]) { didSet { UserDefaults.standard.set(barOtherStyle, forKey: "barOtherStyle") } }
+    /// 目前這一組屬於哪個狀況：true 是接外接螢幕／接著電源。
+    var barProfileSide: Bool = storedSetting("barProfileSide", false) { didSet { UserDefaults.standard.set(barProfileSide, forKey: "barProfileSide") } }
+    /// 現在實際符合哪個狀況；設定頁在調整另一組時，會和 barProfileSide 不同。
+    var barProfileGate = BarGate(isOn: storedSetting("barProfileSide", false))
+    /// 設定頁指定要調整哪一組，選單列跟著換；nil 為依實際狀況。
+    var barEditSide: Bool? { didSet { applyBarProfile() } }
     /// 打開排列畫面時，先讓順序跟上使用者在選單列上按住 ⌘ 拖過的位置。
     @ObservationIgnored let barOrderCheck = PassthroughSubject<Void, Never>()
     /// 小視窗最近看的是哪一個小工具；合併的項目據此決定顯示哪一頁。

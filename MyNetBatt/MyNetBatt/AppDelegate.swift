@@ -14,6 +14,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// 選單列上的項目，以編號（BarGroup.slot）對應；第一次用到才建立，最多和小工具一樣多。
     private var barItems: [Int: NSStatusItem] = [:]
     private var barPopovers: [Int: NSPopover] = [:]
+    /// 展開／收合的箭頭；有小工具選「收進箭頭」才建立。
+    private var barToggle: NSStatusItem?
     /// 各項目在選單列上由左到右的順序（包含目前隱藏的）。
     private var barOrder: [Int] = []
     /// 已經和選單列對齊過的排列；不同時才需要重新分配內容。
@@ -93,6 +95,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             switch action {
             case .toggleFloatWindow: self.monitor.showFloatWindow.toggle()
             case .openMainWindow: self.openSettingsWindow()
+            default: if let module = action.module { self.togglePopover(module) }
             }
         }
         HotKeyManager.shared.registerAll()
@@ -225,7 +228,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func syncBarItems() {
         alignBarContent()
         for slot in BarModule.allCases.indices {
-            let modules = monitor.barLayout.modules(in: slot)
+            let modules = monitor.visibleBarModules(in: slot)
             guard !modules.isEmpty else {
                 guard let item = barItems[slot], item.isVisible else { continue }
                 barPopovers[slot]?.close()
@@ -246,14 +249,34 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             // 項目裡少了一個小工具時，開著的小視窗可能換了一頁。
             if openModules[slot] != nil { openModules[slot] = BarPopoverView.current(monitor, slot) }
         }
+        syncBarToggle()
         updateBarAccessibility()
     }
+
+    /// 有小工具選「收進箭頭」時，選單列上多一個箭頭。
+    private func syncBarToggle() {
+        let shows = monitor.usesBarToggle
+        guard shows || barToggle != nil else { return }
+        let item = barToggle ?? NSStatusBar.system.statusItem(withLength: 20)
+        if barToggle == nil {
+            item.autosaveName = "MyNetBatt-toggle"
+            item.button?.target = self
+            item.button?.action = #selector(barToggleClicked)
+            barToggle = item
+        }
+        if item.isVisible != shows { item.isVisible = shows }
+        let title = monitor.barExpanded ? String(localized: "收起 MyNetBatt 小工具") : String(localized: "展開 MyNetBatt 小工具")
+        item.button?.image = NSImage(systemSymbolName: monitor.barExpanded ? "chevron.right" : "chevron.left", accessibilityDescription: title)
+        item.button?.toolTip = title
+    }
+
+    @objc private func barToggleClicked() { monitor.barExpanded.toggle() }
 
     /// 選單列可能只顯示圖示，讓 VoiceOver 也讀得到電量、供電狀態與 Wi‑Fi 訊號。
     private func updateBarAccessibility() {
         let separator = String(localized: "、")
         for (slot, item) in barItems {
-            let values = monitor.barLayout.modules(in: slot).compactMap { module -> String? in
+            let values = monitor.visibleBarModules(in: slot).compactMap { module -> String? in
                 switch module {
                 case .battery: return "\(monitor.batPct)%\(separator)\(monitor.batteryPowerSource)"
                 case .network: return monitor.showWiFiSignal ? monitor.barWiFi.title : nil
@@ -352,7 +375,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func module(in slot: Int, at x: CGFloat) -> BarModule? {
-        BarLayout.module(at: x, widths: monitor.barWidths(monitor.barLayout.modules(in: slot)), spacing: SystemMonitor.barSpacing)
+        BarLayout.module(at: x, widths: monitor.barWidths(monitor.visibleBarModules(in: slot)), spacing: SystemMonitor.barSpacing)
     }
 
     /// 目前這次滑鼠點擊在按鈕座標裡的位置；不是滑鼠點擊時為 nil。
@@ -383,6 +406,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.openModules[slot] = nil
                 if let module = self?.reopenModules.removeValue(forKey: slot) {
                     DispatchQueue.main.async { self?.open(slot, module) }
+                } else {
+                    self?.pinOpenModules()
                 }
             }
             .store(in: &cancellables)
@@ -395,11 +420,39 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         openModules[slot] = module
     }
 
+    /// 小視窗開著的項目維持原樣，不會因為狀況解除或收合而突然消失；關閉後才恢復。
+    private func pinOpenModules() {
+        monitor.barPinned = Set(openModules.keys.flatMap(monitor.visibleBarModules) + openModules.values + [pendingModule].compactMap { $0 })
+    }
+    /// 快捷鍵要打開的小工具剛顯示出來，還在等系統排好位置。
+    private var pendingModule: BarModule? { didSet { pinOpenModules() } }
+
+    /// 用快捷鍵打開或關閉小視窗；目前沒出現的小工具會先顯示出來。
+    private func togglePopover(_ module: BarModule) {
+        guard let slot = monitor.barLayout.groups.first(where: { $0.modules.contains(module) })?.slot else {
+            return openDashboard(module.tab, section: .ports)
+        }
+        if let current = openModules[slot] {
+            if current == module { barPopovers[slot]?.performClose(nil) } else { select(module, in: slot); pinOpenModules() }
+            return
+        }
+        for popover in barPopovers.values where popover.isShown { popover.performClose(nil) }
+        guard !monitor.isBarModuleShown(module) else { return open(slot, module) }
+        pendingModule = module
+        // 等系統把剛出現的項目排好位置，小視窗才會對準它。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            guard let self, pendingModule == module else { return }
+            if openModules[slot] == nil, monitor.barLayout.modules(in: slot).contains(module) { open(slot, module) }
+            pendingModule = nil
+        }
+    }
+
     private func open(_ slot: Int, _ module: BarModule) {
         adoptBarOrder()
         guard let button = barItems[slot]?.button else { return }
         let popover = barPopovers[slot] ?? makePopover(slot)
         select(module, in: slot)
+        pinOpenModules()
         let maxHeight = Self.maxPopoverHeight(on: button.window?.screen)
         if popover.contentViewController == nil {
             popover.contentViewController = NSHostingController(rootView: BarPopoverView(
@@ -488,6 +541,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 self.monitor.setPerAppUsageVisible(false, source: "mainWindow")
                 self.monitor.portsSection = .ports
+                // 調整另一組排列時直接關掉視窗，選單列也要恢復。
+                self.monitor.barEditSide = nil
             }
         }
         settingsWindow = window

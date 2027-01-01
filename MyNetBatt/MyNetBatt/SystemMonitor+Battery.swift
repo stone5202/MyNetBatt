@@ -200,7 +200,7 @@ extension SystemMonitor {
                 self.assignIfChanged(\.isPluggedIn, isPlugged)
                 self.assignIfChanged(\.chargerProfiles, fProfiles)
                 self.assignIfChanged(\.chargeState, fChargeState)
-                if plugChanged { self.refreshPortInfoAfterPlugChange(); self.layoutChanged.send() }
+                if plugChanged { self.refreshPortInfoAfterPlugChange(); self.updateBarVisibility(); self.layoutChanged.send() }
                 // 沒有插拔但重新協商了（例如多孔充電器另一孔插上手機），也要更新「目前協商」。
                 if let previous = self.lastContractFingerprint, previous != fContracts, !plugChanged { self.fetchPortInfo() }
                 self.lastContractFingerprint = fContracts

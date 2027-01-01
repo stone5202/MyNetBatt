@@ -13,11 +13,26 @@ struct HotKeyBinding: Codable, Equatable {
 enum HotKeyAction: UInt32, CaseIterable {
     case toggleFloatWindow = 1
     case openMainWindow = 2
+    case openNetwork = 3, openCPU, openMemory, openDisk, openBattery, openPorts
 
     var title: String {
         switch self {
         case .toggleFloatWindow: return String(localized: "顯示／隱藏懸浮視窗")
         case .openMainWindow: return String(localized: "打開監控中心")
+        default: return module.map { String(localized: "打開「\($0.title)」小視窗") } ?? ""
+        }
+    }
+
+    /// 要打開哪個小工具的小視窗。
+    var module: BarModule? {
+        switch self {
+        case .toggleFloatWindow, .openMainWindow: return nil
+        case .openNetwork: return .network
+        case .openCPU: return .cpu
+        case .openMemory: return .memory
+        case .openDisk: return .disk
+        case .openBattery: return .battery
+        case .openPorts: return .ports
         }
     }
 

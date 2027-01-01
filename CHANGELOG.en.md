@@ -4,6 +4,19 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.2] - 2027-01-01
+
+Menu bar widgets can now tuck behind an arrow, appear only when something needs your attention, and switch to a second setup with an external display or power. All of these are off by default, so your menu bar looks the same after updating.
+
+### New features
+
+- Collapse: Tuck away widgets you don't check often. An arrow appears in the menu bar; click it to show them and click again to hide them.
+- When to Show: Widgets can appear only when needed, such as when you're offline, CPU or memory use is high, storage is almost full, the battery is low, or a port has a warning. The battery can also appear only while you're on battery power.
+- Switch Layouts: Change to a second set of widgets when an external display or power is connected. Each setup keeps its own layout, style, and when-to-show settings. While you edit the other setup in Settings, the menu bar previews it.
+- Bars style: The bar to the left of each widget shows usage. Numbers stay monochrome and turn orange or red only when usage is high.
+- Wi‑Fi signal icon: The network widget can show signal strength, and also tells you when you're on a personal hotspot or wired network, need to sign in, or have no internet.
+- Popover shortcuts: Set a keyboard shortcut for each of the network, CPU, memory, storage, battery, and ports popovers. If a widget isn't in the menu bar, its page in the monitor window opens instead.
+
 ## [5.1.3] - 2027-01-01
 
 ### Security

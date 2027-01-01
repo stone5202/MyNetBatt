@@ -143,7 +143,7 @@ struct SettingsDetailView: View {
         case .general:
             return [
                 ("語言", "桌面小工具也會跟著使用這個語言。"),
-                ("鍵盤快捷鍵", "按一下後輸入組合鍵（需包含 ⌘、⌥ 或 ⌃）；按 Esc 取消。")
+                ("鍵盤快捷鍵", "按一下後輸入組合鍵（需包含 ⌘、⌥ 或 ⌃）；按 Esc 取消。小工具沒放在選單列時，會改開監控中心裡對應的那一頁。")
             ]
         case .look:
             return [
@@ -160,6 +160,8 @@ struct SettingsDetailView: View {
             ]
         case .menuBar:
             return [("排列", "一個框就是選單列上的一個項目，可以有好幾組。拖動小工具：放進同一個框就合併，放到框外就自成一個；合併的框可以拖左邊的把手整組移動，也可以按右鍵選擇。要和其他 App 的圖示換位置，請按住 ⌘ 直接在選單列上拖動。")]
+                + [("顯示時機", "選「收進箭頭」的小工具平常不顯示，選單列會多一個箭頭，按一下展開、再按一下收起；展開時，其他暫時沒出現的小工具也會一起顯示。「偏高時」和小工具變色的時機相同，電量低是「圖示變紅的電量」。狀況持續幾秒才會出現，恢復後約 20 秒收起。"),
+                   ("自動切換排列", "依外接螢幕或電源換成另一組，排列、樣式和顯示時機都分開記住；圖示顏色和變紅的電量兩組共用。在最上方選要調整哪一組，選單列會先換成那一組讓你看效果，離開這一頁就恢復。")]
                 + (monitor.isBarModuleOn(.ports) ? [("連接埠", "點擊會顯示各連接埠的連線速度、線材規格與充電狀態；有連接埠被線材限速時，圖示會出現橘色圓點。")] : [])
         case .floating:
             return monitor.showFloatWindow && monitor.glassStyle ? [("外框效果", "已開啟「外觀」的玻璃質感，懸浮視窗使用玻璃材質")] : []
@@ -325,6 +327,23 @@ struct SettingsDetailView: View {
             Text("樣式")
         } footer: {
             Text("直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。")
+        }
+
+        Section {
+            ForEach(BarModule.allCases.filter(monitor.isBarModuleOn)) { module in
+                Picker(selection: monitor.barRuleBinding(module)) {
+                    ForEach(module.rules, id: \.self) { Text(verbatim: module.title(of: $0)).tag($0) }
+                } label: {
+                    Text(verbatim: module.title)
+                }
+                .pickerStyle(.segmented)
+            }
+            Picker("自動切換排列", selection: Binding(get: { monitor.barProfileTrigger }, set: { monitor.setBarProfileTrigger($0) })) {
+                ForEach(BarProfileTrigger.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text("顯示時機")
         }
 
         if monitor.isBarModuleOn(.network) {

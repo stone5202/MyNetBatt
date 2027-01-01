@@ -10,7 +10,9 @@
 
 MyNetBatt is a native macOS menu bar system monitor that brings battery, network, system performance, storage, and accessories together in one interface.
 
-> **5.1: A new floating window and Settings.** The floating window now shows GPU and comes in four styles. Settings has been reorganized, with a live preview while you adjust menu bar widgets, and the sidebar in the monitor window can be hidden.
+> **5.2: A menu bar with only what you need.** Widgets can tuck behind an arrow, appear only when something needs your attention, and switch to a second layout and style with an external display or power. There's also a Bars style, a Wi‑Fi signal icon, and keyboard shortcuts for popovers.
+>
+> 5.1 redesigned the floating window and Settings. The floating window now shows GPU and comes in four styles. Settings has been reorganized, with a live preview while you adjust menu bar widgets, and the sidebar in the monitor window can be hidden.
 >
 > 5.0 added display details, cable checks and names, and charging power and sleep history. Menu bar widgets can be combined and arranged by dragging, each with its own popover. It also added Shortcuts app support and a new icon.
 >
@@ -22,7 +24,7 @@ MyNetBatt is a native macOS menu bar system monitor that brings battery, network
 >
 > 4.0 was the full redesign: a completely new monitor window with an Overview page, six desktop widgets, accessory battery levels, folder sizes and large files, an English interface, and a welcome tour.
 >
-> Current version: 5.1.3 · Interface languages: Traditional Chinese, English
+> Current version: 5.2 · Interface languages: Traditional Chinese, English
 
 See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/stone5202/MyNetBatt/releases) for the changes in each version. The changelog is also available in [Traditional Chinese](CHANGELOG.md).
 
@@ -89,11 +91,11 @@ See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/sto
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/en/menu-widgets.webp" width="90%" alt="MyNetBatt Settings, dragging to arrange menu bar widgets">
+  <img src="docs/screenshots/en/menu-widgets.webp" width="90%" alt="MyNetBatt Settings, showing the layout, style, and when-to-show options for menu bar widgets">
 </p>
 
 <p align="center">
-  Menu bar widgets: combine them freely and drag to arrange
+  Menu bar widgets: combine them freely, drag to arrange, and choose when they appear
 </p>
 
 <p align="center">
@@ -131,6 +133,10 @@ MyNetBatt is under active development and maintenance. Its complete source code 
 - An Overview page in the monitor window shows battery, network, system, storage, connection, and accessories at a glance
 - Battery icon, percentage, real-time network speed, and traffic chart in the menu bar; six network speed styles (two lines, single line, upload only, download only, combined, speed with today's usage) and an area, mirrored, or bar traffic chart that can be widened, picked from live previews in Settings
 - Six menu bar widgets (network, CPU, memory, storage, battery, and ports) that you can combine into several groups or keep separate, and drag to arrange in Settings
+- Widgets can tuck behind an arrow in the menu bar or appear only when needed (offline, high CPU or memory use, storage almost full, low battery, or a port warning); the battery can also appear only on battery power
+- Two widget setups that switch automatically with an external display or power, each with its own layout, style, and when-to-show settings
+- Bars style: a bar shows usage, and numbers stay monochrome until usage is high; the network widget can show Wi‑Fi signal, personal hotspot, wired network, sign-in needed, or no internet
+- A global keyboard shortcut for each of the six popovers
 - A popover for every widget: CPU graph and top apps by CPU, memory breakdown and top apps by memory, external volumes and folder sizes; combined widgets can be switched at the top of the popover
 - Battery level, charging state, health, cycle count, temperature, power, and charge duration; the 48-hour chart is coloured by power source and marks charging and on-battery periods
 - While plugged in: adapter wattage, actual input power, system load, adapter voltage and current, and conversion loss

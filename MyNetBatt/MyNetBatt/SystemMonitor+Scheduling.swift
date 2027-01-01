@@ -243,6 +243,7 @@ extension SystemMonitor {
         Task {
             while !Task.isCancelled {
                 fetchSystemInfo()
+                updateBarVisibility()
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }

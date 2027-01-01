@@ -203,7 +203,7 @@ struct BarSlotView: View {
     let slot: Int
 
     var body: some View {
-        let modules = monitor.barLayout.modules(in: slot)
+        let modules = monitor.visibleBarModules(in: slot)
         HStack(spacing: SystemMonitor.barSpacing) {
             ForEach(modules) { BarWidgetView(monitor: monitor, module: $0, compact: modules.count > 1) }
         }
