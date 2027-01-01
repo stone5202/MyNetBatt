@@ -64,7 +64,7 @@ final class CaptiveWiFi: NSObject, ObservableObject, CLLocationManagerDelegate {
         let associated = power && (i.transmitRate() > 0 || i.rssiValue() != 0)
         var ssid = i.ssid()
         if let s = ssid, s.isEmpty { ssid = nil }
-        if let forced = UserDefaults.standard.string(forKey: "testSSID") { ssid = forced }
+        if CaptiveConfig.testMode, let forced = UserDefaults.standard.string(forKey: "testSSID") { ssid = forced }
         return Snapshot(powerOn: power, associated: associated, ssid: ssid, interfaceName: i.interfaceName)
     }
 

@@ -45,9 +45,7 @@ enum CaptivePortalWindow {
     static var appearance: NSAppearance? { didSet { window?.appearance = appearance } }
 
     static func show(learn: Bool, ruleID: UUID? = nil) {
-        var isNew = false
         if window == nil {
-            isNew = true
             let m = PortalWindowModel()
             let w = NSWindow(contentViewController: NSHostingController(rootView: PortalView(model: m)))
             w.title = String(localized: "登入頁")
@@ -58,7 +56,8 @@ enum CaptivePortalWindow {
             window = w
             model = m
         }
-        if isNew { model?.loadPortal() }
+        // 視窗關著的時候可能換過網路，重新打開或開始教學都要重新載入；正在看的頁面不動，使用者可能輸入到一半。
+        if learn || window?.isVisible != true { model?.loadPortal() }
         if learn { model?.startLearning(ruleID: ruleID) }
         guard let w = window else { return }
         if !w.isVisible {
@@ -284,7 +283,11 @@ struct CaptiveStatusPopover: View {
                 HStack(spacing: 8) {
                     Button("打開登入頁") { close(); CaptivePortalWindow.show(learn: false) }
                         .buttonStyle(.borderedProminent)
-                    Button("教學模式") { close(); CaptivePortalWindow.show(learn: true, ruleID: p.rule?.id) }
+                    if let pending = engine.pendingApproval {
+                        Button("允許「\(pending.host)」") { engine.approvePendingHost() }
+                    } else {
+                        Button("教學模式") { close(); CaptivePortalWindow.show(learn: true, ruleID: p.rule?.id) }
+                    }
                 }
                 .controlSize(.small)
             case .needLocation:
@@ -432,7 +435,7 @@ struct CaptiveRulesCard: View {
                     .padding(.vertical, 22).padding(.horizontal, 14)
                 } else {
                     ForEach($store.rules) { $rule in
-                        CaptiveRuleCardRow(rule: $rule, isCurrent: engine.currentRule?.id == rule.id)
+                        CaptiveRuleCardRow(rule: $rule, isCurrent: engine.currentRule?.id == rule.id, canTeach: engine.canTeach(rule))
                         Divider().padding(.leading, 54)
                     }
                 }
@@ -479,6 +482,7 @@ struct CaptiveRulesCard: View {
 struct CaptiveRuleCardRow: View {
     @Binding var rule: NetworkRule
     var isCurrent: Bool
+    var canTeach: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -510,7 +514,8 @@ struct CaptiveRuleCardRow: View {
             Spacer(minLength: 8)
             HStack(spacing: 8) {
                 Button("教學…") { CaptiveConfig.openPortal(true, rule.id) }
-                    .help("打開登入頁，按一次要按的按鈕")
+                    .disabled(!canTeach)
+                    .help(canTeach ? "打開登入頁，按一次要按的按鈕" : "先連上這個 Wi‑Fi，才能教學")
                 moreMenu
                 Toggle("", isOn: $rule.enabled)
                     .labelsHidden().toggleStyle(.switch)
@@ -548,7 +553,7 @@ struct CaptiveRuleCardRow: View {
                 .contentShape(Capsule())
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-        .help("同一個網路可能有好幾個登入頁（例如醫院不同區域）。登入成功時會自動記下，最多 \(NetworkRule.maxHosts) 個")
+        .help("只會在這些登入頁自動登入，遇到新的會先問你。同一個網路可能有好幾個（例如醫院不同區域），最多 \(NetworkRule.maxHosts) 個")
         .accessibilityLabel(Text("管理登入頁"))
     }
 }

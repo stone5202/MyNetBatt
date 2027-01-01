@@ -91,14 +91,14 @@ extension SystemMonitor {
             guard showNetChart || showNetSpeed else { return 24 }
             var width: CGFloat = 6
             if showNetChart { width += netChartWidth + 2 }
-            if showNetSpeed { width += netSpeedTextWidth }
+            if showNetSpeed { width += netSpeedTextWidth(style: netSpeedStyle, compact: compact) }
             if showNetChart && showNetSpeed { width += 4 }
             return width
         case .battery:
             // 留一點餘裕給「100%」，避免被截斷成「…」。
             var width: CGFloat = 8
-            if showBatText { width += 42 }
-            if showBatIcon || !showBatText { width += batIconLarge ? 28 : 22 }
+            if showBatText { width += compact ? 39 : 42 }
+            if showBatIcon || !showBatText { width += batIconLarge ? (compact ? 24 : 28) : 22 }
             if showBatText && showBatIcon { width += 4 }
             return width
         case .cpu, .memory, .disk:
@@ -108,7 +108,7 @@ extension SystemMonitor {
         }
     }
 
-    /// 一個項目裡各小工具的寬度；和別人排在一起時 CPU、記憶體、儲存空間用較窄的樣式。
+    /// 一個項目裡各小工具的寬度；和別人排在一起時改用合併的樣式，字級一致。
     func barWidths(_ modules: [BarModule]) -> [(module: BarModule, width: Double)] {
         modules.map { ($0, barWidth($0, compact: modules.count > 1)) }
     }

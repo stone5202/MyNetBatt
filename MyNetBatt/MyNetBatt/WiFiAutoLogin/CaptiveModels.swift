@@ -28,7 +28,8 @@ struct LearnedStep: Codable, Hashable, Identifiable {
     var text: String        // 按鈕上的字（找不到選擇器時用來比對）
 }
 
-/// 一個要自動登入的網路。用 Wi‑Fi 名稱或任何一個記下的登入頁網域比對，任一個對上就算。
+/// 一個要自動登入的網路。知道 Wi‑Fi 名稱時用名稱比對，不知道時才用登入頁網域。
+/// hosts 是使用者允許過的登入頁網域：只在這些網域自動按同意，遇到新的要先問。
 struct NetworkRule: Codable, Hashable, Identifiable {
     var id = UUID()
     var ssid: String?
@@ -86,9 +87,11 @@ struct NetworkRule: Codable, Hashable, Identifiable {
     }
 
     func matches(ssid current: String?, host: String?) -> Bool {
-        if let ssid, !ssid.isEmpty, ssid == current { return true }
-        if let host, hasHost(host) { return true }
-        return false
+        // 兩邊都有名稱就只看名稱：名稱不同的網路用同一個登入頁網域，不能算同一個網路。
+        if let ssid, !ssid.isEmpty, let current { return ssid == current }
+        // 連網檢查網址每個網路都一樣，不能用來認網路
+        guard let host, host.caseInsensitiveCompare(CaptiveProbe.defaultURL.host ?? "") != .orderedSame else { return false }
+        return hasHost(host)
     }
 
     // ---- 給「放進這套核心的 App」設定（獨立 App 與 MyNetBatt 共用同一份核心）----

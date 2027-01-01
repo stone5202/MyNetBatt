@@ -289,19 +289,20 @@ nonisolated enum DirectPortal {
     /// 回 nil：沒有送出任何東西（看不懂或讀不到），可以交給網頁方式。
     /// 一旦送出了（即使沒收到回應），就不回 nil，避免網頁方式再按一次。
     @MainActor
-    static func run(startURL: URL, probeURL: URL, shouldContinue: @escaping () -> Bool,
+    static func run(startURL: URL, probeURL: URL, approved: (String) -> Bool, shouldContinue: @escaping () -> Bool,
                     log: (String) -> Void, deadline seconds: TimeInterval = 40) async -> AgentOutcome? {
         let deadline = Date().addingTimeInterval(seconds)
         func remaining(_ cap: TimeInterval) -> TimeInterval { max(0.5, min(cap, deadline.timeIntervalSinceNow)) }
         // 只有連網檢查網址本身是本機（測試）時才允許連本機；正式環境被轉到 127.0.0.1 一律拒絕
         let allowLoopback = probeURL.host.map(ScopedHTTP.isLoopback) ?? false
-        var cookies: [String: String] = [:]
+        // 每個主機的 cookie 分開放，轉址到別的主機時不會帶過去
+        var jar = PortalCookies()
         func keepCookies(_ r: ScopedHTTPResponse) {
             for c in r.setCookies {
                 let pair = c.split(separator: ";", maxSplits: 1).first.map(String.init) ?? ""
                 if let eq = pair.firstIndex(of: "=") {
                     let k = pair[..<eq].trimmingCharacters(in: .whitespaces), v = pair[pair.index(after: eq)...].trimmingCharacters(in: .whitespaces)
-                    if !k.isEmpty { cookies[k] = v }
+                    if !k.isEmpty { jar.set(k, v, from: r.url) }
                 }
             }
         }
@@ -312,9 +313,13 @@ nonisolated enum DirectPortal {
         var retries = 0
         for _ in 0..<8 {
             guard Date() < deadline else { log(String(localized: "直接讀登入頁逾時，改用網頁方式")); return nil }
+            // 連網檢查網址本身可以讀，其他網域要允許過才連
+            if let host = url.host, !approved(host), host.caseInsensitiveCompare(probeURL.host ?? "") != .orderedSame {
+                return .unapprovedHost(host)
+            }
             let r: ScopedHTTPResponse
             do {
-                r = try await ScopedHTTP.request(url, cookies: cookies, allowLoopback: allowLoopback, timeout: remaining(8))
+                r = try await ScopedHTTP.request(url, cookies: jar.cookies(for: url), allowLoopback: allowLoopback, timeout: remaining(8))
             } catch {
                 // 剛連上 Wi‑Fi、系統正在切換登入頁狀態時，連線可能短暫不通：等一下重試（最多兩次）
                 if retries < 2, let e = error as? ScopedHTTPError, e == .networkDown || e == .timedOut, Date() < deadline {
@@ -355,6 +360,8 @@ nonisolated enum DirectPortal {
         case .submit(let s): sub = s
         }
         guard shouldContinue(), Date() < deadline else { return .cancelled }
+        // 沒有轉址、直接在檢查網址顯示的登入頁，也要允許過才送
+        if let host = sub.url.host, !approved(host) { return .unapprovedHost(host) }
 
         // 3. 送出
         log(String(localized: "按下「\(sub.buttonText)」"))
@@ -362,13 +369,13 @@ nonisolated enum DirectPortal {
         do {
             var r: ScopedHTTPResponse
             if sub.method == "POST" {
-                r = try await ScopedHTTP.request(sub.url, method: "POST", body: data, cookies: cookies,
+                r = try await ScopedHTTP.request(sub.url, method: "POST", body: data, cookies: jar.cookies(for: sub.url),
                                                  allowLoopback: allowLoopback, timeout: remaining(10))
             } else {
                 var c = URLComponents(url: sub.url, resolvingAgainstBaseURL: true)
                 c?.percentEncodedQuery = sub.encodedFields
                 guard let u = c?.url else { return nil }
-                r = try await ScopedHTTP.request(u, cookies: cookies, allowLoopback: allowLoopback, timeout: remaining(10))
+                r = try await ScopedHTTP.request(u, cookies: jar.cookies(for: u), allowLoopback: allowLoopback, timeout: remaining(10))
             }
             // 送出後同一個登入頁再轉址一兩次（例如到「登入成功」頁）的話跟過去，其他地方不跟
             for _ in 0..<2 {
@@ -376,7 +383,7 @@ nonisolated enum DirectPortal {
                 guard [301, 302, 303, 307, 308].contains(r.status), let loc = r.header("location"),
                       let next = URL(string: loc, relativeTo: r.url)?.absoluteURL, sameOrigin(next, sub.url),
                       Date() < deadline else { break }
-                r = try await ScopedHTTP.request(next, cookies: cookies, allowLoopback: allowLoopback, timeout: remaining(8))
+                r = try await ScopedHTTP.request(next, cookies: jar.cookies(for: next), allowLoopback: allowLoopback, timeout: remaining(8))
             }
         } catch let e as ScopedHTTPError where e.neverSent {
             log(String(localized: "送出同意失敗（\(String(describing: e))），改用網頁方式"))
@@ -459,5 +466,21 @@ nonisolated enum DirectPortal {
         // 只留 ASCII 英數字（中文等一律編碼）
         let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._*")
         return (s.addingPercentEncoding(withAllowedCharacters: allowed) ?? s).replacingOccurrences(of: "%20", with: "+")
+    }
+}
+
+/// 一次登入途中拿到的 cookie。和瀏覽器一樣依主機分開（不分連接埠），https 拿到的不送到 http。
+nonisolated struct PortalCookies {
+    private var store: [String: [String: (value: String, secure: Bool)]] = [:]
+
+    mutating func set(_ name: String, _ value: String, from url: URL) {
+        guard let host = url.host?.lowercased() else { return }
+        store[host, default: [:]][name] = (value, url.scheme?.lowercased() == "https")
+    }
+
+    func cookies(for url: URL) -> [String: String] {
+        guard let host = url.host?.lowercased() else { return [:] }
+        let https = url.scheme?.lowercased() == "https"
+        return (store[host] ?? [:]).filter { https || !$0.value.secure }.mapValues(\.value)
     }
 }

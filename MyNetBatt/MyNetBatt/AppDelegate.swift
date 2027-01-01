@@ -465,8 +465,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 }
                 self.settingsWindowCloseObserver = nil
                 self.settingsWindow = nil
-                // 視窗直接關閉時，電池頁與連接埠頁的 onDisappear 不一定會被呼叫。
-                self.monitor.setBatteryDetailVisible(false, source: "mainWindow")
+                // 視窗直接關閉時，各頁的 onDisappear 不一定會被呼叫；漏清會一直維持高頻取樣。
+                for source in ["mainWindow", "overview", "devices"] {
+                    self.monitor.setBatteryDetailVisible(false, source: source)
+                }
+                self.monitor.setPerAppUsageVisible(false, source: "mainWindow")
                 self.monitor.portsSection = .ports
             }
         }

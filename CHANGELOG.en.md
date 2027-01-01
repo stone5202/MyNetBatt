@@ -4,6 +4,22 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.1.3] - 2027-01-01
+
+### Security
+
+- Wi‑Fi Auto Login now agrees automatically only on login pages you've allowed. When it meets a new one (for example, in another part of a hospital), it asks you first and remembers your choice.
+- Login pages with an invalid security certificate are no longer accepted automatically. If a login page uses a self-signed certificate, click "Continue Anyway" once in the login window. You'll be asked again if the certificate changes.
+- While signing in from the background, the page can't move to websites you haven't allowed.
+
+### Fixes
+
+- Two Wi‑Fi networks with different names but the same login page were treated as one, so the second couldn't be added to the list.
+- Teaching Wi‑Fi Auto Login could save the steps to the wrong network. You can now teach only the network you're connected to, and switching Wi‑Fi partway cancels it.
+- In a combined menu bar item, the network, battery, and port widgets were larger than CPU and memory.
+- CPU and storage colors didn't always match the number shown, such as 60% without the color change.
+- Longer network speeds were cut off with "…".
+
 ## [5.1.2] - 2026-12-30
 
 ### Fixes

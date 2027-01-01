@@ -1523,6 +1523,23 @@
         }
       }
     },
+    "Wi‑Fi 已經換了，教學已取消。請按「重新開登入頁」再教學一次。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Wi‑Fi network changed, so teaching was canceled. Click “Reload Sign-In Page” and teach again."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi‑Fi 已經換了，教學已取消。請按「重新開登入頁」再教學一次。"
+          }
+        }
+      }
+    },
     "Wi‑Fi 已關閉": {
       "extractionState": "manual",
       "localizations": {
@@ -1723,6 +1740,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "「%@」的安全憑證無效"
+          }
+        }
+      }
+    },
+    "「%@」的登入頁需要你確認": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm the sign-in page for “%@”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」的登入頁需要你確認"
           }
         }
       }
@@ -3155,6 +3189,23 @@
         }
       }
     },
+    "允許「%@」": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow “%@”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許「%@」"
+          }
+        }
+      }
+    },
     "允許讀取 Wi‑Fi 名稱": {
       "extractionState": "manual",
       "localizations": {
@@ -3168,6 +3219,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "允許讀取 Wi‑Fi 名稱"
+          }
+        }
+      }
+    },
+    "允許這個登入頁": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow This Sign-In Page"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許這個登入頁"
           }
         }
       }
@@ -3559,6 +3627,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "充電路徑電阻（估算）"
+          }
+        }
+      }
+    },
+    "先連上這個 Wi‑Fi，才能教學": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to this Wi‑Fi network first to teach it"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先連上這個 Wi‑Fi，才能教學"
           }
         }
       }
@@ -4311,6 +4396,23 @@
         }
       }
     },
+    "只會在這些登入頁自動登入，遇到新的會先問你。同一個網路可能有好幾個（例如醫院不同區域），最多 %lld 個": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto sign-in only works on these sign-in pages; you’ll be asked about new ones. A network can have several (for example, different hospital areas), up to %lld."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只會在這些登入頁自動登入，遇到新的會先問你。同一個網路可能有好幾個（例如醫院不同區域），最多 %lld 個"
+          }
+        }
+      }
+    },
     "只會改變目前桌面空間的桌布，原本的桌布會記下來，可以隨時還原。更換桌布後再按一次「重新產生」。": {
       "extractionState": "manual",
       "localizations": {
@@ -4574,23 +4676,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "合計（位元組）"
-          }
-        }
-      }
-    },
-    "同一個網路可能有好幾個登入頁（例如醫院不同區域）。登入成功時會自動記下，最多 %lld 個": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "One network can have several login pages (for example, different areas of a hospital). Each one is remembered after a successful login, up to %lld."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同一個網路可能有好幾個登入頁（例如醫院不同區域）。登入成功時會自動記下，最多 %lld 個"
           }
         }
       }
@@ -5764,6 +5849,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "已允許"
+          }
+        }
+      }
+    },
+    "已允許「%@」的登入頁：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allowed the sign-in page for “%@”: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允許「%@」的登入頁：%@"
           }
         }
       }
@@ -9061,6 +9163,23 @@
         }
       }
     },
+    "注意：這張憑證和你上次允許的不一樣。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warning: this certificate is different from the one you allowed before."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注意：這張憑證和你上次允許的不一樣。"
+          }
+        }
+      }
+    },
     "流量圖表": {
       "extractionState": "manual",
       "localizations": {
@@ -9639,6 +9758,23 @@
         }
       }
     },
+    "登入頁「%@」還沒有允許過，確認後才會自動登入": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in page “%@” hasn’t been allowed yet. Auto sign-in starts after you confirm it."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入頁「%@」還沒有允許過，確認後才會自動登入"
+          }
+        }
+      }
+    },
     "登入頁打不開：%@": {
       "extractionState": "manual",
       "localizations": {
@@ -9652,6 +9788,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "登入頁打不開：%@"
+          }
+        }
+      }
+    },
+    "登入頁是 %@，還沒有允許過。確認這是你要用的 Wi‑Fi 再允許。（按這裡打開登入頁）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in page is %@, which hasn’t been allowed yet. Allow it only if this is the Wi‑Fi you meant to use. (Click to open the sign-in page)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入頁是 %@，還沒有允許過。確認這是你要用的 Wi‑Fi 再允許。（按這裡打開登入頁）"
+          }
+        }
+      }
+    },
+    "登入頁的安全憑證無效，請打開登入頁確認": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sign-in page’s security certificate is invalid. Open the sign-in page to review it."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登入頁的安全憑證無效，請打開登入頁確認"
           }
         }
       }
@@ -12043,23 +12213,6 @@
         }
       }
     },
-    "記下「%@」的登入頁：%@": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Remembered a login page for “%@”: %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記下「%@」的登入頁：%@"
-          }
-        }
-      }
-    },
     "記憶體": {
       "extractionState": "manual",
       "localizations": {
@@ -13097,6 +13250,23 @@
         }
       }
     },
+    "這次的登入頁是「%@」，還沒有允許過。確認這是你要用的 Wi‑Fi 再允許，之後才會在這個登入頁自動登入。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This sign-in page is “%@”, which hasn’t been allowed yet. Allow it only if this is the Wi‑Fi you meant to use. Auto sign-in works on this page after that."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這次的登入頁是「%@」，還沒有允許過。確認這是你要用的 Wi‑Fi 再允許，之後才會在這個登入頁自動登入。"
+          }
+        }
+      }
+    },
     "這段時間沒有接著電源。接上電源後每分鐘記錄一次功率。": {
       "extractionState": "manual",
       "localizations": {
@@ -13828,19 +13998,19 @@
         }
       }
     },
-    "醫院、飯店的登入頁常用自簽憑證，只按「同意」通常沒關係；但若不確定這是不是正確的 Wi‑Fi，請不要在這頁輸入帳號密碼或個人資料。": {
+    "醫院、飯店的登入頁常用自簽憑證，只按「同意」通常沒關係；但若不確定這是不是正確的 Wi‑Fi，請按「取消」，也不要在這頁輸入帳號密碼或個人資料。按「仍要繼續」會記住這張憑證，之後自動登入也會接受；憑證換了會再問你。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sign-in pages at hospitals and hotels often use self-signed certificates, so just clicking “Agree” is usually fine. If you’re not sure this is the right Wi‑Fi, don’t enter a username, password, or personal information on this page."
+            "value": "Hospital and hotel sign-in pages often use self-signed certificates, and just clicking “Agree” is usually fine. If you’re not sure this is the right Wi‑Fi, click Cancel and don’t enter passwords or personal information. “Continue Anyway” remembers this certificate so auto sign-in accepts it too; you’ll be asked again if it changes."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "醫院、飯店的登入頁常用自簽憑證，只按「同意」通常沒關係；但若不確定這是不是正確的 Wi‑Fi，請不要在這頁輸入帳號密碼或個人資料。"
+            "value": "醫院、飯店的登入頁常用自簽憑證，只按「同意」通常沒關係；但若不確定這是不是正確的 Wi‑Fi，請按「取消」，也不要在這頁輸入帳號密碼或個人資料。按「仍要繼續」會記住這張憑證，之後自動登入也會接受；憑證換了會再問你。"
           }
         }
       }

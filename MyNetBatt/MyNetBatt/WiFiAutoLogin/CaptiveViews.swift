@@ -25,7 +25,7 @@ struct CaptiveNetworksView: View {
             } else {
                 List {
                     ForEach($store.rules) { $rule in
-                        CaptiveRuleRow(rule: $rule, isCurrent: engine.currentRule?.id == rule.id)
+                        CaptiveRuleRow(rule: $rule, isCurrent: engine.currentRule?.id == rule.id, canTeach: engine.canTeach(rule))
                     }
                 }
                 .listStyle(.inset(alternatesRowBackgrounds: true))
@@ -57,6 +57,7 @@ struct CaptiveNetworksView: View {
 struct CaptiveRuleRow: View {
     @Binding var rule: NetworkRule
     var isCurrent: Bool
+    var canTeach: Bool
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -81,7 +82,7 @@ struct CaptiveRuleRow: View {
                             }
                         } label: { Image(systemName: "ellipsis.circle") }
                         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                        .help("同一個網路可能有好幾個登入頁（例如醫院不同區域）。登入成功時會自動記下，最多 \(NetworkRule.maxHosts) 個")
+                        .help("只會在這些登入頁自動登入，遇到新的會先問你。同一個網路可能有好幾個（例如醫院不同區域），最多 \(NetworkRule.maxHosts) 個")
                         .accessibilityLabel(Text("管理登入頁"))
                     }
                 }
@@ -94,7 +95,8 @@ struct CaptiveRuleRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 4) {
                 Button("教學…") { CaptiveConfig.openPortal(true, rule.id) }
-                    .help("打開登入頁，按一次要按的按鈕")
+                    .disabled(!canTeach)
+                    .help(canTeach ? "打開登入頁，按一次要按的按鈕" : "先連上這個 Wi‑Fi，才能教學")
                 if !rule.steps.isEmpty {
                     Button("清除教學") { rule.steps = [] }
                 }

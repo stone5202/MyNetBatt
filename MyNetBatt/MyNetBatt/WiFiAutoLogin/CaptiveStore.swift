@@ -8,7 +8,16 @@ final class CaptiveStore: ObservableObject {
     private let defaults = UserDefaults.standard
     private func k(_ name: String) -> String { CaptiveConfig.keyPrefix + name }
 
-    @Published var rules: [NetworkRule] { didSet { saveRules() } }
+    @Published var rules: [NetworkRule] {
+        didSet {
+            saveRules()
+            // 忘記登入頁或移除網路時，一起忘記它的憑證。
+            let removed = Set(oldValue.flatMap(\.hosts).map { $0.lowercased() }).subtracting(rules.flatMap(\.hosts).map { $0.lowercased() })
+            if !removed.isEmpty { trustedCerts = trustedCerts.filter { key, _ in !removed.contains { key.hasPrefix($0 + ":") } } }
+        }
+    }
+    /// 使用者在登入視窗按過「仍要繼續」的憑證：「網域:連接埠」→ SHA‑256 指紋。憑證換了就要再問。
+    @Published private(set) var trustedCerts: [String: String] { didSet { defaults.set(trustedCerts, forKey: k("trustedCerts")) } }
     @Published var checkInterval: Double { didSet { defaults.set(checkInterval, forKey: k("checkInterval")) } }
     @Published var notifyOnSuccess: Bool { didSet { defaults.set(notifyOnSuccess, forKey: k("notifyOnSuccess")) } }
     /// 自動登入成功後，把 macOS 自己跳出的登入視窗（Captive Network Assistant）關掉
@@ -17,8 +26,8 @@ final class CaptiveStore: ObservableObject {
     /// 最近的自動登入時間（統計用，最多留 200 筆）
     @Published private(set) var loginDates: [Date] { didSet { defaults.set(loginDates, forKey: k("loginDates")) } }
 
-    /// 測試用：啟動參數 `-testTrustHost 127.0.0.1` 會把這個登入頁網域當成信任（不寫進設定）
-    let testTrustHost: String? = UserDefaults.standard.string(forKey: "testTrustHost")
+    /// 測試用：啟動參數 `-testMode YES -testTrustHost 127.0.0.1` 會把這個登入頁網域當成信任（不寫進設定）
+    let testTrustHost: String? = CaptiveConfig.testMode ? UserDefaults.standard.string(forKey: "testTrustHost") : nil
 
     private init() {
         let p = CaptiveConfig.keyPrefix
@@ -34,6 +43,7 @@ final class CaptiveStore: ObservableObject {
         notifyOnSuccess = defaults.object(forKey: (p + "notifyOnSuccess")) as? Bool ?? true
         closeSystemWindow = defaults.object(forKey: (p + "closeSystemWindow")) as? Bool ?? true
         paused = defaults.bool(forKey: (p + "paused"))
+        trustedCerts = defaults.dictionary(forKey: (p + "trustedCerts")) as? [String: String] ?? [:]
         loginDates = defaults.array(forKey: (p + "loginDates")) as? [Date] ?? []
     }
 
@@ -42,6 +52,8 @@ final class CaptiveStore: ObservableObject {
     }
 
     func rule(for ssid: String?, host: String?) -> NetworkRule? {
+        // 名稱完全相符的優先，不受清單順序影響
+        if let ssid, let r = rules.first(where: { $0.ssid == ssid }) { return r }
         if let r = rules.first(where: { $0.matches(ssid: ssid, host: host) }) { return r }
         if let t = testTrustHost, let host, t == host { return NetworkRule(portalHost: t) }
         return nil
@@ -70,6 +82,16 @@ final class CaptiveStore: ObservableObject {
         if let i = ruleIndex(id: r.id) { rules[i].steps = steps; return rules[i] }
         return r
     }
+
+    /// 允許在這個登入頁網域自動登入。
+    func approve(host: String, ruleID: UUID) {
+        if let i = ruleIndex(id: ruleID) { rules[i].addHost(host) }
+    }
+
+    private func certKey(_ host: String, _ port: Int) -> String { "\(host.lowercased()):\(port)" }
+    /// 這個登入頁上次允許的憑證指紋。
+    func trustedFingerprint(host: String, port: Int) -> String? { trustedCerts[certKey(host, port)] }
+    func trust(fingerprint: String, host: String, port: Int) { trustedCerts[certKey(host, port)] = fingerprint }
 
     func recordLogin() {
         if CaptiveConfig.testMode { return }

@@ -22,7 +22,7 @@ MyNetBatt is a native macOS menu bar system monitor that brings battery, network
 >
 > 4.0 was the full redesign: a completely new monitor window with an Overview page, six desktop widgets, accessory battery levels, folder sizes and large files, an English interface, and a welcome tour.
 >
-> Current version: 5.1.2 · Interface languages: Traditional Chinese, English
+> Current version: 5.1.3 · Interface languages: Traditional Chinese, English
 
 See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/stone5202/MyNetBatt/releases) for the changes in each version. The changelog is also available in [Traditional Chinese](CHANGELOG.md).
 
@@ -146,7 +146,7 @@ MyNetBatt is under active development and maintenance. Its complete source code 
 - Wi-Fi channel, signal strength, transmit rate, and security
 - Daily, weekly, monthly, and yearly network usage per app (helpers and other child processes count towards the app that owns them, and other processes can optionally be listed separately), with upload and download counted separately and a history chart; tracking can be paused
 - Live list of apps currently using the network
-- Wi‑Fi Auto Login: when a hospital, café, or other public Wi‑Fi network kicks you off and asks you to tap "Agree" or "OK" again, MyNetBatt presses it and restores the connection; teaching mode lets you show it once where to click, and it turns Wi‑Fi off and on when you are connected but offline. Only networks on your list are handled, and usernames and passwords are never filled in
+- Wi‑Fi Auto Login: when a hospital, café, or other public Wi‑Fi network kicks you off and asks you to tap "Agree" or "OK" again, MyNetBatt presses it and restores the connection; teaching mode lets you show it once where to click, and it turns Wi‑Fi off and on when you are connected but offline. Only networks on your list and login pages you've allowed are handled, and usernames and passwords are never filled in
 - Six desktop and Notification Center widgets: Battery, Data Usage, App Data Usage, Storage, Wi-Fi, and Accessory Battery, with selectable theme colors
 - An always-on-top floating window in four styles (Strip, Rings, List, and Graphs) that shows any mix of network speed, battery, CPU, GPU, and memory, with a global keyboard shortcut and adjustable background opacity
 - Configurable sections in the network and battery popovers

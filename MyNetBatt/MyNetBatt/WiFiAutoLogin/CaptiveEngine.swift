@@ -43,6 +43,9 @@ final class CaptiveEngine: ObservableObject {
     @Published private(set) var status: CaptiveStatus = .starting
     @Published private(set) var ssid: String?
     @Published private(set) var lastCheck: Date?
+    /// 等使用者允許的登入頁網域（換網路就清掉）；自己登入之後仍保留，才能順便允許
+    struct PendingApproval: Equatable { let ruleID: UUID, host: String }
+    @Published private(set) var pendingApproval: PendingApproval?
     /// 這次連線看到的登入頁（換網路就清掉）
     var portalURL: URL? { tracker.portalURL }
 
@@ -62,11 +65,14 @@ final class CaptiveEngine: ObservableObject {
     private var generation = 0
 
     var probeURL: URL {
-        if let s = UserDefaults.standard.string(forKey: "probeURL"), let u = URL(string: s) { return u }
+        if CaptiveConfig.testMode, let s = UserDefaults.standard.string(forKey: "probeURL"), let u = URL(string: s) { return u }
         return CaptiveProbe.defaultURL
     }
 
     var currentRule: NetworkRule? { store.rule(for: ssid, host: portalURL?.host) }
+
+    /// 教學用的是目前網路的登入頁，所以只能教目前的網路；讀不到 Wi‑Fi 名稱時無法分辨，由使用者自己確認。
+    func canTeach(_ rule: NetworkRule) -> Bool { ssid == nil || currentRule?.id == rule.id }
 
     // MARK: - 啟動
 
@@ -153,7 +159,10 @@ final class CaptiveEngine: ObservableObject {
         let trusted = snap.ssid.map { store.rule(for: $0, host: nil)?.enabled == true } ?? false
         if tracker.observe(associated: snap.associated, ssid: snap.ssid, trusted: trusted, now: Date()) {
             generation += 1
+            pendingApproval = nil
         }
+        // 教學時已經允許了，或規則被移除：不用再問
+        if let p = pendingApproval, store.rules.first(where: { $0.id == p.ruleID })?.hasHost(p.host) ?? true { pendingApproval = nil }
         ssid = snap.ssid
         lastCheck = Date()
 
@@ -230,6 +239,14 @@ final class CaptiveEngine: ObservableObject {
     // MARK: - 自動登入
 
     private func autoLogin(rule: NetworkRule, start: URL, ssid loginSSID: String?) async {
+        // 這次的登入頁允許過才處理；每次檢查都重新判斷，走到允許過的區域時不必等
+        let approved: (String) -> Bool = { [store] host in
+            (store.rules.first { $0.id == rule.id } ?? rule).hasHost(host)
+        }
+        if let host = start.host, host != probeURL.host, !approved(host) {
+            askApproval(host: host, rule: rule)
+            return
+        }
         if let msg = tracker.waiting(rule: rule.id, now: Date()) {   // 這個網路剛失敗過，先等一下
             setStatus(.attention(msg))
             return
@@ -246,12 +263,13 @@ final class CaptiveEngine: ObservableObject {
         // 先直接送表單（綁 Wi‑Fi 介面、不開網頁，最快）；看不懂的頁面、讀不到或有教學步驟才用網頁
         var outcome: AgentOutcome?
         if rule.steps.isEmpty {
-            outcome = await DirectPortal.run(startURL: start, probeURL: probeURL, shouldContinue: shouldContinue,
+            outcome = await DirectPortal.run(startURL: start, probeURL: probeURL, approved: approved, shouldContinue: shouldContinue,
                                              log: { [log] in log.add($0) })
         }
         if outcome == nil {
             let agent = PortalAgent()
-            outcome = await agent.run(startURL: start, steps: rule.steps, probeURL: probeURL,
+            outcome = await agent.run(startURL: start, steps: rule.steps, probeURL: probeURL, approved: approved,
+                                      trustedFingerprint: { [store] in store.trustedFingerprint(host: $0, port: $1) },
                                       shouldContinue: shouldContinue, log: { [log] in log.add($0) })
         }
         guard let outcome else { return }
@@ -262,13 +280,6 @@ final class CaptiveEngine: ObservableObject {
         }
         switch outcome {
         case .success(let text):
-            // 只有成功才記下登入頁網域（沒有定位權限時用來認網路）
-            // 記下這次被轉去的登入頁網域（同一個網路可能有好幾台防火牆）。
-            // 用一開始被轉去的網址，不用網頁最後停的地方（可能是登入後跳去的醫院首頁）。
-            if let host = start.host, host != probeURL.host, let i = store.ruleIndex(id: rule.id),
-               store.rules[i].addHost(host) {
-                log.add(String(localized: "記下「\(rule.displayName)」的登入頁：\(host)"))
-            }
             store.recordLogin()
             tracker.recordOnline()
             setStatus(.online)
@@ -278,6 +289,10 @@ final class CaptiveEngine: ObservableObject {
             if store.notifyOnSuccess {
                 CaptiveConfig.notify(String(localized: "已自動重新連上網路"), String(localized: "\(rule.displayName)：\(what)"), false)
             }
+        case .unapprovedHost(let host):
+            // 途中才轉到沒允許過的網域：先等一段時間，不要每次檢查都重跑
+            _ = tracker.recordFailure(rule: rule.id, message: Self.approvalMessage(host), retryIn: 300, now: Date())
+            askApproval(host: host, rule: rule)
         case .needsInput(let field):
             fail(String(localized: "登入頁要輸入\(field)，請自己登入"), retryIn: 300, rule: rule)
         case .noButton(let names):
@@ -297,6 +312,31 @@ final class CaptiveEngine: ObservableObject {
         if first {
             CaptiveConfig.notify(String(localized: "「\(rule.displayName)」沒辦法自動登入"), message + String(localized: "（按這裡打開登入頁）"), true)
         }
+    }
+
+    private static func approvalMessage(_ host: String) -> String {
+        String(localized: "登入頁「\(host)」還沒有允許過，確認後才會自動登入")
+    }
+
+    /// 登入頁網域沒允許過：不自動按，請使用者確認。同一個網域在這次連線只通知一次。
+    private func askApproval(host: String, rule: NetworkRule) {
+        let pending = PendingApproval(ruleID: rule.id, host: host)
+        setStatus(.attention(Self.approvalMessage(host)))
+        guard pendingApproval != pending else { return }
+        pendingApproval = pending
+        log.add(Self.approvalMessage(host), .warning)
+        CaptiveConfig.notify(String(localized: "「\(rule.displayName)」的登入頁需要你確認"),
+                             String(localized: "登入頁是 \(host)，還沒有允許過。確認這是你要用的 Wi‑Fi 再允許。（按這裡打開登入頁）"), true)
+    }
+
+    /// 使用者允許了等待中的登入頁：記進規則，馬上再試一次。
+    func approvePendingHost() {
+        guard let pending = pendingApproval else { return }
+        pendingApproval = nil
+        guard let i = store.ruleIndex(id: pending.ruleID) else { return }
+        store.approve(host: pending.host, ruleID: pending.ruleID)
+        log.add(String(localized: "已允許「\(store.rules[i].displayName)」的登入頁：\(pending.host)"))
+        checkNow()
     }
 
     private func notifyUntrusted(name: String) {
@@ -345,11 +385,12 @@ final class CaptiveEngine: ObservableObject {
         let r = await CaptiveProbe.check(probeURL)
         log.add("連網檢查：\(r.label)")
         guard case .captive(let url) = r else { return r == .online ? 2 : 3 }
-        var outcome = await DirectPortal.run(startURL: url ?? probeURL, probeURL: probeURL,
+        var outcome = await DirectPortal.run(startURL: url ?? probeURL, probeURL: probeURL, approved: { _ in true },
                                              shouldContinue: { true }, log: { [log] in log.add($0) })
         if outcome == nil {
             let agent = PortalAgent()
-            outcome = await agent.run(startURL: url ?? probeURL, steps: [], probeURL: probeURL,
+            outcome = await agent.run(startURL: url ?? probeURL, steps: [], probeURL: probeURL, approved: { _ in true },
+                                      trustedFingerprint: { _, _ in nil },
                                       shouldContinue: { true }, log: { [log] in log.add($0) })
         }
         guard let outcome else { return 1 }
@@ -357,6 +398,7 @@ final class CaptiveEngine: ObservableObject {
         case .success(let t): log.add("成功：\(t ?? "-")", .success); return 0
         case .needsInput(let f): log.add("需要輸入：\(f)"); return 4
         case .noButton(let n): log.add("找不到按鈕：\(n)"); return 5
+        case .unapprovedHost(let h): log.add("沒允許過的登入頁：\(h)"); return 7
         case .failed(let m): log.add("失敗：\(m)"); return 1
         case .cancelled: return 6
         }

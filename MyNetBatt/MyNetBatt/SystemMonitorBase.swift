@@ -43,7 +43,7 @@ final class SystemMonitor {
     var netChartWide: Bool = storedSetting("netChartWide", false) { didSet { UserDefaults.standard.set(netChartWide, forKey: "netChartWide"); layoutChanged.send() } }
     var netChartWidth: CGFloat { netChartWide ? 56 : 30 }
     var netChartPoints: Int { netChartWide ? 14 : 6 }
-    static let metricColumnWidth: CGFloat = 28
+    static let metricColumnWidth: CGFloat = 30
     /// 以系統電池圖示的尺寸自繪（約 27×12.5 pt）；關閉時使用較小的 SF Symbol。
     var batIconLarge: Bool = storedSetting("batIconLarge", true) { didSet { UserDefaults.standard.set(batIconLarge, forKey: "batIconLarge"); layoutChanged.send() } }
 
@@ -548,14 +548,13 @@ final class SystemMonitor {
         [5, 7].contains(accentColorIndex) ? .black : .white
     }
 
-    /// 選單列網速文字的寬度；狀態列項目的長度（AppDelegate）與畫面共用同一個值。
-    var netSpeedTextWidth: CGFloat { netSpeedTextWidth(style: netSpeedStyle) }
-
     /// 各種網速樣式（NetSpeedLabel.styleNames）的寬度；4、5 是兩欄並排。
-    func netSpeedTextWidth(style: Int) -> CGFloat {
+    /// 狀態列項目的長度與畫面共用同一個值；compact：和其他小工具合併，兩行樣式的字級較大。
+    func netSpeedTextWidth(style: Int, compact: Bool = false) -> CGFloat {
         let twoLine = style == 0 || style == 5
         var width: CGFloat = twoLine ? (netBarCompact ? 32 : 40) : (netBarCompact ? 42 : 56)
         if showNetArrow { width += twoLine ? 8 : 10 }
+        if compact && twoLine { width += 4 }
         return style >= 4 ? width * 2 + 6 : width
     }
 

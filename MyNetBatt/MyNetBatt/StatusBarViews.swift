@@ -9,6 +9,7 @@ import Darwin
 // MARK: - 狀態列視圖
 struct NetworkBarView: View {
     @Bindable var monitor: SystemMonitor
+    var compact = false
     var body: some View {
         HStack(spacing: 4) {
             if monitor.showNetChart {
@@ -21,7 +22,7 @@ struct NetworkBarView: View {
                 .frame(width: monitor.netChartWidth, height: 16)
             }
             if monitor.showNetSpeed {
-                NetSpeedLabel(monitor: monitor, style: monitor.netSpeedStyle)
+                NetSpeedLabel(monitor: monitor, style: monitor.netSpeedStyle, compact: compact)
             }
             // 圖表和網速都關掉時至少留一個圖示，才看得到、點得到。
             if !monitor.showNetChart && !monitor.showNetSpeed {
@@ -36,6 +37,9 @@ struct NetworkBarView: View {
 struct NetSpeedLabel: View {
     let monitor: SystemMonitor
     let style: Int
+    /// 和其他小工具合併時，兩行的字級放大一點，和旁邊的百分比一致。
+    var compact = false
+    private var twoLineSize: CGFloat { compact ? 10 : 9 }
 
     static let styleNames: [LocalizedStringKey] = ["上傳＋下載（兩行）", "僅上傳", "僅下載", "上傳＋下載合計", "上傳＋下載（單行）", "速度＋今日用量"]
 
@@ -49,9 +53,9 @@ struct NetSpeedLabel: View {
             case 4:
                 HStack(spacing: 6) {
                     singleLine(monitor.barSpeedText(upload: true), color: .green)
-                        .frame(width: monitor.netSpeedTextWidth(style: 1), alignment: .leading)
+                        .frame(width: monitor.netSpeedTextWidth(style: 1, compact: compact), alignment: .leading)
                     singleLine(monitor.barSpeedText(upload: false), color: .cyan)
-                        .frame(width: monitor.netSpeedTextWidth(style: 1), alignment: .leading)
+                        .frame(width: monitor.netSpeedTextWidth(style: 1, compact: compact), alignment: .leading)
                 }
             case 5:
                 HStack(spacing: 6) {
@@ -62,18 +66,25 @@ struct NetSpeedLabel: View {
                 twoLineSpeeds
             }
         }
-        .frame(width: monitor.netSpeedTextWidth(style: style), alignment: .leading)
+        .frame(width: monitor.netSpeedTextWidth(style: style, compact: compact), alignment: .leading)
     }
 
     private var twoLineSpeeds: some View {
         VStack(alignment: .leading, spacing: -2) {
-            Text(monitor.barSpeedText(upload: true)).foregroundColor(.green)
-            Text(monitor.barSpeedText(upload: false)).foregroundColor(.cyan)
+            fitted(monitor.barSpeedText(upload: true), size: twoLineSize, weight: .bold).foregroundColor(.green)
+            fitted(monitor.barSpeedText(upload: false), size: twoLineSize, weight: .bold).foregroundColor(.cyan)
         }
-        .font(.system(size: 9, weight: .bold).monospacedDigit())
-        // 三位數的速度在窄版放不下時縮小字級，不要截成「…」。
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+    }
+
+    /// 三位數的速度在窄版放不下時縮小字級，不要截成「…」。
+    /// 不用 minimumScaleFactor：同一段文字先以合併的字級畫過，再畫單獨顯示的字級時，SwiftUI 會算錯而截斷。
+    private func fitted(_ text: String, size: CGFloat, weight: NSFont.Weight) -> some View {
+        let width = monitor.netSpeedTextWidth(style: 0, compact: compact)
+        var font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight)
+        while font.pointSize > size * 0.6, (text as NSString).size(withAttributes: [.font: font]).width > width {
+            font = .monospacedDigitSystemFont(ofSize: font.pointSize - 0.25, weight: weight)
+        }
+        return Text(text).font(Font(font)).lineLimit(1)
     }
 
     private func singleLine(_ text: String, color: Color) -> some View {
@@ -87,31 +98,29 @@ struct NetSpeedLabel: View {
     /// 上面是即時速度，下面是今天累計的用量。
     private func speedOverUsage(upload: Bool, color: Color) -> some View {
         VStack(alignment: .leading, spacing: -2) {
-            Text(monitor.barSpeedText(upload: upload)).foregroundColor(color)
-                .font(.system(size: 9, weight: .bold).monospacedDigit())
-            Text(upload ? monitor.todayUpStr : monitor.todayDownStr).foregroundStyle(.secondary)
-                .font(.system(size: 8, weight: .semibold).monospacedDigit())
+            fitted(monitor.barSpeedText(upload: upload), size: twoLineSize, weight: .bold).foregroundColor(color)
+            fitted(upload ? monitor.todayUpStr : monitor.todayDownStr, size: 8, weight: .semibold).foregroundStyle(.secondary)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(width: monitor.netSpeedTextWidth(style: 0), alignment: .leading)
+        .frame(width: monitor.netSpeedTextWidth(style: 0, compact: compact), alignment: .leading)
     }
 }
 
 struct BatteryBarView: View {
     @Bindable var monitor: SystemMonitor
+    /// 和其他小工具合併時縮小一點，和旁邊的百分比一致。
+    var compact = false
     var body: some View {
         HStack(spacing: 2) {
             if monitor.showBatText {
                 Text("\(monitor.batPct)%")
-                    .font(.system(size: 12, weight: .medium).monospacedDigit())
+                    .font(.system(size: compact ? 11 : 12, weight: .medium).monospacedDigit())
                     .foregroundStyle(monitor.isLowBatteryWarning ? Color.red : Color.primary)
             }
             // 百分比和圖示都關掉時仍顯示圖示，才看得到、點得到。
             if monitor.showBatIcon || !monitor.showBatText {
                 BatteryGlyph(
                     level: monitor.batPct, fill: monitor.displayedBatteryColor, plugged: monitor.isPluggedIn,
-                    outline: monitor.isLowBatteryWarning ? .red : .primary, height: monitor.batIconLarge ? 12.5 : 9
+                    outline: monitor.isLowBatteryWarning ? .red : .primary, height: monitor.batIconLarge ? (compact ? 10.5 : 12.5) : 9
                 )
             }
         }
@@ -131,7 +140,11 @@ struct MetricBarView: View {
 
     /// level：0 正常、1 偏高、2 很高。記憶體用掉六七成是常態，所以看記憶體壓力而不是百分比。
     private var info: (symbol: String, label: String, value: Double, level: Int) {
-        func level(_ value: Double, _ high: Double, _ critical: Double) -> Int { value >= critical ? 2 : (value >= high ? 1 : 0) }
+        // 先四捨五入再判斷，變色的時機才會和顯示的數字一致。
+        func level(_ value: Double, _ high: Double, _ critical: Double) -> Int {
+            let shown = value.rounded()
+            return shown >= critical ? 2 : (shown >= high ? 1 : 0)
+        }
         switch module {
         case .memory: return ("memorychip", "MEM", monitor.ramUsagePct, monitor.memoryPressureLevel >= 4 ? 2 : (monitor.memoryPressureLevel >= 2 ? 1 : 0))
         case .disk: return ("internaldrive", "DISK", monitor.diskUsagePct, level(monitor.diskUsagePct, 85, 95))
@@ -144,8 +157,8 @@ struct MetricBarView: View {
         Group {
             if compact {
                 VStack(spacing: -2) {
-                    Text(verbatim: info.label).font(.system(size: 7, weight: .bold)).foregroundStyle(.secondary)
-                    percent.font(.system(size: 10, weight: .bold).monospacedDigit())
+                    Text(verbatim: info.label).font(.system(size: 8, weight: .bold)).foregroundStyle(.secondary)
+                    percent.font(.system(size: 11, weight: .bold).monospacedDigit())
                         .foregroundStyle([Color.primary, .orange, .red][info.level])
                 }
                 .lineLimit(1)
@@ -171,9 +184,9 @@ struct BarWidgetView: View {
     var body: some View {
         Group {
             switch module {
-            case .network: NetworkBarView(monitor: monitor)
-            case .battery: BatteryBarView(monitor: monitor)
-            case .ports: PortsBarView(monitor: monitor)
+            case .network: NetworkBarView(monitor: monitor, compact: compact)
+            case .battery: BatteryBarView(monitor: monitor, compact: compact)
+            case .ports: PortsBarView(monitor: monitor, compact: compact)
             case .cpu, .memory, .disk: MetricBarView(monitor: monitor, module: module, compact: compact)
             }
         }
@@ -197,6 +210,7 @@ struct BarSlotView: View {
 /// 選單列的連接埠圖示：有連接埠被線材限速時加一個橘色圓點，偵測到液體時為紅色。
 struct PortsBarView: View {
     @Bindable var monitor: SystemMonitor
+    var compact = false
     static let width: CGFloat = 28
     /// 加上功率文字時的寬度（例如「65 W」）。
     static let widthWithWatts: CGFloat = 64
@@ -214,13 +228,13 @@ struct PortsBarView: View {
         let symbol = Self.symbols.indices.contains(monitor.portsIconStyle) ? Self.symbols[monitor.portsIconStyle] : Self.symbols[1]
         HStack(spacing: 3) {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: compact ? 12 : 13, weight: .medium))
                 .overlay(alignment: .topTrailing) {
                     if warning { Circle().fill(wet ? Color.red : Color.orange).frame(width: 6, height: 6).offset(x: 3, y: -2) }
                 }
             if Self.showsWatts(monitor) {
                 Text(verbatim: monitor.powerInWatts > 0 ? "\(Int(monitor.powerInWatts.rounded())) W" : "-- W")
-                    .font(.system(size: 12, weight: .medium).monospacedDigit())
+                    .font(.system(size: compact ? 11 : 12, weight: .medium).monospacedDigit())
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

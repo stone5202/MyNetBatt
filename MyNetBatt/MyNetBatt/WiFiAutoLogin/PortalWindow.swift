@@ -14,11 +14,15 @@ final class PortalWindowModel: NSObject, ObservableObject, WKNavigationDelegate,
     @Published var isLoading = false
     @Published var online = false
     @Published var savedMessage: String?
+    @Published var cancelMessage: String?
     /// 教學要存到哪個網路（從設定某一列進來就是那一列；從選單進來是開始教學時連著的網路）
     @Published var targetRuleID: UUID?
     @Published var targetSSID: String?
     @Published var targetHost: String?
-    private var allowedBadCertHosts: Set<String> = []
+    /// 載入這一頁時連著的 Wi‑Fi；教學途中換了網路，就不能把動作存到原本的網路
+    private var loadedSSID: String?
+    /// 教學時按過的登入頁網域，存檔時一起允許
+    private var capturedHosts: [String] = []
 
     var targetName: String {
         if let id = targetRuleID, let r = CaptiveStore.shared.rules.first(where: { $0.id == id }) { return r.displayName }
@@ -48,27 +52,50 @@ final class PortalWindowModel: NSObject, ObservableObject, WKNavigationDelegate,
 
     func loadPortal() {
         savedMessage = nil
+        cancelMessage = nil
+        loadedSSID = CaptiveWiFi.shared.snapshot().ssid
         let start = CaptiveEngine.shared.portalURL ?? CaptiveEngine.shared.probeURL
         webView.load(URLRequest(url: start, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 15))
     }
 
     func reload() { webView.reload() }
 
+    /// 讀得到名稱而且和載入時不同才算換了；讀不到時（沒有權限、正在重新連線）不算。
+    private var networkChanged: Bool {
+        guard let loadedSSID, let now = CaptiveWiFi.shared.snapshot().ssid else { return false }
+        return loadedSSID != now
+    }
+
+    /// 教學途中換了網路就取消，回傳是否取消了。
+    @discardableResult
+    func cancelLearningIfNetworkChanged() -> Bool {
+        guard learning, networkChanged else { return false }
+        learning = false
+        captured = []
+        savedMessage = nil
+        cancelMessage = String(localized: "Wi‑Fi 已經換了，教學已取消。請按「重新開登入頁」再教學一次。")
+        return true
+    }
+
     func startLearning(ruleID: UUID?) {
+        if networkChanged { loadPortal() }
+        cancelMessage = nil
+        capturedHosts = []
         captured = []
         capturedHost = nil
         savedMessage = nil
         targetRuleID = ruleID
         // 開始教學時就固定是哪個網路，存檔時不再看當下連著誰
-        targetSSID = CaptiveEngine.shared.ssid
+        targetSSID = loadedSSID ?? CaptiveEngine.shared.ssid
         targetHost = CaptiveEngine.shared.portalURL?.host
         learning = true
     }
 
     func save() {
+        guard !cancelLearningIfNetworkChanged() else { return }
         let engine = CaptiveEngine.shared
         let store = CaptiveStore.shared
-        let rule: NetworkRule
+        var rule: NetworkRule
         if let id = targetRuleID, let i = store.ruleIndex(id: id) {
             store.rules[i].steps = captured
             if let h = capturedHost { store.rules[i].addHost(h) }
@@ -76,6 +103,9 @@ final class PortalWindowModel: NSObject, ObservableObject, WKNavigationDelegate,
         } else {
             rule = store.saveSteps(captured, ssid: targetSSID, portalHost: capturedHost ?? targetHost)
         }
+        // 在這些登入頁上親自按過，等於允許
+        for host in capturedHosts { store.approve(host: host, ruleID: rule.id) }
+        rule = store.rules.first { $0.id == rule.id } ?? rule
         learning = false
         savedMessage = String(localized: "已記下 \(captured.count) 個動作，之後「\(rule.displayName)」會照這樣自動按。")
         CaptiveLog.shared.add(String(localized: "教學完成：「\(rule.displayName)」記下 \(captured.count) 個動作"), .success)
@@ -84,20 +114,23 @@ final class PortalWindowModel: NSObject, ObservableObject, WKNavigationDelegate,
 
     nonisolated func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
         // WebKit 一律在主執行緒呼叫
-        MainActor.assumeIsolated { self.handle(message.body) }
+        MainActor.assumeIsolated { self.handle(message.body, mainFrame: message.frameInfo.isMainFrame) }
     }
 
-    private func handle(_ body: Any) {
+    private func handle(_ body: Any, mainFrame: Bool) {
         guard learning, let dict = body as? [String: Any] else { return }
         let kind = dict["kind"] as? String ?? "click"
         let selector = dict["selector"] as? String ?? ""
         let text = dict["text"] as? String ?? ""
         let page = dict["page"] as? String ?? ""
-        guard !selector.isEmpty else { return }
+        guard !selector.isEmpty, !cancelLearningIfNetworkChanged() else { return }
         // 點 label 時會連續收到兩次同一個方塊
         if let last = captured.last, last.selector == selector, last.kind == kind { return }
         captured.append(LearnedStep(kind: kind, selector: selector, text: text))
-        if capturedHost == nil, let h = URL(string: page)?.host, h != CaptiveEngine.shared.probeURL.host {
+        // 只記整頁的網域，不記內嵌框架（例如廣告）的
+        guard mainFrame, let h = URL(string: page)?.host else { return }
+        if !capturedHosts.contains(h) { capturedHosts.append(h) }
+        if capturedHost == nil, h != CaptiveEngine.shared.probeURL.host {
             capturedHost = h
         }
     }
@@ -129,17 +162,19 @@ final class PortalWindowModel: NSObject, ObservableObject, WKNavigationDelegate,
         -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
               let trust = challenge.protectionSpace.serverTrust else { return (.performDefaultHandling, nil) }
+        let host = challenge.protectionSpace.host, port = challenge.protectionSpace.port, store = CaptiveStore.shared
+        let fingerprint = PortalCertificate.fingerprint(trust), previous = store.trustedFingerprint(host: host, port: port)
+        if let fingerprint, fingerprint == previous { return (.useCredential, URLCredential(trust: trust)) }
         if SecTrustEvaluateWithError(trust, nil) { return (.performDefaultHandling, nil) }
-        let host = challenge.protectionSpace.host
-        if allowedBadCertHosts.contains(host) { return (.useCredential, URLCredential(trust: trust)) }
         let a = NSAlert()
         a.alertStyle = .warning
         a.messageText = String(localized: "「\(host)」的安全憑證無效")
-        a.informativeText = String(localized: "醫院、飯店的登入頁常用自簽憑證，只按「同意」通常沒關係；但若不確定這是不是正確的 Wi‑Fi，請不要在這頁輸入帳號密碼或個人資料。")
+        a.informativeText = (previous == nil ? "" : String(localized: "注意：這張憑證和你上次允許的不一樣。") + "\n\n")
+            + String(localized: "醫院、飯店的登入頁常用自簽憑證，只按「同意」通常沒關係；但若不確定這是不是正確的 Wi‑Fi，請按「取消」，也不要在這頁輸入帳號密碼或個人資料。按「仍要繼續」會記住這張憑證，之後自動登入也會接受；憑證換了會再問你。")
         a.addButton(withTitle: String(localized: "取消"))
         a.addButton(withTitle: String(localized: "仍要繼續"))
         if a.runModal() == .alertSecondButtonReturn {
-            allowedBadCertHosts.insert(host)
+            if let fingerprint { store.trust(fingerprint: fingerprint, host: host, port: port) }
             return (.useCredential, URLCredential(trust: trust))
         }
         return (.cancelAuthenticationChallenge, nil)
@@ -176,6 +211,7 @@ struct WebViewHost: NSViewRepresentable {
 
 struct PortalView: View {
     @ObservedObject var model: PortalWindowModel
+    @ObservedObject private var engine = CaptiveEngine.shared
 
     var body: some View {
         VStack(spacing: 0) {
@@ -197,8 +233,11 @@ struct PortalView: View {
             }
             .padding(10)
 
+            if let pending = engine.pendingApproval, !model.learning { approvalBar(pending) }
             if model.learning {
                 learnBar
+            } else if let msg = model.cancelMessage {
+                banner(msg, systemImage: "wifi.exclamationmark", color: .orange)
             } else if let msg = model.savedMessage {
                 banner(msg, systemImage: "checkmark.seal.fill", color: .green)
             } else if model.online {
@@ -208,6 +247,21 @@ struct PortalView: View {
             WebViewHost(webView: model.webView)
         }
         .frame(minWidth: 720, minHeight: 560)
+        .onChange(of: engine.ssid) { _, _ in model.cancelLearningIfNetworkChanged() }
+    }
+
+    /// 登入頁網域沒允許過：看過下面的頁面再決定。
+    private func approvalBar(_ pending: CaptiveEngine.PendingApproval) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.shield.fill").foregroundStyle(.orange)
+            Text("這次的登入頁是「\(pending.host)」，還沒有允許過。確認這是你要用的 Wi‑Fi 再允許，之後才會在這個登入頁自動登入。")
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button("允許這個登入頁") { engine.approvePendingHost() }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(Color.orange.opacity(0.12))
     }
 
     private func banner(_ text: String, systemImage: String, color: Color) -> some View {
