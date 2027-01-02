@@ -115,7 +115,6 @@ extension SystemMonitor {
             let fLocalIP = localIP
             let fDNS = dns
             let fPublicIP = publicIP
-            let isConnected = localIP != "--"
             await MainActor.run {
                 self.assignIfChanged(\.networkInterfaceName, fInterface)
                 #if DEBUG
@@ -131,9 +130,22 @@ extension SystemMonitor {
                 self.assignIfChanged(\.networkDNS, fDNS)
                 self.assignIfChanged(\.networkPublicIP, fPublicIP)
                 #endif
-                self.assignIfChanged(\.networkDetailStatus, isConnected ? String(localized: "已連線") : String(localized: "未連線"))
+                self.updateNetworkConnectionStatus()
             }
         }
+    }
+
+    /// 整合本機 IP、NWPath 與 Captive 狀態，即時更新網路副標文案。
+    func updateNetworkConnectionStatus() {
+        let hasLocalIP = networkLocalIP != "--" && !networkLocalIP.isEmpty
+        let status = NetworkConnectionStatus.resolve(
+            hasLocalIP: hasLocalIP,
+            link: networkLink,
+            wifiPoweredOn: wifiPoweredOn,
+            captive: captiveConnectivity
+        )
+        assignIfChanged(\.networkConnectionStatus, status)
+        assignIfChanged(\.networkDetailStatus, status.title)
     }
 
 }

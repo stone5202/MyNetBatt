@@ -42,8 +42,8 @@ struct NetSpeedLabel: View {
     var compact = false
     private var twoLineSize: CGFloat { compact ? 10 : 9 }
     /// 直條樣式用單色，顏色只留給需要注意的狀態。
-    private var upColor: Color { monitor.barGauge ? .primary : .green }
-    private var downColor: Color { monitor.barGauge ? .primary : .cyan }
+    private var upColor: Color { monitor.isBarGauge(.network) ? .primary : .green }
+    private var downColor: Color { monitor.isBarGauge(.network) ? .primary : .cyan }
 
     static let styleNames: [LocalizedStringKey] = ["上傳＋下載（兩行）", "僅上傳", "僅下載", "上傳＋下載合計", "上傳＋下載（單行）", "速度＋今日用量"]
 
@@ -67,7 +67,7 @@ struct NetSpeedLabel: View {
                     speedOverUsage(upload: false, color: downColor)
                 }
             default:
-                if monitor.barGauge { GaugeSpeedLines(monitor: monitor) } else { twoLineSpeeds }
+                if monitor.isBarGauge(.network) { GaugeSpeedLines(monitor: monitor) } else { twoLineSpeeds }
             }
         }
         .frame(width: monitor.netSpeedTextWidth(style: style, compact: compact), alignment: .leading)
@@ -182,7 +182,7 @@ struct BarWidgetView: View {
 
     var body: some View {
         Group {
-            if monitor.barGauge, GaugeBarView.modules.contains(module) {
+            if monitor.isBarGauge(module), GaugeBarView.modules.contains(module) {
                 GaugeBarView(monitor: monitor, module: module)
             } else {
                 switch module {

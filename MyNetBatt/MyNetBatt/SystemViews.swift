@@ -22,6 +22,13 @@ extension SystemMonitor {
         default: return .blue
         }
     }
+
+    var memoryCachedText: String {
+        let bytes = memoryParts.cached
+        return bytes >= 1_073_741_824
+            ? String(format: "%.1f GB", bytes / 1_073_741_824)
+            : String(format: "%.0f MB", bytes / 1_048_576)
+    }
 }
 
 // MARK: - 系統效能視窗
@@ -51,7 +58,7 @@ struct SystemDetailView: View {
                         icon: "memorychip.fill",
                         title: String(localized: "實體記憶體"),
                         value: monitor.ramUsageStr,
-                        detail: String(localized: "記憶體壓力 \(Int(monitor.memoryPressurePct.rounded()))% · \(monitor.memoryPressureLabel)"),
+                        detail: String(localized: "記憶體壓力 \(Int(monitor.memoryPressurePct.rounded()))% · \(monitor.memoryPressureLabel) · 快取 \(monitor.memoryCachedText)"),
                         progress: monitor.ramUsagePct,
                         color: monitor.memoryPressureColor
                     )
@@ -117,9 +124,15 @@ struct SystemDetailView: View {
                     SystemInfoRow(icon: "macbook", color: .gray, title: String(localized: "Mac 型號"), value: monitor.macModelStr)
                     SystemInfoRow(icon: "cpu", color: .purple, title: String(localized: "處理器 (CPU)"), value: monitor.cpuModelStr)
                     SystemInfoRow(icon: "memorychip", color: .orange, title: String(localized: "顯示卡 (GPU)"), value: monitor.gpuModelStr)
+                    SystemInfoRow(icon: monitor.thermalLevel.symbol, color: monitor.thermalLevel.color, title: String(localized: "散熱狀態"), value: "\(monitor.thermalLevel.title) · \(monitor.thermalLevel.detail)")
                     if !monitor.fans.isEmpty {
                         SystemInfoRow(icon: "fan.fill", color: .teal, title: String(localized: "風扇轉速"), value: monitor.fanSpeedText)
                             .monospacedDigit()
+                    }
+                    Divider()
+                    HStack {
+                        Spacer()
+                        ActivityMonitorButton(compact: false)
                     }
                 }
                 .padding(Metrics.panelPadding)
@@ -209,6 +222,13 @@ struct StorageVolumesCard: View {
                 Text(monitor.storageVolumes.count > 1 ? "\(monitor.storageVolumes.count) 個磁碟區" : "Macintosh HD")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Button {
+                    AppActions.openStorageSettings()
+                } label: {
+                    Label("系統儲存空間設定", systemImage: "arrow.up.forward.square")
+                }
+                .controlSize(.small)
+                .help("在系統設定中查看儲存空間分類與最佳化建議")
                 // 內建磁碟不能退出；只有一顆外接磁碟時用該列的退出按鈕即可，避免看起來像會連內建磁碟一起退出。
                 if ejectableCount > 1 {
                     if ejectingAll {

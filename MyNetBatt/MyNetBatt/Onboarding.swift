@@ -9,7 +9,7 @@ final class IntroWindowController: NSObject, NSWindowDelegate {
     static let shared = IntroWindowController()
 
     /// 這一版要在「新功能」裡介紹的版本號；升到這一版的既有使用者第一次啟動時會看到。
-    static let whatsNewVersion = "5.2"
+    static let whatsNewVersion = "5.3"
 
     private var window: NSWindow?
     private weak var monitor: SystemMonitor?
@@ -304,18 +304,17 @@ private struct WhatsNewView: View {
                     .resizable().interpolation(.high)
                     .frame(width: 72, height: 72)
                 Text("MyNetBatt \(IntroWindowController.whatsNewVersion)").font(.system(size: 26, weight: .bold))
-                Text("選單列，只留你要看的").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
+                Text("更完整的系統資訊與測速工具").font(.title3.weight(.semibold)).foregroundStyle(.secondary)
             }
             .padding(.top, 34)
             .padding(.bottom, 20)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    item("chevron.left", .blue, "收進箭頭", "不常看的小工具可以收起來，按選單列上的箭頭再展開。")
-                    item("eye.fill", .orange, "有狀況才出現", "只在沒有網路、CPU 偏高、電量低等狀況時顯示；電池也可以只在使用電池時出現。")
-                    item("rectangle.2.swap", .purple, "自動切換排列", "依外接螢幕或電源換成另一組，排列和樣式都分開記住。")
-                    item("chart.bar.fill", .teal, "直條樣式與 Wi‑Fi 訊號", "用直條看用量，平常單色、偏高才變色；網路小工具可以顯示 Wi‑Fi 訊號。")
-                    item("keyboard.fill", .gray, "小視窗快捷鍵", "六個小視窗都能設定快捷鍵，在設定的「一般」。其他新功能都在「選單列」。")
+                    item("speedometer", .indigo, "網路測速與連線狀態", "在網路詳情與監控中心手動測速（networkQuality），並即時區分需要登入與無法連外網。")
+                    item("thermometer.medium", .orange, "系統熱狀態與記憶體快取", "CPU 顯示散熱分級（無風扇機型也看得到），記憶體補上可自動釋放的快取檔案量。")
+                    item("list.number", .blue, "排行 App 快捷操作", "CPU、記憶體與網路排行可直接顯示 App、在 Finder 顯示或結束 App，並一鍵打開活動監視器。")
+                    item("slider.horizontal.3", .teal, "個別設定選單列樣式", "標準與直條樣式可針對單一小工具或整組分別調整，儲存空間也加入系統設定快捷按鈕。")
                 }
                 .padding(.horizontal, 44)
             }

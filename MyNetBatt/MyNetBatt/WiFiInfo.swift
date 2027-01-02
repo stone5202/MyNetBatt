@@ -102,7 +102,10 @@ extension SystemMonitor {
     func fetchWiFiInfo() {
         runExclusive("wifiInfo") {
             let info = WiFiReader.snapshot(), poweredOn = WiFiReader.isPoweredOn
-            await MainActor.run { self.assignIfChanged(\.wifiPoweredOn, poweredOn) }
+            await MainActor.run {
+                self.assignIfChanged(\.wifiPoweredOn, poweredOn)
+                self.updateNetworkConnectionStatus()
+            }
             #if DEBUG
             let shown = ScreenshotMode.isOn ? info.map(ScreenshotMode.mask) : info
             await MainActor.run { self.assignIfChanged(\.wifiInfo, shown) }

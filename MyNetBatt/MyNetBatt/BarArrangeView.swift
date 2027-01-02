@@ -71,11 +71,22 @@ struct BarArrangeView: View {
         let isLifted = drag.map { $0.wholeGroup && group.modules.contains($0.module) } ?? false
         return HStack(spacing: 2) {
             if group.modules.count > 1 {
+                let gaugeModules = group.modules.filter(\.supportsGauge)
                 Image(systemName: "line.3.horizontal")
                     .font(.system(size: 10, weight: .semibold)).foregroundStyle(.tertiary)
                     .frame(width: 18, height: 40).contentShape(Rectangle())
                     .pointerStyle(.grabIdle)
                     .gesture(dragGesture(group.modules[0], wholeGroup: true))
+                    .contextMenu {
+                        if gaugeModules.count > 1 {
+                            if monitor.barGaugeConfig.uniformState(for: gaugeModules) != false {
+                                Button("整組改用標準樣式") { monitor.setBarGauge(false, for: gaugeModules) }
+                            }
+                            if monitor.barGaugeConfig.uniformState(for: gaugeModules) != true {
+                                Button("整組改用直條樣式") { monitor.setBarGauge(true, for: gaugeModules) }
+                            }
+                        }
+                    }
                     .help("拖動整組")
                     .accessibilityHidden(true)
             }
@@ -220,6 +231,25 @@ struct BarArrangeView: View {
             Button("往左移") { monitor.barLayout.shift(module, by: -1) }
             Button("往右移") { monitor.barLayout.shift(module, by: 1) }
             Button("不顯示") { monitor.barLayout.move(module, to: .hidden) }
+        }
+        if let index {
+            let gaugeModules = layout.groups[index].modules.filter(\.supportsGauge)
+            if module.supportsGauge || gaugeModules.count > 1 {
+                Divider()
+                if module.supportsGauge {
+                    Button(monitor.isBarGauge(module) ? "改用標準樣式" : "改用直條樣式") {
+                        monitor.setBarGauge(!monitor.isBarGauge(module), for: module)
+                    }
+                }
+                if gaugeModules.count > 1 {
+                    if monitor.barGaugeConfig.uniformState(for: gaugeModules) != false {
+                        Button("整組改用標準樣式") { monitor.setBarGauge(false, for: gaugeModules) }
+                    }
+                    if monitor.barGaugeConfig.uniformState(for: gaugeModules) != true {
+                        Button("整組改用直條樣式") { monitor.setBarGauge(true, for: gaugeModules) }
+                    }
+                }
+            }
         }
     }
 

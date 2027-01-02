@@ -86,7 +86,7 @@ extension SystemMonitor {
 
     /// 小工具在選單列上的寬度；選單列項目的長度、畫面與點擊位置的判斷都用這個值。
     func barWidth(_ module: BarModule, compact: Bool) -> CGFloat {
-        if barGauge, GaugeBarView.modules.contains(module) { return GaugeBarView.width }
+        if isBarGauge(module), GaugeBarView.modules.contains(module) { return GaugeBarView.width }
         switch module {
         case .network:
             let wifi = showWiFiSignal ? WiFiSignalIcon.width : 0

@@ -217,8 +217,15 @@ private struct NetworkLiveColumn: View {
 struct NetworkDetailsPopover: View {
     @Bindable var monitor: SystemMonitor
     var body: some View {
+        let speedTest = monitor.speedTest
         VStack(alignment: .leading, spacing: 10) {
-            Button { monitor.refreshNetworkDetails() } label: { Label("刷新", systemImage: "arrow.clockwise") }.buttonStyle(.plain)
+            HStack {
+                Button { monitor.refreshNetworkDetails() } label: { Label("刷新", systemImage: "arrow.clockwise") }.buttonStyle(.plain)
+                Spacer()
+                Text(verbatim: monitor.networkDetailStatus)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(monitor.networkConnectionStatus.color)
+            }
             Divider()
             NetworkDetailLine(title: String(localized: "介面"), value: monitor.networkInterfaceName)
             NetworkDetailLine(title: String(localized: "本機 IP"), value: monitor.networkLocalIP, copyable: true)
@@ -238,6 +245,45 @@ struct NetworkDetailsPopover: View {
                 NetworkDetailLine(title: String(localized: "傳輸率"), value: wifi.transmitRateText)
                 NetworkDetailLine(title: String(localized: "安全性"), value: wifi.security)
                 NetworkDetailLine(title: String(localized: "MAC 位址"), value: wifi.macAddress, copyable: true)
+            }
+            Divider()
+            HStack {
+                Text("網路測速").font(.caption).foregroundStyle(monitor.accentColor).bold()
+                Spacer()
+                if speedTest.isRunning {
+                    ProgressView().controlSize(.small)
+                    Button("停止") { speedTest.cancel() }.controlSize(.small)
+                } else {
+                    Button("開始測速") { speedTest.start() }.controlSize(.small)
+                }
+            }
+            if speedTest.isRunning {
+                Text("測速進行中，會產生實際流量…").font(.caption).foregroundStyle(.secondary)
+            } else if let error = speedTest.errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle.fill").font(.caption).foregroundStyle(.orange)
+            }
+            if let result = speedTest.lastResult {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("下載").font(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: result.downloadText).font(.callout.bold()).foregroundStyle(.green)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("上傳").font(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: result.uploadText).font(.callout.bold()).foregroundStyle(.pink)
+                    }
+                    Spacer()
+                    if let latency = result.latencyText {
+                        VStack(alignment: .trailing, spacing: 1) {
+                            Text("延遲").font(.caption2).foregroundStyle(.secondary)
+                            Text(verbatim: latency).font(.caption.weight(.semibold))
+                        }
+                    }
+                }
+                .monospacedDigit()
+                Text("上次測速：\(result.testedAt.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
             }
         }.padding(16).frame(width: 290)
     }

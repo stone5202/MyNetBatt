@@ -341,6 +341,23 @@
         }
       }
     },
+    "%lld RPM（%@）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld RPM (%@)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld RPM（%@）"
+          }
+        }
+      }
+    },
     "%lld V／%lld A (%lld W)": {
       "extractionState": "manual",
       "localizations": {
@@ -924,6 +941,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "CPU 負載"
+          }
+        }
+      }
+    },
+    "CPU 顯示散熱分級（無風扇機型也看得到），記憶體補上可自動釋放的快取檔案量。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU shows macOS thermal state (even on fanless Macs), and Memory displays reclaimable cached files."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU 顯示散熱分級（無風扇機型也看得到），記憶體補上可自動釋放的快取檔案量。"
+          }
+        }
+      }
+    },
+    "CPU、記憶體與網路排行可直接顯示 App、在 Finder 顯示或結束 App，並一鍵打開活動監視器。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show, reveal in Finder, or gently quit apps right from CPU, Memory, and Network rankings, plus open Activity Monitor in one click."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU、記憶體與網路排行可直接顯示 App、在 Finder 顯示或結束 App，並一鍵打開活動監視器。"
           }
         }
       }
@@ -2033,6 +2084,23 @@
         }
       }
     },
+    "上傳速度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upload"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上傳速度"
+          }
+        }
+      }
+    },
     "上傳（MB）": {
       "extractionState": "manual",
       "localizations": {
@@ -2135,6 +2203,40 @@
         }
       }
     },
+    "上次測速：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last test: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次測速：%@"
+          }
+        }
+      }
+    },
+    "上次：%@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last: %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次：%@"
+          }
+        }
+      }
+    },
     "下載": {
       "extractionState": "manual",
       "localizations": {
@@ -2148,6 +2250,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "下載"
+          }
+        }
+      }
+    },
+    "下載速度": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下載速度"
           }
         }
       }
@@ -2199,23 +2318,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "不切換"
-          }
-        }
-      }
-    },
-    "不常看的小工具可以收起來，按選單列上的箭頭再展開。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tuck away widgets you don't check often, and click the arrow in the menu bar to show them."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "不常看的小工具可以收起來，按選單列上的箭頭再展開。"
           }
         }
       }
@@ -2628,6 +2730,23 @@
         }
       }
     },
+    "低": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "低"
+          }
+        }
+      }
+    },
     "低耗電模式": {
       "extractionState": "manual",
       "localizations": {
@@ -2985,23 +3104,6 @@
         }
       }
     },
-    "依外接螢幕或電源換成另一組，排列和樣式都分開記住。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Change to a second setup with an external display or power. Each keeps its own layout and style."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "依外接螢幕或電源換成另一組，排列和樣式都分開記住。"
-          }
-        }
-      }
-    },
     "修復 Helper": {
       "extractionState": "manual",
       "localizations": {
@@ -3032,6 +3134,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "個人熱點"
+          }
+        }
+      }
+    },
+    "個別設定選單列樣式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per-Widget Menu Bar Styles"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個別設定選單列樣式"
+          }
+        }
+      }
+    },
+    "偏熱": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serious"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏熱"
+          }
+        }
+      }
+    },
+    "偏高": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fair"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偏高"
           }
         }
       }
@@ -3903,6 +4056,40 @@
         }
       }
     },
+    "全部標準": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Standard"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部標準"
+          }
+        }
+      }
+    },
+    "全部直條": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Bars"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部直條"
+          }
+        }
+      }
+    },
     "全部退出": {
       "extractionState": "manual",
       "localizations": {
@@ -3933,23 +4120,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "公網 IP"
-          }
-        }
-      }
-    },
-    "六個小視窗都能設定快捷鍵，在設定的「一般」。其他新功能都在「選單列」。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set a shortcut for each of the six popovers in Settings under General. Everything else is under Menu Bar."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "六個小視窗都能設定快捷鍵，在設定的「一般」。其他新功能都在「選單列」。"
           }
         }
       }
@@ -4447,6 +4617,23 @@
         }
       }
     },
+    "反應力／延遲": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responsiveness / Latency"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反應力／延遲"
+          }
+        }
+      }
+    },
     "取名字": {
       "extractionState": "manual",
       "localizations": {
@@ -4579,23 +4766,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "受限制"
-          }
-        }
-      }
-    },
-    "只在沒有網路、CPU 偏高、電量低等狀況時顯示；電池也可以只在使用電池時出現。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show a widget only when you're offline, CPU use is high, the battery is low, and so on. The battery can also appear only on battery power."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只在沒有網路、CPU 偏高、電量低等狀況時顯示；電池也可以只在使用電池時出現。"
           }
         }
       }
@@ -5462,6 +5632,40 @@
         }
       }
     },
+    "在系統設定中查看儲存空間分類與最佳化建議": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View storage categories and optimization recommendations in System Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在系統設定中查看儲存空間分類與最佳化建議"
+          }
+        }
+      }
+    },
+    "在網路詳情與監控中心手動測速（networkQuality），並即時區分需要登入與無法連外網。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run a manual networkQuality speed test from the network details or dashboard, and see clearly when sign-in is needed or internet is unreachable."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在網路詳情與監控中心手動測速（networkQuality），並即時區分需要登入與無法連外網。"
+          }
+        }
+      }
+    },
     "執行中的 Helper 版本（%@）與 App 內附版本（%@）不一致。": {
       "extractionState": "manual",
       "localizations": {
@@ -5819,19 +6023,19 @@
         }
       }
     },
-    "對外連線只有兩種：向 api.ipify.org 查詢公網 IP；Wi‑Fi 自動登入會向 captive.apple.com 檢查能不能上網，並讀取公用 Wi‑Fi 的登入頁、送出「同意」。": {
+    "對外連線只有三種：向 api.ipify.org 查詢公網 IP；Wi‑Fi 自動登入會向 captive.apple.com 檢查能不能上網，並讀取公用 Wi‑Fi 的登入頁、送出「同意」；手動按「網路測速」時會透過系統內建的 networkQuality 測速。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are only two kinds of outside connections: api.ipify.org is asked for your public IP, and Wi‑Fi auto sign-in checks captive.apple.com for internet access, reads the public Wi‑Fi sign-in page and submits its “Agree” button."
+            "value": "Only three kinds of outbound connections are made: querying api.ipify.org for your public IP; Wi‑Fi Auto Login checking captive.apple.com and reading/submitting captive sign-in pages; and running macOS’s built-in networkQuality only when you manually start a Speed Test."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "對外連線只有兩種：向 api.ipify.org 查詢公網 IP；Wi‑Fi 自動登入會向 captive.apple.com 檢查能不能上網，並讀取公用 Wi‑Fi 的登入頁、送出「同意」。"
+            "value": "對外連線只有三種：向 api.ipify.org 查詢公網 IP；Wi‑Fi 自動登入會向 captive.apple.com 檢查能不能上網，並讀取公用 Wi‑Fi 的登入頁、送出「同意」；手動按「網路測速」時會透過系統內建的 networkQuality 測速。"
           }
         }
       }
@@ -5883,23 +6087,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "小視窗、懸浮視窗與監控中心改用系統的玻璃材質，會透出後方的內容"
-          }
-        }
-      }
-    },
-    "小視窗快捷鍵": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Popover Shortcuts"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "小視窗快捷鍵"
           }
         }
       }
@@ -6494,6 +6681,23 @@
         }
       }
     },
+    "已連線，但無法連外網": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected, No Internet"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已連線，但無法連外網"
+          }
+        }
+      }
+    },
     "已達這個連接埠支援的最高速度，線材沒有限制速度。": {
       "extractionState": "manual",
       "localizations": {
@@ -6664,6 +6868,23 @@
         }
       }
     },
+    "延遲": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latency"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "延遲"
+          }
+        }
+      }
+    },
     "建立程序流量基準中…": {
       "extractionState": "manual",
       "localizations": {
@@ -6796,6 +7017,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "忘記 %@"
+          }
+        }
+      }
+    },
+    "快取檔案": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached Files"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快取檔案"
           }
         }
       }
@@ -7004,6 +7242,23 @@
         }
       }
     },
+    "打開活動監視器": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Activity Monitor"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開活動監視器"
+          }
+        }
+      }
+    },
     "打開登入頁": {
       "extractionState": "manual",
       "localizations": {
@@ -7153,6 +7408,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "找不到同意按鈕，請用「教學模式」按一次"
+          }
+        }
+      }
+    },
+    "找不到系統測速工具 networkQuality": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System speed test tool (networkQuality) was not found"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到系統測速工具 networkQuality"
           }
         }
       }
@@ -7323,6 +7595,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "按「開始掃描」計算各資料夾的大小並找出大型檔案。第一次掃描「桌面」「文件」「下載項目」時，系統會詢問是否允許 MyNetBatt 存取；MyNetBatt 只讀取檔案大小，不讀取內容。"
+          }
+        }
+      }
+    },
+    "按「開始測速」手動測量目前網路的實際下載、上傳速度與反應延遲；不會在背景自動執行。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click Start Test to measure download speed, upload speed, and responsiveness manually. Never runs automatically in the background."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按「開始測速」手動測量目前網路的實際下載、上傳速度與反應延遲；不會在背景自動執行。"
           }
         }
       }
@@ -7510,6 +7799,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "排列"
+          }
+        }
+      }
+    },
+    "排行 App 快捷操作": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick Actions for Top Apps"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排行 App 快捷操作"
           }
         }
       }
@@ -7837,6 +8143,23 @@
         }
       }
     },
+    "操作 App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Actions"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作 App"
+          }
+        }
+      }
+    },
     "支援": {
       "extractionState": "manual",
       "localizations": {
@@ -7939,6 +8262,40 @@
         }
       }
     },
+    "改用標準樣式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Standard Style"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用標準樣式"
+          }
+        }
+      }
+    },
+    "改用直條樣式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Bars Style"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改用直條樣式"
+          }
+        }
+      }
+    },
     "放電中": {
       "extractionState": "manual",
       "localizations": {
@@ -8020,6 +8377,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "教學模式"
+          }
+        }
+      }
+    },
+    "散熱吃緊，系統可能降低效能": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thermals are high; macOS may throttle performance"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "散熱吃緊，系統可能降低效能"
+          }
+        }
+      }
+    },
+    "散熱狀態": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thermal State"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "散熱狀態"
+          }
+        }
+      }
+    },
+    "整組改用標準樣式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Standard Style for Group"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整組改用標準樣式"
+          }
+        }
+      }
+    },
+    "整組改用直條樣式": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Bars Style for Group"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整組改用直條樣式"
+          }
+        }
+      }
+    },
+    "整組（%@）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group (%@)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整組（%@）"
           }
         }
       }
@@ -8313,6 +8755,23 @@
         }
       }
     },
+    "更完整的系統資訊與測速工具": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More System Insights and Speed Test"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更完整的系統資訊與測速工具"
+          }
+        }
+      }
+    },
     "更新 Helper": {
       "extractionState": "manual",
       "localizations": {
@@ -8564,23 +9023,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "有 %lld 個項目讀不到，大小只包含讀得到的部分"
-          }
-        }
-      }
-    },
-    "有狀況才出現": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only When Needed"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "有狀況才出現"
           }
         }
       }
@@ -8959,6 +9401,23 @@
         }
       }
     },
+    "標準與直條樣式可針對單一小工具或整組分別調整，儲存空間也加入系統設定快捷按鈕。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Standard or Bars style per individual widget or merged group, and jump to macOS Storage Settings straight from Storage."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "標準與直條樣式可針對單一小工具或整組分別調整，儲存空間也加入系統設定快捷按鈕。"
+          }
+        }
+      }
+    },
     "模糊背景": {
       "extractionState": "manual",
       "localizations": {
@@ -9108,6 +9567,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "歡迎使用 MyNetBatt"
+          }
+        }
+      }
+    },
+    "正在使用 macOS 內建 networkQuality 測量下載與上傳速度（約需數秒，會產生實際流量）…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measuring download and upload speeds with macOS networkQuality (takes a few seconds and uses network data)…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在使用 macOS 內建 networkQuality 測量下載與上傳速度（約需數秒，會產生實際流量）…"
           }
         }
       }
@@ -9673,6 +10149,57 @@
         }
       }
     },
+    "測速失敗（錯誤碼 %lld）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed test failed (error %lld)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測速失敗（錯誤碼 %lld）"
+          }
+        }
+      }
+    },
+    "測速未完成，請稍後再試": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed test did not finish. Please try again later."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測速未完成，請稍後再試"
+          }
+        }
+      }
+    },
+    "測速進行中，會產生實際流量…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running speed test (uses network data)…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "測速進行中，會產生實際流量…"
+          }
+        }
+      }
+    },
     "溫度單位": {
       "extractionState": "manual",
       "localizations": {
@@ -9686,6 +10213,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "溫度單位"
+          }
+        }
+      }
+    },
+    "溫度略升，效能不受影響": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slightly warm; performance is unaffected"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溫度略升，效能不受影響"
           }
         }
       }
@@ -9826,6 +10370,23 @@
         }
       }
     },
+    "無法讀取測速結果": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read speed test results"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取測速結果"
+          }
+        }
+      }
+    },
     "無法退出磁碟": {
       "extractionState": "manual",
       "localizations": {
@@ -9839,6 +10400,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法退出磁碟"
+          }
+        }
+      }
+    },
+    "無法連上測速伺服器，請確認網路連線": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not reach the speed test server. Check your internet connection."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連上測速伺服器，請確認網路連線"
           }
         }
       }
@@ -10026,23 +10604,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "用晶片內容辨識線材：同型號的線會算成同一條，沒有晶片的線無法記錄。"
-          }
-        }
-      }
-    },
-    "用直條看用量，平常單色、偏高才變色；網路小工具可以顯示 Wi‑Fi 訊號。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bars show usage and stay monochrome until it's high. The network widget can show Wi‑Fi signal."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用直條看用量，平常單色、偏高才變色；網路小工具可以顯示 Wi‑Fi 訊號。"
           }
         }
       }
@@ -10637,36 +11198,19 @@
         }
       }
     },
-    "直條樣式與 Wi‑Fi 訊號": {
+    "直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。可一次套用全部，或依各組與單一小工具分別設定。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bars Style and Wi‑Fi Signal"
+            "value": "Bars: the bar on the left shows usage. Numbers stay monochrome and turn orange or red with the bar only when usage is high. Apply to all at once, or customize per group and widget."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "直條樣式與 Wi‑Fi 訊號"
-          }
-        }
-      }
-    },
-    "直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bars: the bar on the left shows usage. Numbers stay monochrome and turn orange or red with the bar only when usage is high."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。"
+            "value": "直條：左邊的直條是用量；數字平常是單色，偏高時才和直條一起變成橘色或紅色。可一次套用全部，或依各組與單一小工具分別設定。"
           }
         }
       }
@@ -11147,6 +11691,23 @@
         }
       }
     },
+    "系統儲存空間設定": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Storage Settings"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統儲存空間設定"
+          }
+        }
+      }
+    },
     "系統效能": {
       "extractionState": "manual",
       "localizations": {
@@ -11164,6 +11725,40 @@
         }
       }
     },
+    "系統散熱正常": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System thermals are normal"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統散熱正常"
+          }
+        }
+      }
+    },
+    "系統暫存在記憶體中的檔案，App 需要時會自動釋放": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files cached in memory by macOS; automatically freed when apps need memory"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統暫存在記憶體中的檔案，App 需要時會自動釋放"
+          }
+        }
+      }
+    },
     "系統核心": {
       "extractionState": "manual",
       "localizations": {
@@ -11177,6 +11772,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "系統核心"
+          }
+        }
+      }
+    },
+    "系統熱狀態與記憶體快取": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thermal State & Cached Memory"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統熱狀態與記憶體快取"
           }
         }
       }
@@ -11419,6 +12031,23 @@
         }
       }
     },
+    "結束 App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結束 App"
+          }
+        }
+      }
+    },
     "結束程式": {
       "extractionState": "manual",
       "localizations": {
@@ -11500,6 +12129,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "網路清單、教學模式與紀錄在監控中心的「網路」頁。清單是空的時候只在換網路或醒來時檢查一次。"
+          }
+        }
+      }
+    },
+    "網路測速": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed Test"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網路測速"
+          }
+        }
+      }
+    },
+    "網路測速與連線狀態": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speed Test & Connection Status"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "網路測速與連線狀態"
           }
         }
       }
@@ -12723,19 +13386,19 @@
         }
       }
     },
-    "記憶體壓力 %lld%% · %@": {
+    "記憶體壓力 %lld%% · %@ · 快取 %@": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Memory pressure %lld%% · %@"
+            "value": "Memory pressure %lld%% · %@ · Cached %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "記憶體壓力 %lld%% · %@"
+            "value": "記憶體壓力 %lld%% · %@ · 快取 %@"
           }
         }
       }
@@ -14270,6 +14933,40 @@
         }
       }
     },
+    "過熱保護中，已降低效能": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thermal protection active; performance is throttled"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過熱保護中，已降低效能"
+          }
+        }
+      }
+    },
+    "過熱降頻": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Critical"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過熱降頻"
+          }
+        }
+      }
+    },
     "過電流次數": {
       "extractionState": "manual",
       "localizations": {
@@ -14351,23 +15048,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "選單列小工具"
-          }
-        }
-      }
-    },
-    "選單列，只留你要看的": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A menu bar with only what you need"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選單列，只留你要看的"
           }
         }
       }
@@ -14555,6 +15235,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新整理"
+          }
+        }
+      }
+    },
+    "重新測速": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test Again"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新測速"
           }
         }
       }
@@ -14810,6 +15507,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始掃描"
+          }
+        }
+      }
+    },
+    "開始測速": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Test"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始測速"
           }
         }
       }
@@ -15936,6 +16650,23 @@
         }
       }
     },
+    "顯示 App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show App"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示 App"
+          }
+        }
+      }
+    },
     "顯示 Wi‑Fi 名稱…": {
       "extractionState": "manual",
       "localizations": {
@@ -16267,6 +16998,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "風扇轉速"
+          }
+        }
+      }
+    },
+    "高": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高"
           }
         }
       }

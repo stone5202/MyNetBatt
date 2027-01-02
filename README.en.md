@@ -10,7 +10,9 @@
 
 MyNetBatt is a native macOS menu bar system monitor that brings battery, network, system performance, storage, and accessories together in one interface.
 
-> **5.2.1** Fixes charger readings, cable warnings, popover shortcuts, and network widget visibility after reconnecting.
+> **5.3** Adds manual network speed testing (`networkQuality`), macOS thermal state, cached memory, quick actions for ranked apps with Activity Monitor and Storage Settings shortcuts, granular network status, and per-widget/per-group Standard vs. Bars menu bar styles.
+>
+> 5.2 added collapsible menu bar widgets, when-to-show rules, automatic layout and style switching for external displays or power, Bars style, Wi‑Fi signal icon, and popover shortcuts; 5.2.1 fixed charger readings and menu bar behavior.
 >
 > 5.1 redesigned the floating window and Settings. The floating window now shows GPU and comes in four styles. Settings has been reorganized, with a live preview while you adjust menu bar widgets, and the sidebar in the monitor window can be hidden.
 >
@@ -24,7 +26,7 @@ MyNetBatt is a native macOS menu bar system monitor that brings battery, network
 >
 > 4.0 was the full redesign: a completely new monitor window with an Overview page, six desktop widgets, accessory battery levels, folder sizes and large files, an English interface, and a welcome tour.
 >
-> Current version: 5.2.1 · Interface languages: Traditional Chinese, English
+> Current version: 5.3 · Interface languages: Traditional Chinese, English
 
 See the [changelog](CHANGELOG.en.md) or [GitHub Releases](https://github.com/stone5202/MyNetBatt/releases) for the changes in each version. The changelog is also available in [Traditional Chinese](CHANGELOG.md).
 
@@ -228,6 +230,7 @@ The helper exposes only methods for reading and changing Low Power Mode. It does
 - MyNetBatt contains no analytics, advertising, or user-tracking SDKs.
 - To display the public IP address, the app sends a request to [`https://api.ipify.org`](https://api.ipify.org); that service will naturally receive the source IP address of the request.
 - Wi‑Fi Auto Login checks for internet access by contacting `http://captive.apple.com` on a timer (only when you switch networks or wake from sleep while the list is empty) and reads the public Wi‑Fi login page to submit "Agree" (opening the page locally to tap it when it can't understand the page). It never reads or fills in usernames or passwords, and its activity log stays on your Mac.
+- Clicking Start Test manually runs macOS's built-in `/usr/bin/networkQuality` speed test, which generates real network traffic; it never runs automatically in the background.
 - Showing the Wi-Fi network name requires Location access (a macOS requirement) and is requested only when you ask for it; MyNetBatt does not record or transmit your location.
 - Storage scans read file sizes only, never file contents. The first scan of Desktop, Documents, and Downloads triggers the standard macOS access prompt.
 - Other hardware and system information comes from built-in macOS APIs and command-line tools.

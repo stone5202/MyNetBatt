@@ -87,6 +87,7 @@ extension SystemMonitor {
                 self.assignIfChanged(\.swapUsagePct, fSwapPct)
                 self.assignIfChanged(\.currentCpuUsage, fCpuUsage)
                 self.assignIfChanged(\.currentGpuUsage, fGpuUsage)
+                self.assignIfChanged(\.thermalLevel, ThermalLevel(ProcessInfo.processInfo.thermalState))
 
                 self.cpuHistory.append(SimpleData(time: Date(), value: fCpuUsage))
                 if self.cpuHistory.count > 60 { self.cpuHistory.removeFirst() }

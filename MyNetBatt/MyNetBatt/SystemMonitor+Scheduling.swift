@@ -49,6 +49,7 @@ extension SystemMonitor {
             let link = NetworkLink(path)
             Task { @MainActor in
                 self.assignIfChanged(\.networkLink, link)
+                self.updateNetworkConnectionStatus()
                 self.scheduleNetworkDetailsRefresh()
             }
         }

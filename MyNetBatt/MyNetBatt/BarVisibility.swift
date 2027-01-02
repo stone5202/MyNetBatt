@@ -114,7 +114,7 @@ extension SystemMonitor {
 
     /// 「選單列」設定頁裡的樣式；圖示顏色與變紅的電量別的畫面也在用，不分組。
     private static let barStyleBools: [(key: String, path: ReferenceWritableKeyPath<SystemMonitor, Bool>)] = [
-        ("barGauge", \.barGauge), ("showWiFiSignal", \.showWiFiSignal), ("showNetChart", \.showNetChart), ("netChartWide", \.netChartWide),
+        ("showWiFiSignal", \.showWiFiSignal), ("showNetChart", \.showNetChart), ("netChartWide", \.netChartWide),
         ("showNetSpeed", \.showNetSpeed), ("netBarCompact", \.netBarCompact), ("showNetArrow", \.showNetArrow),
         ("showBatIcon", \.showBatIcon), ("showBatText", \.showBatText), ("batIconLarge", \.batIconLarge), ("showPortsWatts", \.showPortsWatts)
     ]
@@ -126,9 +126,15 @@ extension SystemMonitor {
     private var barStyle: [String: Int] {
         get {
             let bools = Self.barStyleBools.map { ($0.key, self[keyPath: $0.path] ? 1 : 0) }
-            return Dictionary(uniqueKeysWithValues: bools + Self.barStyleInts.map { ($0.key, self[keyPath: $0.path]) })
+            let ints = Self.barStyleInts.map { ($0.key, self[keyPath: $0.path]) }
+            var result = Dictionary(uniqueKeysWithValues: bools + ints)
+            barGaugeConfig.writeStyle(into: &result)
+            return result
         }
         set {
+            var nextGauge = barGaugeConfig
+            nextGauge.readStyle(from: newValue)
+            barGaugeConfig = nextGauge
             for (key, path) in Self.barStyleBools { if let value = newValue[key], (value != 0) != self[keyPath: path] { self[keyPath: path] = value != 0 } }
             for (key, path) in Self.barStyleInts { if let value = newValue[key], value != self[keyPath: path] { self[keyPath: path] = value } }
         }

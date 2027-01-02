@@ -44,8 +44,45 @@ final class SystemMonitor {
     var netChartWidth: CGFloat { netChartWide ? 56 : 30 }
     var netChartPoints: Int { netChartWide ? 14 : 6 }
     static let metricColumnWidth: CGFloat = 30
-    /// 直條樣式：CPU、記憶體、儲存空間、電池各有一根直條，平常單色，偏高才變色；關閉時是標準樣式。
-    var barGauge: Bool = storedSetting("barGauge", false) { didSet { UserDefaults.standard.set(barGauge, forKey: "barGauge"); layoutChanged.send() } }
+    /// 直條樣式設定：支援全域與個別小工具／分組切換標準或直條。
+    var barGaugeConfig = BarGaugeConfig(
+        fallback: storedSetting("barGauge", false),
+        overrides: BarGaugeConfig.overrides(from: storedSetting("barGaugeOverrides", [:]))
+    ) {
+        didSet {
+            UserDefaults.standard.set(barGaugeConfig.fallback, forKey: "barGauge")
+            UserDefaults.standard.set(barGaugeConfig.storedOverrides, forKey: "barGaugeOverrides")
+            layoutChanged.send()
+        }
+    }
+    /// 全域直條樣式（設定它會一次套用到所有支援直條的小工具並清除個別覆寫）。
+    var barGauge: Bool {
+        get { barGaugeConfig.fallback }
+        set {
+            var next = barGaugeConfig
+            next.setAll(newValue)
+            barGaugeConfig = next
+        }
+    }
+    func isBarGauge(_ module: BarModule) -> Bool { barGaugeConfig.isGauge(module) }
+    func setBarGauge(_ gauge: Bool, for module: BarModule) {
+        var next = barGaugeConfig
+        next.set(gauge, for: module)
+        barGaugeConfig = next
+    }
+    func setBarGauge(_ gauge: Bool, for modules: [BarModule]) {
+        var next = barGaugeConfig
+        next.set(gauge, for: modules)
+        barGaugeConfig = next
+    }
+    func barGaugeBinding(_ module: BarModule) -> Binding<Bool> {
+        Binding(get: { self.isBarGauge(module) }, set: { self.setBarGauge($0, for: module) })
+    }
+    /// 目前顯示在選單列上的小工具（若全隱藏則以所有支援小工具為準）是否統一為標準或直條；混用時為 nil。
+    var allBarGaugeState: Bool? {
+        let visible = barLayout.groups.flatMap(\.modules).filter(\.supportsGauge)
+        return barGaugeConfig.uniformState(for: visible.isEmpty ? BarModule.gaugeModules : visible)
+    }
     /// 在網路小工具最前面顯示 Wi‑Fi 訊號，可以取代系統的 Wi‑Fi 圖示。
     var showWiFiSignal: Bool = storedSetting("showWiFiSignal", false) {
         didSet { UserDefaults.standard.set(showWiFiSignal, forKey: "showWiFiSignal"); layoutChanged.send(); if showWiFiSignal { fetchWiFiInfo() } }
@@ -352,6 +389,10 @@ final class SystemMonitor {
     var ramHistory: [SimpleData] = []
     /// 各風扇的轉速；沒有風扇的 Mac 為空陣列。只在系統效能頁或 CPU 小視窗開著時更新。
     var fans: [FanReading] = []
+    /// 系統散熱分級（ProcessInfo.thermalState），無風扇機型也能讀取。
+    var thermalLevel: ThermalLevel = ThermalLevel(ProcessInfo.processInfo.thermalState)
+    /// 手動觸發的網路測速（不自動背景執行）。
+    let speedTest = NetworkSpeedTest()
     /// 用量最高的 App；只在 CPU 或記憶體小視窗開著時更新。
     var topCpuApps: [AppLoad] = []
     var topMemoryApps: [AppLoad] = []
@@ -376,6 +417,9 @@ final class SystemMonitor {
     var networkLink: NetworkLink?
     /// Wi‑Fi 自動登入檢查到需要登入，或連上了但沒有網路。
     var captiveProblem = false
+    /// Wi‑Fi 自動登入回報的細分連線狀態，用來區分「需要登入」與「無法連外網」。
+    var captiveConnectivity: CaptiveConnectivityState = .normal
+    var networkConnectionStatus: NetworkConnectionStatus = .connected
     @ObservationIgnored var lastWiFiSignalCheck = Date.distantPast
     @ObservationIgnored var wifiLocationAuthorizer: WiFiLocationAuthorizer?
     var networkInterfaceName: String = "--"
@@ -421,6 +465,7 @@ final class SystemMonitor {
     @ObservationIgnored var deviceChangeObserver: DeviceChangeObserver?
     /// 接上或拔除顯示器（例如單純的 HDMI）不會觸發 USB／Thunderbolt 事件，改由螢幕設定改變來更新連接埠。
     @ObservationIgnored var screenChangeObserver: NSObjectProtocol?
+    @ObservationIgnored var thermalStateObserver: NSObjectProtocol?
     @ObservationIgnored var powerSourceObserver: PowerSourceObserver?
     /// 目前正在顯示電池詳細數值的畫面（電池小視窗、監控中心電池頁）；有任何一個時加快電池取樣。
     @ObservationIgnored var batteryViewers = Set<String>()
@@ -539,6 +584,13 @@ final class SystemMonitor {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.scheduleDeviceRefresh() }
         }
+        thermalStateObserver = NotificationCenter.default.addObserver(
+            forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.assignIfChanged(\.thermalLevel, ThermalLevel(ProcessInfo.processInfo.thermalState))
+            }
+        }
     }
 
     var batteryTimeTitle: String {
@@ -586,7 +638,7 @@ final class SystemMonitor {
     /// 各種網速樣式（NetSpeedLabel.styleNames）的寬度；4、5 是兩欄並排。
     /// 狀態列項目的長度與畫面共用同一個值；compact：和其他小工具合併，兩行樣式的字級較大。
     func netSpeedTextWidth(style: Int, compact: Bool = false) -> CGFloat {
-        if barGauge && style == 0 { return GaugeSpeedLines.width(narrow: netBarCompact) }
+        if isBarGauge(.network) && style == 0 { return GaugeSpeedLines.width(narrow: netBarCompact) }
         let twoLine = style == 0 || style == 5
         var width: CGFloat = twoLine ? (netBarCompact ? 32 : 40) : (netBarCompact ? 42 : 56)
         if showsNetArrow { width += twoLine ? 8 : 10 }
@@ -595,7 +647,7 @@ final class SystemMonitor {
     }
 
     /// 直條樣式的網速是單色，要靠箭頭分辨上傳與下載。
-    var showsNetArrow: Bool { showNetArrow || barGauge }
+    var showsNetArrow: Bool { showNetArrow || isBarGauge(.network) }
 
     /// 選單列顯示的網速文字；窄版省略空白與「/s」。
     func barSpeedText(upload: Bool) -> String {

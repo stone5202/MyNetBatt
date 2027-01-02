@@ -61,7 +61,13 @@ nonisolated enum SystemReaders {
         guard host_page_size(hostPort, &pageSize) == KERN_SUCCESS else { return nil }
 
         let page = Double(pageSize)
-        return MemoryParts(active: Double(stats.active_count) * page, wired: Double(stats.wire_count) * page, compressed: Double(stats.compressor_page_count) * page)
+        let cached = Double(stats.external_page_count + stats.purgeable_count) * page
+        return MemoryParts(
+            active: Double(stats.active_count) * page,
+            wired: Double(stats.wire_count) * page,
+            compressed: Double(stats.compressor_page_count) * page,
+            cached: cached
+        )
     }
 
     static func swapUsage() -> (usedBytes: Double, totalBytes: Double)? {
@@ -176,9 +182,9 @@ nonisolated enum SystemReaders {
     }
 }
 
-/// 已使用記憶體的組成（位元組）。
+/// 已使用記憶體的組成（位元組）；cached 為可由系統自動釋放的快取檔案（檔案快取＋可清除頁）。
 nonisolated struct MemoryParts: Equatable, Sendable {
-    var active = 0.0, wired = 0.0, compressed = 0.0
+    var active = 0.0, wired = 0.0, compressed = 0.0, cached = 0.0
     var used: Double { active + wired + compressed }
 }
 

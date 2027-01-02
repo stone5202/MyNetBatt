@@ -69,14 +69,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Wi‑Fi 自動登入（核心與獨立 App 共用，見 CaptivePortalIntegration.swift）
         CaptivePortalIntegration.start()
         CaptiveEngine.shared.$status
-            .map { status in
+            .map { status -> CaptiveConnectivityState in
                 switch status {
-                case .captive, .offline, .attention: return true
-                default: return false
+                case .captive, .attention: return .needsLogin
+                case .offline: return .offline
+                default: return .normal
                 }
             }
             .removeDuplicates()
-            .sink { [weak self] in self?.monitor.captiveProblem = $0 }
+            .sink { [weak self] state in
+                guard let self else { return }
+                self.monitor.captiveConnectivity = state
+                self.monitor.captiveProblem = state != .normal
+                self.monitor.updateNetworkConnectionStatus()
+            }
             .store(in: &cancellables)
         #if DEBUG
         // 截圖用：-debugTab network 讓監控中心直接開在指定分頁（不必用 CGEvent 點側邊欄）
@@ -167,6 +173,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // 重複的實例沒有最新資料，不要覆寫正在執行那一份的紀錄。
         guard !isDuplicateInstance else { return }
         CaptivePortalIntegration.stop()
+        monitor.speedTest.cancel()
         monitor.saveAppUsageHistory(force: true)
         monitor.saveBatteryHistory(force: true)
         monitor.saveHourlyTraffic(force: true)

@@ -40,15 +40,29 @@ struct CPUPopoverView: View {
                 InfoTile(symbol: "gauge.with.dots.needle.67percent", color: .green, value: "\(Int(monitor.currentGpuUsage.rounded()))%") { TileCaption(Text("GPU 負載")) }
                 InfoTile(symbol: "bolt.fill", color: .yellow, value: monitor.systemLoadText) { TileCaption(Text("系統耗電")) }
             }
-            if !monitor.fans.isEmpty {
-                WidgetCard {
-                    HStack(spacing: 10) {
-                        Image(systemName: "fan.fill").foregroundStyle(.teal).font(.title3).frame(width: 28)
-                        Text("風扇轉速").font(.callout)
-                        Spacer(minLength: 8)
-                        Text(verbatim: monitor.fanSpeedText).font(.callout.bold()).monospacedDigit()
+            WidgetCard {
+                HStack(spacing: 10) {
+                    Image(systemName: monitor.thermalLevel.symbol)
+                        .foregroundStyle(monitor.thermalLevel.color)
+                        .font(.title3)
+                        .frame(width: 24)
+                    Text("散熱狀態").font(.callout)
+                    Text(verbatim: monitor.thermalLevel.title)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(monitor.thermalLevel.color)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(monitor.thermalLevel.color.opacity(0.14), in: Capsule())
+                    Spacer(minLength: 8)
+                    if !monitor.fans.isEmpty {
+                        HStack(spacing: 5) {
+                            Image(systemName: "fan.fill").foregroundStyle(.teal).font(.caption)
+                            Text(verbatim: monitor.fanSpeedText).font(.caption.bold()).monospacedDigit()
+                        }
+                        .help("風扇轉速")
                     }
                 }
+                .help(monitor.thermalLevel.detail)
             }
             TopAppsCard(title: "最耗 CPU 的 App", apps: monitor.topCpuApps) { String(format: "%.1f%%", $0) }
                 .help("占整台 Mac 所有核心的百分比")
@@ -98,6 +112,17 @@ struct MemoryPopoverView: View {
                     }
                 }
                 .padding(.top, 2)
+                Divider()
+                HStack(spacing: 6) {
+                    Image(systemName: "doc.on.doc").font(.caption).foregroundStyle(.teal)
+                    Text("快取檔案").font(.caption).foregroundStyle(.secondary)
+                    Spacer(minLength: 8)
+                    Text(verbatim: Self.gigabytes(monitor.memoryParts.cached))
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                }
+                .help("系統暫存在記憶體中的檔案，App 需要時會自動釋放")
+                .accessibilityElement(children: .combine)
             }
             HStack(spacing: 12) {
                 InfoTile(symbol: "gauge.with.dots.needle.33percent", color: monitor.memoryPressureColor, value: "\(Int(monitor.memoryPressurePct.rounded()))%") { TileCaption(Text("記憶體壓力")) }
@@ -144,6 +169,18 @@ struct StoragePopoverView: View {
         let free = monitor.diskFreeStr.split(separator: " ")
         PopoverShell(monitor: monitor, module: .disk, title: Text("儲存空間"),
                      subtitle: Text(verbatim: monitor.storageVolumes.first(where: \.isInternal)?.name ?? "Macintosh HD"), onContentHeight: onContentHeight) {
+            Button {
+                AppActions.openStorageSettings()
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.callout.weight(.semibold))
+                    .frame(width: 34, height: 28)
+                    .background(Color.secondary.opacity(0.08))
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .help("系統儲存空間設定")
+            .accessibilityLabel("系統儲存空間設定")
         } content: {
             WidgetCard {
                 HStack(alignment: .lastTextBaseline) {
@@ -227,19 +264,37 @@ private struct TopAppsCard: View {
 
     var body: some View {
         WidgetCard {
-            Label(title, systemImage: "list.number").font(.subheadline.bold())
+            HStack {
+                Label(title, systemImage: "list.number").font(.subheadline.bold())
+                Spacer(minLength: 8)
+                ActivityMonitorButton()
+            }
             VStack(spacing: 7) {
                 if apps.isEmpty { ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity) }
                 ForEach(apps) { app in
-                    HStack(spacing: 9) {
-                        AppIconView(pid: nil, name: app.name, bundlePath: app.bundlePath, size: 20)
-                        Text(verbatim: app.name).font(.caption).lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(verbatim: format(app.value)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
-                    }
+                    TopAppRow(app: app, valueText: format(app.value))
                 }
             }
             .frame(height: 128, alignment: .top)
         }
+    }
+}
+
+private struct TopAppRow: View {
+    let app: AppLoad
+    let valueText: String
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            AppIconView(pid: nil, name: app.name, bundlePath: app.bundlePath, size: 20)
+            Text(verbatim: app.name).font(.caption).lineLimit(1)
+            Spacer(minLength: 6)
+            Text(verbatim: valueText).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+            AppRowActionButton(bundlePath: app.bundlePath, hovering: hovering)
+        }
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .appRowContextMenu(bundlePath: app.bundlePath)
     }
 }

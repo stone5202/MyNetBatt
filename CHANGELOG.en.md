@@ -4,6 +4,23 @@
 
 This document summarizes the major changes in each MyNetBatt release. Versions before 3.0 were uploaded by replacing earlier copies, so their original per-version Git history can no longer be fully recovered. Changes from 1.0 through 2.x are therefore consolidated from the source code that can still be verified, without attributing uncertain details to individual releases.
 
+## [5.3] - 2027-01-02
+
+Adds manual network speed testing, macOS thermal state, cached memory reporting, quick actions for ranked apps, and per-widget/per-group Standard vs. Bars menu bar styles.
+
+### New features
+
+- Manual network speed test: Run macOS's built-in `networkQuality` on demand from the network popover details (`⋯`) or Network dashboard page to measure download/upload speeds and responsiveness (RPM). Saves the last result and timestamp, supports canceling mid-test, and never runs automatically in the background.
+- System thermal state: Shows macOS thermal state (Normal / Fair / Serious / Critical) in the CPU popover (combined with fan speed) and System page, including on fanless Macs.
+- Quick actions for top apps & Activity Monitor shortcut: CPU, Memory, and Network rankings (active traffic and data usage) now offer Show App, Reveal in Finder, and gentle Quit App actions for user-facing apps, plus a permission-free Open Activity Monitor button.
+- Memory cached files: Displays reclaimable cached file memory in the Memory popover and System page without double-counting used memory.
+- Storage Settings shortcut: Added a quick button in the Storage popover and Storage page to open macOS System Settings › Storage.
+- Granular network status: The network popover and Network page now distinguish Connected, Sign-In Required, Connected (No Internet), and Disconnected in real time.
+
+### Improvements
+
+- Per-widget and per-group menu bar styles: Choose Standard or Bars style individually for each widget or per merged group in Settings › Menu Bar › Style or via the preview bar context menu. Separate mixed configurations are preserved across external display / power auto-switching, and the style description is tucked into the top-right `?` help button.
+
 ## [5.2.1] - 2027-01-01
 
 - Fixed a spurious 4,295 W charger reading and cable warning that could appear when both a powered display and a charger were connected.

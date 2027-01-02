@@ -27,6 +27,8 @@ struct NetworkDetailView: View {
                     NetworkSpeedCard(title: String(localized: "下載"), symbol: "arrow.down", value: monitor.downSpeedStr, total: monitor.totalDownStr, history: monitor.trafficHistory, upload: false, color: Palette.download)
                 }
 
+                NetworkSpeedTestCard(speedTest: monitor.speedTest)
+
                 AppDataUsagePanel(monitor: monitor, usageDays: $usageDays, maxRows: 50)
 
                 // 這份清單的列數每 2 秒都可能改變，放在用量面板之後，才不會把面板上下推動。
@@ -34,6 +36,8 @@ struct NetworkDetailView: View {
                     HStack(spacing: 9) {
                         IconChip(symbol: "arrow.up.arrow.down", color: .orange, size: 24)
                         Text("正在使用網路的 App").font(.headline)
+                        Spacer()
+                        ActivityMonitorButton(compact: false)
                     }
                     ActiveNetworkAppsList(monitor: monitor)
                 }
@@ -54,7 +58,14 @@ struct NetworkConnectionInfoCard: View {
                 IconChip(symbol: monitor.wifiInfo == nil ? "network" : "wifi", color: .blue, size: 24)
                 Text("目前網路").font(.headline)
                 Spacer()
-                Text(monitor.networkDetailStatus).font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(monitor.networkConnectionStatus.color)
+                        .frame(width: 7, height: 7)
+                    Text(verbatim: monitor.networkDetailStatus)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(monitor.networkConnectionStatus == .connected ? Color.secondary : monitor.networkConnectionStatus.color)
+                }
                 Button { monitor.refreshNetworkDetails() } label: { Image(systemName: "arrow.clockwise") }.buttonStyle(.plain).help("重新整理").accessibilityLabel("重新整理")
             }
             Divider()
@@ -242,6 +253,7 @@ struct AppDataUsagePanel: View {
                         }
                         .padding(.leading, 12)
                         .padding(.vertical, 9)
+                        .appRowContextMenu(bundlePath: item.bundlePath)
                         Divider()
                     }
 
@@ -317,20 +329,99 @@ struct ActiveNetworkAppsList: View {
                 .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
         } else {
             ForEach(apps) { app in
-                HStack(spacing: 10) {
-                    AppIconView(pid: app.pid, name: app.name, bundlePath: app.bundlePath, size: iconSize)
-                    Text(app.name).font(iconSize < 30 ? .caption : .body).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Text("↑ \(monitor.formatSpeedForUI(app.uploadSpeed))")
-                        .foregroundStyle(.pink)
-                        .frame(width: speedWidth, alignment: .trailing)
-                    Text("↓ \(monitor.formatSpeedForUI(app.downloadSpeed))")
-                        .foregroundStyle(.green)
-                        .frame(width: speedWidth, alignment: .trailing)
-                }
-                .font(.caption.monospacedDigit())
+                ActiveNetworkAppRow(monitor: monitor, app: app, iconSize: iconSize, speedWidth: speedWidth)
             }
         }
+    }
+}
+
+private struct ActiveNetworkAppRow: View {
+    @Bindable var monitor: SystemMonitor
+    let app: AppNetworkUsage
+    let iconSize: CGFloat
+    let speedWidth: CGFloat
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            AppIconView(pid: app.pid, name: app.name, bundlePath: app.bundlePath, size: iconSize)
+            Text(app.name).font(iconSize < 30 ? .caption : .body).lineLimit(1)
+            Spacer(minLength: 6)
+            Text("↑ \(monitor.formatSpeedForUI(app.uploadSpeed))")
+                .foregroundStyle(.pink)
+                .frame(width: speedWidth, alignment: .trailing)
+            Text("↓ \(monitor.formatSpeedForUI(app.downloadSpeed))")
+                .foregroundStyle(.green)
+                .frame(width: speedWidth, alignment: .trailing)
+            AppRowActionButton(bundlePath: app.bundlePath, hovering: hovering)
+        }
+        .font(.caption.monospacedDigit())
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .appRowContextMenu(bundlePath: app.bundlePath)
+    }
+}
+
+/// 手動網路測速卡片（呼叫系統內建 networkQuality，不自動背景執行）。
+struct NetworkSpeedTestCard: View {
+    @Bindable var speedTest: NetworkSpeedTest
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 9) {
+                IconChip(symbol: "speedometer", color: .indigo, size: 24)
+                Text("網路測速").font(.headline)
+                Spacer()
+                if let result = speedTest.lastResult, !speedTest.isRunning {
+                    Text("上次：\(result.testedAt.formatted(date: .abbreviated, time: .shortened))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                }
+                if speedTest.isRunning {
+                    ProgressView().controlSize(.small)
+                    Button("停止") { speedTest.cancel() }.controlSize(.small)
+                } else {
+                    Button {
+                        speedTest.start()
+                    } label: {
+                        Label(speedTest.lastResult == nil ? "開始測速" : "重新測速", systemImage: "play.fill")
+                    }
+                    .controlSize(.small)
+                    .buttonStyle(.borderedProminent)
+                }
+            }
+
+            if speedTest.isRunning {
+                Text("正在使用 macOS 內建 networkQuality 測量下載與上傳速度（約需數秒，會產生實際流量）…")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if let error = speedTest.errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            } else if speedTest.lastResult == nil {
+                Text("按「開始測速」手動測量目前網路的實際下載、上傳速度與反應延遲；不會在背景自動執行。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if let result = speedTest.lastResult {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 10) {
+                    NetworkInfoPair(title: String(localized: "下載速度"), value: result.downloadText)
+                    NetworkInfoPair(title: String(localized: "上傳速度"), value: result.uploadText)
+                    NetworkInfoPair(
+                        title: String(localized: "反應力／延遲"),
+                        value: [result.responsivenessText, result.latencyText].compactMap { $0 }.joined(separator: " · ").isEmpty
+                            ? "--"
+                            : [result.responsivenessText, result.latencyText].compactMap { $0 }.joined(separator: " · ")
+                    )
+                }
+                .monospacedDigit()
+            }
+        }
+        .padding(Metrics.panelPadding)
+        .cardSurface(cornerRadius: Metrics.panelRadius)
     }
 }
 
